@@ -514,7 +514,6 @@
       liveComplete: true,
       missingFields: scenario === 'missing' ? { tiktok: ['text'] } : {},
       publication: makePublication('pub-1', initialCutoff, initial, approved, isAnker ? 'anker-17220-pool-1' : 'pub-1', isAnker ? '17220' : undefined, hasOctober ? terraCoverageStart : dateStart),
-      history: [],
       task: null,
       lastError: null,
       taskSequence: 0,
@@ -643,7 +642,6 @@
         view.configIssues = [];
         view.status = 'available';
       }
-      state.history = [];
       state.publication = { ...previous, id: 'pub-' + ++state.publicationSequence, children };
       state.lastError = null;
     }
@@ -655,7 +653,7 @@
     if (oldTask?.viewId && oldTask.viewId !== view?.id) {
       const superseded = findView(state, oldTask.viewId);
       if (superseded?.active && superseded.pendingRule) {
-        superseded.status = 'failed';
+        discardCandidate(superseded);
       }
     }
     const preparedRules = state.views
@@ -710,15 +708,18 @@
     return begin(state, 'save', view, current.records, current.cutoff);
   }
 
-  function retry(state, id) {
+  function discardCandidate(view) {
+    if (!view) return;
+    view.pendingRule = null;
+    if (view.active) view.status = 'failed';
+  }
+
+  function retry(state, taskId) {
     const access = checkRole(state, true);
     if (!access.ok) return access;
-    const view = findView(state, id);
-    if (!view?.active || !view.pendingRule || view.status !== 'failed') {
-      return fail('此子视图没有可重试的规则。', 'missing');
-    }
-    view.status = view.rule && !view.activationPending ? 'updating' : 'generating';
-    return begin(state, 'retry', view, state.publication.records, state.publication.cutoff);
+    if (!state.task || state.task.id !== taskId) return fail('任务已结束，请重新提交。', 'stale');
+    state.task.attempt = (state.task.attempt || 1) + 1;
+    return { ok: true, taskId };
   }
 
   function refresh(state) {
@@ -737,12 +738,12 @@
     state.task = null;
     const publishingRules = task.kind === 'refresh' ? task.rules : task.rules.filter(rule => rule.id === task.viewId);
     if (outcome === 'success' && publishingRules.some(rule => configIssues(state, rule).length)) {
-      if (view?.active) view.status = 'failed';
+      discardCandidate(view);
       state.lastError = '主配置已变动，请处理受影响的条件。当前结果仍可查看。';
       return fail(state.lastError, 'config_changed');
     }
     if (outcome === 'failure' || !task.complete) {
-      if (view?.active) view.status = 'failed';
+      discardCandidate(view);
       state.lastError = task.complete ? '生成失败，已发布快照仍可查看。' : '本次取数不完整，继续使用已发布快照。';
       if (view && !view.rule) state.lastError = '生成失败，尚未发布此子视图的快照。';
       return fail(state.lastError, 'generation');
@@ -763,9 +764,33 @@
       view.status = 'available';
     }
     state.publication = next;
-    state.history = [previous];
     state.lastError = null;
     return { ok: true, batchId: next.id };
+  }
+
+  // The local fixture reconstructs only the published snapshot for a linked reader.
+  function publishedContext(state, scenario) {
+    const { id, cutoff, poolBatchId } = state.publication;
+    return {
+      scenario, role: state.role, id, cutoff, poolBatchId, comparisonViewIds: state.comparisonViewIds,
+      views: state.views.filter(v => v.rule).map(v => ({
+        id: v.id, rule: v.rule, active: v.active && !v.activationPending,
+        published: Boolean(state.publication.children[v.id]), configIssues: v.configIssues
+      }))
+    };
+  }
+
+  function readPublishedContext(context) {
+    const state = createState(context.scenario === 'incomplete' ? 'normal' : context.scenario);
+    state.role = context.role === 'editor' ? 'viewer' : context.role;
+    state.comparisonViewIds = context.comparisonViewIds;
+    state.views = context.views.map(view => ({ ...view, status: view.active ? 'available' : 'inactive',
+      name: view.rule.name, versionCounter: view.rule.version }));
+    const records = context.cutoff === state.liveCutoff ? state.liveRecords : state.publication.records;
+    state.publication = makePublication(context.id, context.cutoff, records,
+      context.views.filter(view => view.published).map(view => view.rule),
+      context.poolBatchId, state.brand.id, state.publication.dateStart);
+    return state;
   }
 
   function setActive(state, id, active) {
@@ -778,9 +803,10 @@
       const task = state.task;
       if (task?.rules.some(rule => rule.id === id)) {
         const pending = findView(state, task.viewId);
-        if (pending && pending.id !== id && pending.pendingRule) pending.status = 'failed';
+        discardCandidate(pending);
         state.task = null;
       }
+      view.pendingRule = null;
       view.active = false;
       view.activationPending = false;
       view.status = 'inactive';
@@ -788,8 +814,12 @@
       return { ok: true };
     }
     view.active = true;
+    if (!view.rule) {
+      view.status = 'failed';
+      return { ok: true };
+    }
     view.activationPending = true;
-    view.pendingRule ||= copy(view.rule);
+    view.pendingRule = copy(view.rule);
     view.status = 'generating';
     return begin(state, 'activate', view, state.publication.records, state.publication.cutoff);
   }
@@ -797,10 +827,8 @@
   function selectBatch(state, batchId) {
     const access = checkRole(state);
     if (!access.ok) return access;
-    const batch = batchId && batchId !== state.publication.id
-      ? state.history.find(candidate => candidate.id === batchId)
-      : state.publication;
-    return batch ? { ok: true, batch } : fail('该快照已过期，请查看当前结果。', 'expired');
+    if (batchId && batchId !== state.publication.id) return fail('结果已更新，此快照已过期。', 'expired');
+    return { ok: true, batch: state.publication };
   }
 
   function nextMonthStart(start) {
@@ -1144,16 +1172,17 @@
   }
 
   function readChild(state, id, filters, optionalBatchId) {
-    const selected = selectBatch(state, optionalBatchId);
-    if (!selected.ok) return selected;
+    const access = checkRole(state);
+    if (!access.ok) return access;
     const view = findView(state, id);
     if (!view) return fail('找不到此子视图。', 'missing');
     if (!view.active) return fail('该子视图已停用。', 'inactive');
+    const selected = selectBatch(state, optionalBatchId);
+    if (!selected.ok) return selected;
     const { batch } = selected;
     const child = !view.activationPending && batch.children[id];
     if (!child) {
       if (view.status === 'failed') return fail('子视图生成失败，尚无可读快照。', 'failed');
-      if (batch.id !== state.publication.id) return fail('该批次没有此子视图。', 'missing');
       return fail('子视图尚未发布快照。', 'pending');
     }
     const scope = checkScope(batch, filters);
@@ -1272,7 +1301,7 @@
   }
 
   return {
-    maxComparisonViews, maxInclusionGroups, upgradeConditionGroups, groupRequiredConditions, configIssues, seedImpactExample, seedBulkImpactExample, repairAllConfigIssues, createState, preview, save, retry, refresh, settle, setActive, setComparisonViews, comparisonCandidates, compare,
+    publishedContext, readPublishedContext, maxComparisonViews, maxInclusionGroups, upgradeConditionGroups, groupRequiredConditions, configIssues, seedImpactExample, seedBulkImpactExample, repairAllConfigIssues, createState, preview, save, retry, refresh, settle, setActive, setComparisonViews, comparisonCandidates, compare,
     publisherSummary, promotionLabels, readCreatorDetails, readPromotionContents, readEngagementContents, completeComparisonMonths, readTopViews, readComparisonOverlap, readCreatorOverlap, readChild, summarize, filterRecords, platforms, publicationTrend, readComparisonContents, publicationBuckets, countByPublicationDate
   };
 });

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-26T09:05:16.706Z",
+  "updatedAt": "2026-12-04T02:35:29.051Z",
   "navigation": {
     "docs": [
       {
@@ -558,6 +558,16 @@
                 "path": "02-project-documents/brand_monitor_portfolio/子品牌视图一期建议方案_v1.md",
                 "slug": "02-project-documents/brand_monitor_portfolio/子品牌视图一期建议方案_v1.md",
                 "title": "v7.5.4 主子品牌视图化查询｜一期建议方案 v1 | 子品牌视图一期建议方案_v1.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "子视图标准品牌报告指标盘点.md",
+                "path": "02-project-documents/brand_monitor_portfolio/子视图标准品牌报告指标盘点.md",
+                "slug": "02-project-documents/brand_monitor_portfolio/子视图标准品牌报告指标盘点.md",
+                "title": "v7.5.4 主子品牌视图化查询｜子视图标准品牌报告指标盘点 | 子视图标准品牌报告指标盘点.md",
                 "fileType": "markdown",
                 "isText": true,
                 "isImage": false

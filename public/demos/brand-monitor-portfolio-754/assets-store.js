@@ -5,6 +5,26 @@
   const links = 'brand754:assets:';
   const blocks = 'brand754:asset-block:';
 
+  const reports = 'brand754:report:';
+  const readReport = id => id && JSON.parse(localStorage.getItem(reports + id));
+  function writeReport(id, context) {
+    const value = JSON.stringify(context);
+    if (localStorage.getItem(reports + id) !== value) localStorage.setItem(reports + id, value);
+  }
+
+  function checkSource(header) {
+    const report = readReport(header.reviewId);
+    if (!report || report.scenario !== header.reviewScene) throw Error('来源范围已失效，请从当前报告重新打开。');
+    if (!['editor', 'viewer'].includes(report.role)) throw Error('当前身份无权查看来源资产。');
+    const active = new Set(report.views.filter(view => view.active).map(view => view.id));
+    if ((header.requiredViews || []).some(id => !active.has(id))) throw Error('来源子视图已停用，请从报告重新打开。');
+    if (report.id !== header.batchId) {
+      const error = Error('结果已更新，此名单对应的快照已过期。');
+      error.currentReport = '?review=' + encodeURIComponent(header.reviewId) + '#report';
+      throw error;
+    }
+  }
+
   function putBlock(data) {
     const json = JSON.stringify(data);
     let hash = 2166136261;
@@ -44,6 +64,8 @@
     const raw = localStorage.getItem(links + key);
     if (!raw) return null;
     const manifest = JSON.parse(raw);
+    checkSource(manifest.header || manifest);
+    if (manifest.format === 'retired') throw Error('来源名单已失效，请从报告重新打开。');
     if (manifest.format !== 'blocks-v1') return manifest;
     const records = manifest.records.flatMap(getBlock);
     const payload = { ...manifest.header, records, views: getBlock(manifest.views) };
@@ -69,14 +91,21 @@
   }
 
   window.BrandAssetStore = {
-    read,
+    read, readReport, writeReport,
     write(key, payload) {
       try { write(key, payload); }
       catch (error) { prune(); throw error; }
     },
-    remove(key) {
-      localStorage.removeItem(links + key);
-      prune();
+    retire(keys) {
+      for (const key of keys) {
+        const raw = localStorage.getItem(links + key);
+        if (!raw) continue;
+        const { header } = JSON.parse(raw);
+        if (!header) continue;
+        const { reviewId, reviewScene, requiredViews, batchId } = header;
+        localStorage.setItem(links + key, JSON.stringify({format: 'retired', header: {reviewId, reviewScene, requiredViews, batchId}}));
+      }
+      if (keys.size) prune();
     }
   };
 })();

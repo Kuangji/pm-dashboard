@@ -40,7 +40,7 @@
   const admin = () => E.canManageOrganization(s,ui.actor);
   const canRemoveMembers = () => admin() && (actor().orgRole==='owner' || s.policies.adminRemoveMembers);
   const active = (id,gid) => user(id)?.status === 'ACTIVE' && member(id,gid)?.status === 'ACTIVE' && group(gid)?.status === 'ACTIVE';
-  const lead = gid => active(ui.actor,gid || ui.group) && member(ui.actor,gid || ui.group)?.role === 'T2';
+  const lead = gid => E.isLead(s,ui.actor,gid || ui.group);
   const canSetMemberQuota = gid => lead(gid) && s.policies.t2Quota;
   const canSeeDashboard = () => admin() || s.groups.some(g=>lead(g.id)) || E.removalQueue(s,ui.actor).some(t=>t.self);
   const navItemAllowed = item => item[0]==='team'?lead():item[0]==='dashboard'?canSeeDashboard():true;
@@ -98,7 +98,7 @@
     window.ReviewApp={getState:()=>s,getUI:()=>ui,navigate,render,act:(type,payload)=>perform(type,payload)};
   }
   function pageSubtitle() {
-    const texts={dashboard:'按管理范围查看业务结果，按核算口径查看资源使用。',members:'维护组织成员与组织身份；移出组织影响该成员的所有组。',groups:'同页管理各组的成员身份、组配额与组策略；目标组不改变顶部业务组。',team:'当前业务组：'+gname(ui.group)+' · 成员与配额、业务交接及本组策略。',policies:'组织级策略统一生效；单个项目的协作在业务模块中设置。',funds:'组织钱包与部门资金分配；个人支付上限在本组管理的成员与配额中设置。',tasks:'汇总组织侧移除与接替进度；本组业务交接由有效组长处理。',history:'模拟操作记录与完成通知，贯穿设置、协作和移交。',review:'逐项覆盖原 Input、补充遗留与本版待确认决策。',message:'当前组邮件会话、转交跟进与发送身份；标签来源筛选单独保留。',search:'联系与合作范围的增量筛选。'};
+    const texts={dashboard:'按管理范围查看业务结果，按核算口径查看资源使用。',members:'维护组织成员与组织身份；移出组织影响该成员的所有组。',groups:'同页管理各组的成员身份和组配额，只读查看组策略；目标组不改变顶部业务组。',team:'当前业务组：'+gname(ui.group)+' · 成员与配额、业务交接及本组策略。',policies:'组织级策略统一生效；单个项目的协作在业务模块中设置。',funds:'组织钱包与部门资金分配；个人支付上限在本组管理的成员与配额中设置。',tasks:'汇总组织侧移除与接替进度；本组业务交接由有效组长处理。',history:'模拟操作记录与完成通知，贯穿设置、协作和移交。',review:'逐项覆盖原 Input、补充遗留与本版待确认决策。',message:'当前组邮件会话、转交跟进与发送身份；标签来源筛选单独保留。',search:'联系与合作范围的增量筛选。'};
     return ui.page==='stories'?'八段业务历程：从加入团队到协作、人员变化与组织生命周期。':texts[ui.page] || '当前业务组：'+gname(ui.group)+' · 对象归组稳定，组织管理身份不默认授予业务权限。';
   }
   function pageActions() {
@@ -106,14 +106,14 @@
     if(ui.page==='members')return button(icon('Plus')+' 邀请成员','invite',null,'primary',!admin(),'仅组织 Owner/Admin 可以邀请新成员');
     if(ui.page==='dashboard')return button(icon('RefreshCw')+(ui.usageHealth==='error'?' 重试':' 刷新'),'refreshUsage',null,'',!usageCanRefresh(),'仅更新示意读取时间，来源数据截至时间独立保留；不发送邮件或运行后台任务')+button(icon('Download')+(ui.usagePanel==='resources'?' 导出当前视图':' 导出当前模块'),'exportUsage',null,'',!usageCanExport(),'按当前筛选导出所选模块，不另建跨模块总览导出，不导出任务明细');
     if(ui.page==='review')return button(icon('Download')+' 导出审阅意见','exportReview',null,'primary');
-    if(moduleNames[ui.page])return button(icon('Plus')+' '+(ui.page==='crm'?'添加达人记录':'新建'+(ui.page==='payment'?'草稿':ui.page==='resource'?'收藏夹':'项目')),'createProject',ui.page,'primary',!ui.group||ui.page==='payment'&&!group(ui.group)?.paymentEnabled);
+    if(moduleNames[ui.page])return (ui.page==='payment'&&ui.group&&E.canReadFundLedger(s,ui.actor,ui.group)?button(icon('ReceiptText')+' 本组账目','groupLedger',ui.group,''):'')+button(icon('Plus')+' '+(ui.page==='crm'?'添加达人记录':'新建'+(ui.page==='payment'?'草稿':ui.page==='resource'?'收藏夹':'项目')),'createProject',ui.page,'primary',!ui.group||ui.page==='payment'&&!group(ui.group)?.paymentEnabled);
     return '';
   }
   function pageContent() {
     if(ui.page==='stories')return storiesPage();
     if(actor().status!=='ACTIVE'&&!['dashboard','tasks','history','review'].includes(ui.page))return notice('当前账号已失去有效组织身份','本选择器仅用于审阅失权状态；不能继续查看或操作组织业务。请切换其他有效账号。','warning');
     if(nav.find(sec=>sec.adminOnly&&sec.items.some(x=>x[0]===ui.page))&&!admin())return notice('当前账号没有组织管理权限','本页属于组织管理；组长在当前组管理中处理本组成员与获委派配额。','warning')+goto('team','进入当前组管理');
-    if(['team','quota'].includes(ui.page)&&!lead())return notice('本组管理仅当前组有效组长可进入','组织所有者/Admin若不是本组组长，也不能通过管理身份进入。组织侧成员、组配额和组策略仍在业务组页面管理。','warning')+(admin()?goto('groups','前往组织业务组管理'):'');
+    if(['team','quota'].includes(ui.page)&&!lead())return notice('本组管理仅当前组有效组长可进入','组织所有者/Admin若不是本组组长，也不能通过管理身份进入。在组织业务组页仍可管理成员与组配额，但不能代改组策略。','warning')+(admin()?goto('groups','前往组织业务组管理'):'');
     if(!ui.group&&(moduleNames[ui.page]||['message','search','quota','team'].includes(ui.page))){
       const archived=actor().memberships.some(m=>m.status==='ACTIVE'&&group(m.groupId)?.status==='ARCHIVED');
       return archived?notice('没有可开展业务的组','组逻辑删除后，有原对象权限的成员仍可查看历史，不可继续普通业务。本 Demo 未提供历史对象查看入口。','warning'):notice('没有有效业务组身份','删除组或退组后不能继续该组业务，请由组织管理者查看相关任务。','warning');
@@ -383,20 +383,21 @@
     const activeMembers=ms.filter(x=>active(x.u.id,g.id)),leaderCount=activeMembers.filter(x=>x.m.role==='T2').length;
     return '<div class="group-heading"><div><h2>'+gname(g.id)+' '+(g.isDefault?tag('默认组','outline'):'')+' '+tag(g.status==='ARCHIVED'?'已删除':statusNames[g.status],g.status==='ACTIVE'?'green':'')+'</h2><p>'+activeMembers.length+' 名有效成员 · '+leaderCount+' 名组长 · '+s.projects.filter(p=>p.groupId===g.id&&p.status!=='DELETED').length+' 个业务对象</p></div><details class="group-actions" data-group-actions><summary class="btn icon" aria-label="组操作" title="组操作">'+icon('Settings2')+'</summary><div class="group-action-menu">'+button(icon('Pencil')+' 修改组名','renameGroup',g.id,'text',g.status!=='ACTIVE')+button(icon('Trash2')+' 删除组','archiveGroup',g.id,'danger',!E.canArchiveGroup(s,ui.actor,g.id),g.isDefault?'默认组始终保留，不能删除':'Owner 可操作；Admin 需由 Owner 开启“Admin 可删除组”')+'</div></details></div><div class="tabbar group-tabs" aria-label="组织业务组面板">'+[['members','成员与身份'],['quota','组配额'],['policies','组策略']].map(x=>'<button data-org-group-tab="'+x[0]+'" class="'+((ui.orgGroupTab||'members')===x[0]?'active':'')+'" aria-pressed="'+((ui.orgGroupTab||'members')===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
       (g.status==='ARCHIVED'?notice('已删除 · 历史保留','本组待交接业务已删除免交接，原责任留历史、不指定新接收人；组已处理不代表资产已移交，也不自动清退普通成员。成员仍按原权限查看历史，不能继续普通业务。本 Demo 未提供历史对象查看入口。','warning'):'')+
-      (ui.orgGroupTab==='policies'?groupPolicies(g,false):ui.orgGroupTab==='quota'?section('组总额度',table(['配额项','组织上限','组上限','组已用','实际可用'],quotaRows),button('设置组配额','groupQuota',g.id,'primary',g.status!=='ACTIVE'))+notice('组织与组内分工','这里只设置组总上限；组内个人额度由获委派的组长在本组管理中设置。')+goto('funds','组织资金分配与账目'):section('组成员关系',table(['账号','组内身份','状态','操作'],rows),button('添加组织内成员','groupMembers',g.id,'primary',g.status!=='ACTIVE')))+goto('tasks','查看组织移交任务');
+      (ui.orgGroupTab==='policies'?groupPolicies(g,true):ui.orgGroupTab==='quota'?section('组总额度',table(['配额项','组织上限','组上限','组已用','实际可用'],quotaRows),button('设置组配额','groupQuota',g.id,'primary',g.status!=='ACTIVE'))+notice('组织与组内分工','这里只设置组总上限；组内个人额度由获委派的组长在本组管理中设置。')+goto('funds','组织资金分配与账目'):section('组成员关系',table(['账号','组内身份','状态','操作'],rows),button('添加组织内成员','groupMembers',g.id,'primary',g.status!=='ACTIVE')))+goto('tasks','查看组织移交任务');
   }
   function groupPolicies(g,readonly) {
-    const specs=[['creatorLabelsT2','仅组长可维护达人标签定义','供本组 CRM、消息中心和达人详情抽屉复用。关闭时有效本组成员可增删改定义；开启后仅有效同组组长及该组内有效 Owner/Admin 可维护。'],['monitorLabelsT2','仅组长可维护监控标签定义','独立于达人标签。关闭时有效本组成员可增删改定义；开启后仅有效同组组长及该组内有效 Owner/Admin 可维护。'],['requireT2PaymentRelease','支付前需要组长审核放行','任一有效组长可放行；提交人在闸门时为同组组长则豁免，无有效组长自动跳过此闸门。原系统审核、预约和手动放行条件不变。']];
-    return notice(readonly?'本组策略 · 只读':'仅配置当前目标组',readonly?'规则由组织 Owner/Admin 统一配置；组长执行本组业务，不在此修改策略。':'三项分别设置、默认关闭，不继承组织默认值；不改变其他组、个人额度或业务对象权限。')+
-      specs.map(([key,label,help])=>'<div class="setting-row"><div><h2>'+label+'</h2><p>'+help+'</p></div><label class="switch"><input type="checkbox" '+(key==='requireT2PaymentRelease'?'data-group-policy':'data-label-group-policy')+'="'+key+'" data-group="'+g.id+'" '+(g[key]?'checked ':'')+(readonly||!admin()||g.status!=='ACTIVE'?'disabled ':'')+'aria-label="'+label+'"><span class="switch-track"></span><span>'+(g[key]?'已开启':'已关闭')+'</span></label></div>').join('')+
-      '<div class="group-policy-notes">'+notice('标签定义不等于业务打标或个人偏好','两类字典按组隔离；限制定义维护不影响按原业务权限应用已有标签。置顶、个人偏好和本人展示配置不受两项限制，仅作用本人，不授予共享定义或业务编辑权。组织身份不越过组边界。')+notice('支付审核按实时规则判断','不保存审核策略快照。修改影响尚未执行的审核闸门，但不自动扣款；预约到期仍须满足原有条件，已逾期不补审。本 Demo 无真实调度与系统审核。','warning')+'</div>'+(readonly&&admin()?button('前往配置本组策略','manageGroupPolicies',g.id,'text'):'');
+    const specs=[['creatorLabelsT2','限制组员维护达人标签定义','供本组 CRM、消息中心和达人详情抽屉复用。关闭时有效本组成员可增删改定义；开启后仅有效同组组长及该组内有效 Owner/Admin 可维护。'],['monitorLabelsT2','限制组员维护监控标签定义','独立于达人标签。关闭时有效本组成员可增删改定义；开启后仅有效同组组长及该组内有效 Owner/Admin 可维护。'],['requireT2PaymentRelease','支付前需要组长审核放行','任一有效组长可放行；提交人在闸门时为同组组长则豁免，无有效组长自动跳过此闸门。原系统审核、预约和手动放行条件不变。'],['memberLedgerVisible','允许组员查看本组对账','默认开启。开启后，有效组员与组长能查看、导出相同的本组流水；关闭后，组员不能查账或导出，不影响组长或组织管理者的既有权限。']];
+    const editable=!readonly&&lead(g.id)&&g.id===ui.group;
+    return notice(readonly?'组策略 · 只读':'本组策略',readonly?'组织身份不能代改；只有目标组的有效组长可在本组管理中修改。无组长时保持现状。':'四项独立生效，仅影响本组；无有效组长时保留原值，无人代改。')+
+      specs.map(([key,label,help])=>'<div class="setting-row"><div><h2>'+label+'</h2><p>'+help+'</p></div><label class="switch"><input type="checkbox" '+(key==='creatorLabelsT2'||key==='monitorLabelsT2'?'data-label-group-policy':'data-group-policy')+'="'+key+'" data-group="'+g.id+'" '+(g[key]?'checked ':'')+(!editable?'disabled ':'')+'aria-label="'+label+'"><span class="switch-track"></span><span>'+(g[key]?'已开启':'已关闭')+'</span></label></div>').join('')+
+      '<div class="group-policy-notes">'+notice('标签定义不等于业务打标或个人偏好','两类字典按组隔离；限制定义维护不影响按原业务权限应用已有标签。置顶、个人偏好和本人展示配置不受两项限制，仅作用本人，不授予共享定义或业务编辑权。组织身份不越过组边界。')+notice('支付审核按实时规则判断','不保存审核策略快照。修改影响尚未执行的审核闸门，但不自动扣款；预约到期仍须满足原有条件，已逾期不补审。本 Demo 无真实调度与系统审核。','warning')+'</div>'+(readonly&&lead(g.id)?button('前往配置本组策略','manageGroupPolicies',g.id,'text'):'');
   }
   function teamPage() {
     if(!lead())return notice('只有当前组有效组长可以管理本组','组织管理身份不替代组长资格。','warning');
     const g=group(ui.group);
     const tasks=s.tasks.filter(t=>t.groupId===g.id&&(lead(g.id)||t.uid===ui.actor));
     return '<div class="scope-context"><strong>'+gname(g.id)+'</strong>'+tag(lead(g.id)?'当前身份：组长':'当前身份：组员','outline')+(admin()?button('组织侧管理此组','manageGroup',g.id,'text'):'')+'</div><div class="tabbar group-tabs" aria-label="本组管理面板">'+[['members','成员与配额'],['tasks','业务交接 · '+tasks.filter(t=>t.status==='REMOVING').length],['policies','本组策略']].map(x=>'<button data-team-tab="'+x[0]+'" class="'+((ui.teamTab||'members')===x[0]?'active':'')+'" aria-pressed="'+((ui.teamTab||'members')===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
-      (ui.teamTab==='policies'?groupPolicies(g,true):ui.teamTab==='tasks'?notice('接续业务，不决定人员去留','单组移除或选择各组长分别处理的组织清退，由本组组长安排业务交接；整体接替由系统自动处理，不在这里再次选择或批准。交接完成后系统按原决定结束关系；组长不能发起移除或撤销决定。')+removalTasksTable(tasks,true):quotaPage());
+      (ui.teamTab==='policies'?groupPolicies(g,false):ui.teamTab==='tasks'?notice('接续业务，不决定人员去留','单组移除或选择各组长分别处理的组织清退，由本组组长安排业务交接；整体接替由系统自动处理，不在这里再次选择或批准。交接完成后系统按原决定结束关系；组长不能发起移除或撤销决定。')+removalTasksTable(tasks,true):quotaPage());
   }
   function removalTasksTable(tasks,business=false) {
     if(!tasks.length)return empty(business?'暂无本组交接任务。Owner/Admin 发起移除后，这里承接本组业务交接。':'暂无移除任务。请从组织成员或业务组的具体成员行发起。');
@@ -612,7 +613,7 @@
       '<p class="form-hint">仅用虚构字段演示同频道去重；真实银行、币种等去重键留待 Spec，不建设版本审批或停用恢复系统。</p>'+button('预览共享模板','recipient',null,'',!ui.group));
   }
   function moduleSettings(mod) {
-    if(mod==='payment')return '<section class="section" data-payment-policy-summary><div class="section-heading"><h2>本组支付审核规则</h2>'+tag(group(ui.group)?.requireT2PaymentRelease?'需要组长审核':'不要求组长审核',group(ui.group)?.requireT2PaymentRelease?'orange':'outline')+'</div>'+notice('规则由组织侧组策略配置','当前组：'+gname(ui.group)+'。任一有效组长可放行；提交人在闸门时为同组组长则豁免，无有效组长自动跳过此闸门。采用实时策略，不保存审核策略快照；系统审核、预约与手动放行条件不变。')+(admin()?button('前往组策略','manageGroupPolicies',ui.group,'text'):button('查看本组策略','teamPolicies',null,'text'))+'</section>'+recipientSettings();
+    if(mod==='payment')return '<section class="section" data-payment-policy-summary><div class="section-heading"><h2>本组支付审核规则</h2>'+tag(group(ui.group)?.requireT2PaymentRelease?'需要组长审核':'不要求组长审核',group(ui.group)?.requireT2PaymentRelease?'orange':'outline')+'</div>'+notice('审核规则由本组有效组长配置','当前组：'+gname(ui.group)+'。任一有效组长可放行；提交人在闸门时为同组组长则豁免，无有效组长自动跳过此闸门。采用实时策略，不保存审核策略快照；系统审核、预约与手动放行条件不变。')+(lead()?button('前往本组策略','manageGroupPolicies',ui.group,'text'):'')+'</section>'+recipientSettings();
     if(mod==='monitor')return labelManager('monitor')+section('其他设置按原业务边界',notice('不统一收归负责人','内容负责人、时长和自动追踪由有效内容协作者按原规则维护；名称、说明和名单仅项目负责人。展示配置、人工指标与能力资格分别校验。')+button('查看业务流程与核算','monitorRules',null,'')+button('研发核对 · 5 项','monitorQuestions',null,''));
     if(mod==='crm')return section('CRM 记录读写权限',notice('沿用四项写权限，先检查记录组','四项是组织级 CRM 配置，选中来源叠加，不是新增组级角色。配置2/3仍按对接人的既有账号组关系取组长/成员，再与记录组边界求交，不直接授权新组全员。有对接人时本人可写，未分配沿原管理员兜底/所有人配置；普通编辑权限也用于指派和改派。')+
       '<div class="formgrid">'+crmWriteOptions.map(option=>'<label class="inline-check"><input type="checkbox" data-crm-permission="'+option.id+'" '+((s.crmWritePermissions||[]).includes(option.id)?'checked ':'')+(!admin()?'disabled ':'')+'>'+esc(option.name)+'</label>').join('')+'</div><div class="actions">'+button('保存 CRM 写权限','saveCRMWritePermissions',null,'primary',!admin())+button('查看已确认方案','decision','D09','')+'</div><p class="form-hint">虚构样例既有 CRM 管理员：'+name(s.crmLegacyAdminId)+'。配置1和未分配兜底不自动扩展为所有 Owner/Admin；原账号组关系只读保留作鉴权示意，不提供维护入口，真实身份/组关系映射仍须研发确认。旧 CRM 分组设置暂定弃用，不沿用为本期业务组；自定义视图及标签不能因此一并删除，历史归组和关联入口仍须验收。</p>')+
@@ -629,7 +630,7 @@
   const labelCreator=l=>l.creatorId&&user(l.creatorId)?name(l.creatorId):'历史创建者未知';
   function labelManager(domain) {
     const g=group(ui.group),restricted=!!g?.[domain==='monitor'?'monitorLabelsT2':'creatorLabelsT2'];
-    return '<div id="'+domain+'-labels" data-label-domain="'+domain+'">'+section(labelDomainName(domain)+'管理 · '+gname(ui.group),notice('两类字典独立，均限本组',domain==='creator'?'CRM、消息中心和达人详情抽屉共用当前组的达人标签定义及打标关系；其他组维护自己的数据，不因同一达人互相覆盖。':'只管理当前组监控标签；原1/2/3是标签分类，不是业务组。定义维护与监控项目内应用分开。')+notice('本组策略：'+(restricted?'仅组长及组内组织管理者维护':'不限制组员维护'),'两项组策略默认关闭、分别配置。'+(restricted?'本组普通组员不能增删改定义，其他组组长不能越权。':'本组有效成员可增删改定义。')+' 定义权不授予业务对象读写；限制开启也不阻止有原业务写权限的成员应用已有标签。')+'<p class="form-hint">置顶、个人偏好与本人展示配置不受定义开关限制，仅作用本人，不改共享定义、他人配置或业务数据；仍须原对象访问权限。Demo 不模拟偏好持久化，真实本人隔离与鉴权须研发验收。</p>'+labelsTable(domain))+(admin()?button('配置本组标签策略','manageLabelPolicies',ui.group,'text'):'<p class="form-hint">本组策略由组织 Owner/Admin 在“业务组 → 组策略”配置，可在“本组管理 → 本组策略”查看。</p>')+'</div>';
+    return '<div id="'+domain+'-labels" data-label-domain="'+domain+'">'+section(labelDomainName(domain)+'管理 · '+gname(ui.group),notice('两类字典独立，均限本组',domain==='creator'?'CRM、消息中心和达人详情抽屉共用当前组的达人标签定义及打标关系；其他组维护自己的数据，不因同一达人互相覆盖。':'只管理当前组监控标签；原1/2/3是标签分类，不是业务组。定义维护与监控项目内应用分开。')+notice('本组策略：'+(restricted?'仅组长及组内组织管理者维护':'不限制组员维护'),'两项组策略默认关闭、分别配置。'+(restricted?'本组普通组员不能增删改定义，其他组组长不能越权。':'本组有效成员可增删改定义。')+' 定义权不授予业务对象读写；限制开启也不阻止有原业务写权限的成员应用已有标签。')+'<p class="form-hint">置顶、个人偏好与本人展示配置不受定义开关限制，仅作用本人，不改共享定义、他人配置或业务数据；仍须原对象访问权限。Demo 不模拟偏好持久化，真实本人隔离与鉴权须研发验收。</p>'+labelsTable(domain))+(lead()?button('配置本组标签策略','manageLabelPolicies',ui.group,'text'):'<p class="form-hint">本组有效组长可在“本组管理 → 本组策略”配置，组织管理身份不授予配置权。</p>')+'</div>';
   }
   function labelsTable(domain) {
     const labels=E.labelsForGroup(s,ui.actor,ui.group,domain),can=E.canManageLabels(s,ui.actor,ui.group,domain);
@@ -761,26 +762,41 @@
   }
   function confirmAction(title,body,type,payload,label) { dialog(title,body,()=>perform(type,payload,true),label || '确认执行'); }
   const ledgerTypes={migration_allocate:'上线初始化分配',allocate:'分配到组',return:'收回组余额',topup:'充值到账',hold:'支付占用',payment:'支付结算',release:'释放占用',refund:'退款到账',close_return:'历史关闭回收',archive_return:'历史归档回收'};
+  function ledgerColumns(scope) {
+    const text=(title,key,read=e=>e[key]??'')=>({title,key,read});
+    const amount=(title,key)=>({...text(title,key),numeric:true});
+    return [
+      text('流水号','id'),text('类型','type',e=>ledgerTypes[e.type]||e.type),text('日期','date'),
+      text('操作者','actorId',e=>user(e.actorId)?.name||'系统'),text('业务组','groupId',e=>group(e.groupId)?.name||'组织待分配'),
+      text('单号','projectId'),amount('金额','amount'),
+      ...(scope==='all'?[amount('待分配变动','unallocatedDelta')]:[]),
+      amount('组可用变动','groupDelta'),amount('占用变动','pendingDelta'),
+      ...(scope==='all'?[amount('组织总额变动','walletDelta')]:[]),
+      text('摘要','reason'),text('关联流水','relatedEventId')
+    ];
+  }
   function ledgerContents() {
-    const scope=ui.ledgerScope||'all',filters=ui.ledgerFilters||{};
-    const result=E.fundLedger(s,ui.actor,{...(scope==='all'?{}:{groupId:scope}),...filters});
-    if(!admin())return notice('无法查看账目',esc(result.reason),'warning');
-    const delta=v=>v?(v>0?'+':'')+n(v):'—';
-    const rows=result.rows.slice().reverse().map(e=>'<tr data-ledger-event="'+esc(e.id)+'"><td><strong>'+esc(ledgerTypes[e.type]||e.type)+'</strong><small>'+esc(e.id)+'</small></td><td>'+esc(e.date)+'<small>'+name(e.actorId)+'</small></td><td>'+(e.groupId?gname(e.groupId):'组织待分配')+(e.projectId?'<small>'+esc(e.projectId)+'</small>':'')+'</td>'+[e.unallocatedDelta,e.groupDelta,e.pendingDelta,e.walletDelta].map(v=>'<td class="num">'+delta(v)+'</td>').join('')+'<td>'+esc(e.reason||'—')+(e.relatedEventId?'<small>关联 '+esc(e.relatedEventId)+'</small>':'')+'</td></tr>');
-    return '<div data-fund-ledger data-ledger-scope="'+esc(scope)+'">'+notice(scope==='all'?'全组织资金账目':gname(scope)+' · 组账目','当前范围固定，含内部资金分配与收回。账目权限不开放支付单正文；以下为示意账本，真实组范围查询、汇总和导出需服务端统一鉴权。')+'<div class="filterbar ledger-filters"><label>开始日期 <input type="date" data-ledger-filter="startDate" value="'+esc(filters.startDate||'')+'"></label><label>结束日期 <input type="date" data-ledger-filter="endDate" value="'+esc(filters.endDate||'')+'"></label><label>账目类型 <select data-ledger-filter="type"><option value="">全部类型</option>'+Object.entries(ledgerTypes).map(([id,label])=>'<option value="'+id+'" '+(filters.type===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+button(icon('Download')+' 导出当前账目','exportLedger',null,'')+'</div><p class="form-hint">'+rows.length+' 笔记录 · 日期按北京时间 · 正负分别表示该资金池增加和减少；内部划拨不重复增加组织总额。</p>'+(!result.ok?notice('日期范围无效',esc(result.reason),'warning'):rows.length?table(['记录','时间 / 操作者','业务组 / 单号','待分配变动','组可用变动','占用变动','组织总额变动','摘要'],rows):empty('此范围暂无资金变动。'))+'</div>';
+    const scope=ui.ledgerScope||'all',groupId=scope==='all'?undefined:scope,filters=ui.ledgerFilters||{};
+    if(!E.canReadFundLedger(s,ui.actor,groupId))return notice('无法查看账目','当前身份无权查看此范围的账目。','warning');
+    const result=E.fundLedger(s,ui.actor,{...filters,groupId}),columns=ledgerColumns(scope);
+    const cell=(e,key)=>{const c=columns.find(x=>x.key===key);const value=c.read(e);return esc(c.numeric?(key==='amount'?n(value):value?(value>0?'+':'')+n(value):'0'):value||'—');};
+    const rows=result.rows.slice().reverse().map(e=>'<tr data-ledger-event="'+esc(e.id)+'"><td><strong>'+cell(e,'type')+'</strong><small>'+cell(e,'id')+'</small></td><td>'+cell(e,'date')+'<small>'+cell(e,'actorId')+'</small></td><td>'+cell(e,'groupId')+(e.projectId?'<small>'+cell(e,'projectId')+'</small>':'')+'</td>'+columns.filter(c=>c.numeric).map(c=>'<td class="num">'+cell(e,c.key)+'</td>').join('')+'<td>'+cell(e,'reason')+(e.relatedEventId?'<small>关联 '+cell(e,'relatedEventId')+'</small>':'')+'</td></tr>');
+    const headers=['记录','日期 / 操作者','业务组 / 单号',...columns.filter(c=>c.numeric).map(c=>c.title),'摘要'];
+    return '<div data-fund-ledger data-ledger-scope="'+esc(scope)+'">'+notice(scope==='all'?'全组织资金账目':gname(scope)+' · 本组对账','当前范围固定，按相同筛选和字段导出。组账不包含组织待分配和钱包变动；查账不授予调拨、改账或单据详情权限。')+'<div class="filterbar ledger-filters"><label>开始日期 <input type="date" data-ledger-filter="startDate" value="'+esc(filters.startDate||'')+'"></label><label>结束日期 <input type="date" data-ledger-filter="endDate" value="'+esc(filters.endDate||'')+'"></label><label>账目类型 <select data-ledger-filter="type"><option value="">全部类型</option>'+Object.entries(ledgerTypes).map(([id,label])=>'<option value="'+id+'" '+(filters.type===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+button(icon('Download')+' 导出当前账目','exportLedger',null,'',!result.ok)+'</div><p class="form-hint">'+rows.length+' 笔记录 · 日期按北京时间 · 正负分别表示增加和减少。</p>'+(!result.ok?notice('日期范围无效',esc(result.reason),'warning'):rows.length?table(headers,rows):empty('此范围暂无资金变动。'))+'</div>';
   }
   function ledgerDialog(scope='all') {
-    if(!admin())return toast('仅组织 Owner/Admin 可查看组织或组账目',false);
+    if(!E.canReadFundLedger(s,ui.actor,scope==='all'?undefined:scope))return toast('当前身份无权查看此范围的账目',false);
     ui.ledgerScope=scope;ui.ledgerFilters={};
     dialog(scope==='all'?'组织总账':gname(scope)+' · 资金账目','<div id="ledger-content">'+ledgerContents()+'</div>');
     $('#dialog').classList.add('ledger-drawer');
   }
   function exportLedger() {
     const scope=ui.ledgerScope||'all';
-    const result=E.fundLedger(s,ui.actor,{...(scope==='all'?{}:{groupId:scope}),...(ui.ledgerFilters||{})});
+    const result=E.fundLedger(s,ui.actor,{...ui.ledgerFilters,groupId:scope==='all'?undefined:scope});
     if(!result.ok)return toast(result.reason,false);
     const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
-    const data=[['记录','日期','类型','组','支付单','待分配变动','组可用变动','占用变动','组织总额变动','摘要'],...result.rows.map(e=>[e.id,e.date,ledgerTypes[e.type]||e.type,e.groupId||'',e.projectId||'',e.unallocatedDelta,e.groupDelta,e.pendingDelta,e.walletDelta,e.reason||''])];
+    const columns=ledgerColumns(scope);
+    const data=[columns.map(c=>c.title),...result.rows.slice().reverse().map(e=>columns.map(c=>c.read(e)))];
     download('示例-'+(scope==='all'?'组织总账':gname(scope)) +'.csv','\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
   }
   function fundAction(action,id) {
@@ -1008,7 +1024,7 @@
     }
     if(action==='manageGroup'){if(!admin())return toast('需要组织管理权限',false);ui.managedGroup=id;ui.orgGroupTab='members';return navigate('groups');}
     if(action==='teamTasks'){ui.teamTab='tasks';return navigate('team');}
-    if(action==='teamPolicies'){ui.teamTab='policies';return navigate('team');}
+    if(action==='teamPolicies'){if(!lead())return toast('仅本组有效组长可进入本组策略',false);ui.teamTab='policies';return navigate('team');}
     if(action==='review')return navigate('review');
     if(action==='objects'){ui.tab='objects';return render();}
     if(action==='reset')return dialog('重置全部模拟数据',notice('本次操作和审阅意见将清空','可先从功能审阅页导出意见；重置不会影响任何真实系统。','warning'),()=>{s=E.createState({pendingRemoval:true});Object.assign(ui,{actor:'u-owner',group:'g-growth',project:null,tab:'objects',conversationFilter:'chat',conversationId:null,reviews:{},notes:{},lastResult:null,probe:null,quotaGroup:null,dashboardUser:'all',dashboardGroup:'all',startDate:'2026-10-01',endDate:'2026-10-31',usageProject:'all',usageExpanded:[],usageRefreshedAt:null,usageReportMode:'summary',usageReportProject:null,usageTrendPoint:null,resourceQuery:'',resourceCategory:'all',resourceFocus:'all',metric:'sent',usageView:null,usagePanel:'business',usageDomain:'email',usageRank:'sent',resourcePeriod:'current',resourceBreakdown:'groups',usageHealth:'normal',reviewFilter:'all',showArchived:false,labelScopes:{},contactScope:'team',dismissedTopups:{},fundLedgerScope:'all'});$('#dialog').close();render();toast('模拟数据已重置');},'重置');
@@ -1121,7 +1137,11 @@
     }
     if(action==='monitorLabels'){ui.tab='settings';render();return $('#monitor-labels')?.scrollIntoView({block:'start'});}
     if(action==='legacyLabels')return dialog('存量默认组兼容 · 规则示意',notice('唯一默认组承接既有业务','上线时所有存量业务及两类字典落默认组，保留原定义与已有应用关系，不要求客户重新创建或打标。不是在创建每个新组时复制一遍。')+table(['原数据','上线归属','关联处理'],[['达人标签','默认组 · 达人字典','CRM、消息、详情共用，原打标关系保留'],['监控标签','默认组 · 监控字典','原监控项引用保留，旧分类独立保存']].map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>'))+notice('历史未知保持未知','无法证明实际创建人或创建时组时显示未知，不把组织Owner或默认组伪造成历史创建来源。归属默认组不等于创建于默认组。')+notice('本期没有项目迁组','新组空项目空两类标签。成员加入、日常切组或同组责任交接不搬原组数据，也无标签复制/重绑流程。')+'<p class="form-hint">这里仅说明目标与核验边界；不读取生产数据，不执行真实初始化，幂等/关联完整性/一期交付仍须研发验收。</p>');
-    if(action==='manageLabelPolicies'||action==='manageGroupPolicies'){if(!admin())return toast('仅组织管理者可配置组策略',false);if($('#dialog').open)$('#dialog').close();ui.managedGroup=id;ui.showArchived=group(id)?.status==='ARCHIVED'||ui.showArchived;ui.orgGroupTab='policies';return navigate('groups');}
+    if(action==='manageLabelPolicies'||action==='manageGroupPolicies'){
+      const open=()=>{if(!lead(id))return toast('仅目标组有效组长可配置组策略',false);if($('#dialog').open)$('#dialog').close();ui.group=id;ui.teamTab='policies';navigate('team');};
+      if(!lead(id))return toast('仅目标组有效组长可配置组策略',false);
+      return ui.group===id?open():dialog('切换到目标业务组',notice(gname(ui.group)+' → '+gname(id),'切换后以该组组长身份进入本组策略；切换本身不改动设置。'),open,'切换并查看');
+    }
     if(action==='creatorLabels'){
       if(ui.page==='crm'){ui.tab='settings';render();return $('#creator-labels')?.scrollIntoView({block:'start'});}
       return dialog('达人标签管理 · '+gname(ui.group),labelManager('creator'));
@@ -1274,6 +1294,8 @@
       return emailSettingsDialog(p.id,d);
     }
     if(el.dataset.capability){const pid=el.dataset.project;perform('setCapability',{projectId:pid,uid:el.dataset.uid,capability:el.dataset.capability,value:el.checked});return collaboratorsDialog(pid);}
+    if((el.dataset.groupPolicy||el.dataset.labelGroupPolicy)&&(ui.page!=='team'||el.dataset.group!==ui.group||!lead())){render();return toast('仅当前组有效组长可在本组管理中配置策略',false);}
+    if(el.dataset.groupPolicy==='memberLedgerVisible'){const gid=el.dataset.group,value=el.checked;render();return dialog('确认组员对账权限',notice(gname(gid),value?'组员将可查看和导出本组流水，与组长的字段一致。':'组员将不能查看或导出本组流水。组长和组织管理者的既有权限不变。','warning'),()=>perform('setGroupPolicy',{groupId:gid,key:'memberLedgerVisible',value},true),'确认本组策略');}
     if(el.dataset.labelGroupPolicy){const key=el.dataset.labelGroupPolicy,gid=el.dataset.group,value=el.checked;render();return dialog('确认本组标签策略',notice(gname(gid)+' · '+(key==='creatorLabelsT2'?'达人标签':'监控标签'),'只影响目标组的该类定义增删改，不修改另一类标签或其他组；不改变已有打标和业务对象权限。','warning')+'<p>本次：'+(value?'开启限制':'关闭限制')+'</p>',()=>perform('setGroupPolicy',{groupId:gid,key,value},true),'确认本组策略');}
     if(el.dataset.groupPolicy){const key=el.dataset.groupPolicy,gid=el.dataset.group,value=el.checked;render();return dialog('确认本组支付审核策略',notice(gname(gid)+' · 实时影响未执行订单','开启后仍待执行的支付闸门按当前规则判断；关闭仅取消组长审核，不跳过系统审核、预约或手动放行条件。无有效组长自动跳过此闸门，配置不会自动扣款。','warning')+'<p>本次：'+(value?'开启':'关闭')+'；操作人：'+name(ui.actor)+'</p>',()=>perform('setGroupPolicy',{groupId:gid,key,value},true),'确认本组策略');}
     if(el.dataset.policy){const key=el.dataset.policy,value=el.checked;render();const impacts={t2Collaborator:'开启将给同组有效 T2 增加普通读写来源；关闭只撤销此来源，不删除显式授权。',adminRemoveMembers:'仅 Owner 可修改。开启后所有 Admin 可移出组织或单组、撤销未完成单组移除及确认无业务项的关系结束；关闭后这些入口不再可用，已有组长业务交接不受影响。',adminArchiveGroups:'仅 Owner 可修改。开启后所有 Admin 可二次确认逻辑删除非默认业务组；关闭不自动恢复已删除组。默认组始终不可删除，也不提供自助恢复。'};return dialog('确认策略影响',notice('配置立即生效',impacts[key]||'配置主体和影响范围请结合右侧规则审阅。','warning')+'<p>本次：'+(value?'开启':'关闭')+'；操作人：'+name(ui.actor)+'</p>',()=>perform('setPolicy',{key,value},true),'确认修改');}

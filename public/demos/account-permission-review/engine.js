@@ -9,6 +9,7 @@
   const quotaScopes = [{id:'email',name:'邮件发送',unit:'封'},{id:'search',name:'搜索次数',unit:'次'},{id:'channelUnlock',name:'频道详情页解锁次数',unit:'次'}];
   const quotaValues = (limit,used=0,mode='capped') => ({quotaLimit:limit,used,quotaMode:mode});
   const extraQuotas = (searchLimit,searchUsed,unlockLimit,unlockUsed,mode='capped') => ({search:quotaValues(searchLimit,searchUsed,mode),channelUnlock:quotaValues(unlockLimit,unlockUsed,mode)});
+  const groupPolicyDefaults = Object.freeze({ requireT2PaymentRelease:false, monitorLabelsT2:false, creatorLabelsT2:false, memberLedgerVisible:true });
   const member = (groupId, role = 'T3', used = 0) => ({ groupId, role, status: 'ACTIVE', quotaMode: 'inherit', quotaLimit: 2500, used, quotas:extraQuotas(0,Math.round(used/2),0,Math.round(used/20),'inherit'), paymentLimit: null, paymentUsed: 0, paymentPending: 0 });
   function createState(options = {}) {
     const recipients = [
@@ -39,10 +40,10 @@
         { id: 'u-view', name: '方禾', email: 'fang@xingye.example', orgRole: 'member', status: 'ACTIVE', memberships: [member('g-growth', 'T3', 0)] }
       ],
       groups: [
-        { id: 'g-default', name: '默认组', status: 'ACTIVE', isDefault: true, quotaLimit: 10000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: true, paymentMode: 'dedicated', fundBalance: 33000, fundCycle: 1, fundUsed: 0, fundPending: 0, requireT2PaymentRelease: false, monitorLabelsT2: false, creatorLabelsT2: false },
-        { id: 'g-growth', name: '增长团队', status: 'ACTIVE', isDefault: false, quotaLimit: 6000, used: 1400, quotas:extraQuotas(3000,900,600,120), paymentEnabled: true, fundBalance: 8600, fundCycle: 1, fundUsed: 2200, fundPending: 1200, requireT2PaymentRelease: false, monitorLabelsT2: false, creatorLabelsT2: false },
-        { id: 'g-brand', name: '品牌团队', status: 'ACTIVE', isDefault: false, quotaLimit: 4000, used: 280, quotas:extraQuotas(2000,100,400,30), paymentEnabled: true, fundBalance: 7200, fundCycle: 1, fundUsed: 800, fundPending: 0, requireT2PaymentRelease: false, monitorLabelsT2: false, creatorLabelsT2: false },
-        { id: 'g-empty', name: '新市场团队', status: 'ACTIVE', isDefault: false, quotaLimit: 3000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: false, fundBalance: 0, fundCycle: 0, fundUsed: 0, fundPending: 0, requireT2PaymentRelease: false, monitorLabelsT2: false, creatorLabelsT2: false }
+        { id: 'g-default', name: '默认组', status: 'ACTIVE', isDefault: true, quotaLimit: 10000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: true, paymentMode: 'dedicated', fundBalance: 33000, fundCycle: 1, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults },
+        { id: 'g-growth', name: '增长团队', status: 'ACTIVE', isDefault: false, quotaLimit: 6000, used: 1400, quotas:extraQuotas(3000,900,600,120), paymentEnabled: true, fundBalance: 8600, fundCycle: 1, fundUsed: 2200, fundPending: 1200, ...groupPolicyDefaults },
+        { id: 'g-brand', name: '品牌团队', status: 'ACTIVE', isDefault: false, quotaLimit: 4000, used: 280, quotas:extraQuotas(2000,100,400,30), paymentEnabled: true, fundBalance: 7200, fundCycle: 1, fundUsed: 800, fundPending: 0, ...groupPolicyDefaults },
+        { id: 'g-empty', name: '新市场团队', status: 'ACTIVE', isDefault: false, quotaLimit: 3000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: false, fundBalance: 0, fundCycle: 0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }
       ],
       projects: [
         { id: 'email1', module: 'email', name: '秋季新品达人邀约', groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'ACTIVE', collaborators: [{ uid: 'u-editor', disabled: false, canManage: true, canExecute: false }] },
@@ -313,10 +314,15 @@
     return event.id;
   }
   const acceptsFundingReturn = (g, p) => p.fundingMode!=='shared'&&g?.status === 'ACTIVE' && g.fundCycle === p.fundingCycle;
+  function canReadFundLedger(s,actorId,groupId) {
+    if(!groupId)return canManageOrganization(s,actorId);
+    const g=group(s,groupId);
+    return !!g && (canManageOrganization(s,actorId) || isLead(s,actorId,groupId) || (active(s,actorId,groupId) && g.memberLedgerVisible===true));
+  }
   function fundLedger(s,actorId,opts={}) {
     const deny=reason=>({ok:false,reason,rows:[],summary:null});
-    if(!canManageOrganization(s,actorId))return deny('需要组织所有者或Admin的账目查看资格');
-    if(opts.groupId&&!group(s,opts.groupId))return deny('目标组不存在');
+    if(!canReadFundLedger(s,actorId,opts.groupId))return deny(opts.groupId?'无目标组账目查看资格':'需要组织所有者或Admin的组织总账查看资格');
+    const deltas=opts.groupId?['groupDelta','pendingDelta']:['walletDelta','groupDelta','pendingDelta','unallocatedDelta'];
     const day=at=>{
       const date=new Date(at);if(!Number.isFinite(date.getTime()))return '';
       const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date).map(p=>[p.type,p.value]));
@@ -324,9 +330,9 @@
     };
     const valid=value=>!value||/^\d{4}-\d{2}-\d{2}$/.test(value)&&day(value+'T00:00:00+08:00')===value;
     if(!valid(opts.startDate)||!valid(opts.endDate)||opts.startDate&&opts.endDate&&opts.startDate>opts.endDate)return deny('账目日期范围无效');
-    const rows=s.fundEvents.filter(e=>(!opts.groupId||e.groupId===opts.groupId)&&(!opts.type||opts.type==='all'||e.type===opts.type)&&(!opts.startDate||day(e.at)>=opts.startDate)&&(!opts.endDate||day(e.at)<=opts.endDate)).map(e=>({id:e.id,type:e.type,groupId:e.groupId,projectId:e.projectId,amount:e.amount,reason:e.reason,actorId:e.actorId,at:e.at,date:day(e.at),fundingMode:e.fundingMode||null,relatedEventId:e.relatedEventId||null,walletDelta:e.walletDelta,groupDelta:e.groupDelta,pendingDelta:e.pendingDelta,unallocatedDelta:e.unallocatedDelta}));
-    const summary={count:rows.length,walletDelta:0,groupDelta:0,pendingDelta:0,unallocatedDelta:0};
-    for(const row of rows)for(const key of ['walletDelta','groupDelta','pendingDelta','unallocatedDelta'])summary[key]=roundMoney(summary[key]+row[key]);
+    const rows=s.fundEvents.filter(e=>(!opts.groupId||e.groupId===opts.groupId)&&(!opts.type||opts.type==='all'||e.type===opts.type)&&(!opts.startDate||day(e.at)>=opts.startDate)&&(!opts.endDate||day(e.at)<=opts.endDate)).map(e=>({id:e.id,type:e.type,groupId:e.groupId,projectId:e.projectId,amount:e.amount,reason:e.reason,actorId:e.actorId,at:e.at,date:day(e.at),fundingMode:e.fundingMode||null,relatedEventId:e.relatedEventId||null,...Object.fromEntries(deltas.map(key=>[key,e[key]]))}));
+    const summary={count:rows.length,...Object.fromEntries(deltas.map(key=>[key,0]))};
+    for(const row of rows)for(const key of deltas)summary[key]=roundMoney(summary[key]+row[key]);
     return {ok:true,scope:opts.groupId||'all',rows,summary};
   }
   function fundingMembership(s,p) {
@@ -456,7 +462,7 @@
         if (s.groups.some(x => x.name === name && x.status === 'ACTIVE')) return fail('该组名已存在');
         if(payload.paymentEnabled!==undefined&&typeof payload.paymentEnabled!=='boolean')return fail('支付开通状态须为明确开关值');
         const enabled=payload.paymentEnabled===true;
-        const gid = id('g'); s.groups.push({ id: gid, name, status: 'ACTIVE', isDefault: false, quotaLimit: s.organization.quotaLimit, used: 0, quotas:extraQuotas(s.organization.quotas.search.quotaLimit,0,s.organization.quotas.channelUnlock.quotaLimit,0,'inherit'), paymentEnabled: enabled, paymentMode:'dedicated', fundBalance: 0, fundCycle: enabled?1:0, fundUsed: 0, fundPending: 0, requireT2PaymentRelease: false, monitorLabelsT2:false, creatorLabelsT2:false }); extra.groupId = gid; message = '空组已创建，允许 0 名成员和 0 名 T2；支付按建组选择，开通后另行分配专用余额'; break;
+        const gid = id('g'); s.groups.push({ id: gid, name, status: 'ACTIVE', isDefault: false, quotaLimit: s.organization.quotaLimit, used: 0, quotas:extraQuotas(s.organization.quotas.search.quotaLimit,0,s.organization.quotas.channelUnlock.quotaLimit,0,'inherit'), paymentEnabled: enabled, paymentMode:'dedicated', fundBalance: 0, fundCycle: enabled?1:0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }); extra.groupId = gid; message = '空组已创建，允许 0 名成员和 0 名 T2；支付按建组选择，开通后另行分配专用余额'; break;
       }
       case 'renameGroup': {
         if (!g || !String(payload.name || '').trim()) return fail('组和名称不能为空');
@@ -482,11 +488,11 @@
         s.policies[payload.key] = !!payload.value; message = '组织策略已更新，现有对象的系统授权来源实时重新计算'; break;
       }
       case 'setGroupPolicy': {
-        if (!canManageOrganization(s, actorId) || !g || g.status !== 'ACTIVE') return fail('需要有效组和组织 Owner/Admin 管理权限');
-        if (!['requireT2PaymentRelease','monitorLabelsT2','creatorLabelsT2'].includes(payload.key)) return fail('未知组级策略');
+        if (!isLead(s, actorId, payload.groupId)) return fail('仅目标组的有效组长可修改本组策略');
+        if (!Object.hasOwn(groupPolicyDefaults,payload.key)) return fail('未知组级策略');
         if(typeof payload.value!=='boolean')return fail('组策略须为明确开关值');
         g[payload.key] = payload.value;
-        message = payload.key==='requireT2PaymentRelease' ? g.requireT2PaymentRelease?'已开启组级支付审核；按当前策略和有效组长实时重算，不保存创建时快照':'已关闭组级支付审核；解除等待中的组长闸门，不恢复已逾期预约' : '已更新本组'+(payload.key==='monitorLabelsT2'?'监控':'达人')+'标签定义管理策略；不改变对象打标权限或其他组策略';
+        message = payload.key==='memberLedgerVisible' ? '已'+(g.memberLedgerVisible?'开启':'关闭')+'组员查看与导出本组账目' : payload.key==='requireT2PaymentRelease' ? g.requireT2PaymentRelease?'已开启组级支付审核；按当前策略和有效组长实时重算，不保存创建时快照':'已关闭组级支付审核；解除等待中的组长闸门，不恢复已逾期预约' : '已更新本组'+(payload.key==='monitorLabelsT2'?'监控':'达人')+'标签定义管理策略；不改变对象打标权限或其他组策略';
         break;
       }
       case 'setQuota': {
@@ -1023,5 +1029,5 @@
     if(!g||(uid&&!m))return null;
     return {organization:scopeId==='email'?s.organization:s.organization.quotas[scopeId],group:scopeId==='email'?g:g.quotas[scopeId],member:m?(scopeId==='email'?m:m.quotas[scopeId]):null};
   }
-  return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, fundLedger, act, clone, quotaScopes, quota };
+  return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
 });

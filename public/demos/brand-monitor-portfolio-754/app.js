@@ -14,7 +14,7 @@
   const notice = document.getElementById('announcement');
   const picker = document.getElementById('config-picker');
   const pickerPageSize = 8;
-  const demoVersion = 'v0.29';
+  const demoVersion = 'v0.30';
   const platformNames = { all: '全部平台', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' };
   const roleNames = { editor: '可管理', viewer: '仅查看', base: '仅基础报告（47）', advanced: '仅高级报告（49）', revoked: '权限已撤销' };
   const scenarios = { normal: '正常数据', many: '多个子视图 · 对比勾选', full: '大样本月报 · 5 个对比成员', anker: 'Anker · 人工选取', first: '尚未创建子视图', missing: '观看量与字段缺失', incomplete: '刷新取数不完整' };
@@ -35,9 +35,9 @@
     { id: 'R07', title: '子视图重合度', route: 'overlap', steps: ['在重合度矩阵中点选两个子视图的交叉格，核对共同内容和两侧的覆盖比例。', '切换到参与网红，核对同一组合的双向覆盖，再点开共同达人查看两侧各自的发布条数。'], expected: '分母随所选组合和维度变化。报告的日期、平台及可见成员同时约束组合与明细。' },
     { id: 'R06', title: '五个子视图的满载月报', route: 'full-comparison', steps: ['查看十月的主品牌和五个子视图。', '对照推广结构与平台构成，需要精确值时展开数量和占比。', '切换平台或发布日期，从表格、图中分类或趋势点下钻核对。'], expected: '五个分项共用主品牌快照，各图、表和明细随着相同的成员与范围更新。' },
     { id: 'R04', title: '从多个子视图中选择对比成员', route: 'compare-select', steps: ['查看管理列表中已勾选的五个子视图。', '取消一项，勾选另一项，点击「保存对比选择」。', '关闭抽屉，在子视图对比中核对五个成员和主品牌基准。'], expected: '达到上限后仍可取消已选成员。主品牌基准独立展示。' },
-    { id: 'R02', title: '子视图报告', route: 'comparison', steps: ['从对比过滤后打开山野系列子报和明细。', '对照独立入口及刷新前的旧链接。'], expected: '下钻沿用所选批次、日期和平台。独立入口使用最新已发布的快照。' },
+    { id: 'R02', title: '子视图报告', route: 'comparison', steps: ['从对比过滤后打开山野系列子报和明细。', '对照独立入口及刷新前的旧链接。'], expected: '下钻沿用所选批次、日期和平台。新结果发布后，上一批链接提示结果已更新，有权限时可打开当前报告。' },
     { id: 'R03', title: '发布趋势与下钻', route: 'comparison', steps: ['进入「子视图对比」的发布趋势。', '切换按日和按周，选择一个日期或直接点击曲线点。', '打开某个分项的内容库，核对条数、平台、时间段与批次，再返回曲线。'], expected: '主品牌参考线和子视图使用同一批次。点位的条数与同批内容库一致。' },
-    { id: 'L01', title: '管理入口与生命周期', route: 'manage', steps: ['关闭抽屉，切到营销资产，再开关抽屉核对报告状态。', '在抽屉编辑山野系列，模拟失败，核对旧规则后重试。', '停用后打开原链接，再切换仅查看或权限已撤销。'], expected: '管理独立于报告标签。更新失败仍能读旧结果，停用或撤权即时限制旧链接。' },
+    { id: 'L01', title: '管理入口与生命周期', route: 'manage', steps: ['关闭抽屉，切到营销资产，再开关抽屉核对报告状态。', '在抽屉编辑山野系列，模拟技术重试，再模拟最终失败。重新编辑，核对载入的生效查询后重新提交。', '停用后打开原链接，再切换仅查看或权限已撤销。'], expected: '管理独立于报告标签。最终失败后仍可读生效结果。重开编辑器载入生效查询。停用或撤权即时限制旧链接。' },
     { id: 'F01', title: '评审意见回流', route: 'review', steps: ['选择一个评审点，记录观察与期望。', '导出 JSON，核对版本、身份、场景及配置的对比成员。'], expected: '意见在本次会话保留，导出用于随后回写 Input、Spec、Design 和 Demo。' }
   ];
 
@@ -45,6 +45,15 @@
   const isFullRoute = () => ['#full-comparison', '#overlap'].includes(location.hash) || new URLSearchParams(location.hash.slice(1)).get('scene') === 'full';
   let scenario = isAnkerRoute() ? 'anker' : isFullRoute() ? 'full' : location.hash === '#compare-select' ? 'many' : 'normal';
   let state = engine.createState(scenario);
+  const linkedReview = new URLSearchParams(location.search).get('review') || new URLSearchParams(location.hash.slice(1)).get('review');
+  let reviewId = linkedReview || newAssetKey();
+  function restoreLinkedReport() {
+    const data = window.BrandAssetStore.readReport(reviewId);
+    if (!data) { state.role = 'revoked'; return; }
+    scenario = data.scenario;
+    state = engine.readPublishedContext(data);
+  }
+  if (linkedReview) restoreLinkedReport();
   let scope = defaultComparisonScope();
   const hiddenRows = new Set();
   let comparisonDraft = null;
@@ -114,6 +123,7 @@
       return {
         page: 'child',
         id: params.get('child'),
+        review: params.get('review'),
         batch,
         filters: {
           ...(params.has('month') ? { month: params.get('month') } : { days: Number(params.get('days') ?? 30) }),
@@ -125,7 +135,7 @@
   }
 
   function childLink(id, batch, filters) {
-    const params = new URLSearchParams({ child: id });
+    const params = new URLSearchParams({ child: id, review: reviewId });
     if (scenario === 'full') params.set('scene', 'full');
     if (batch) {
       params.set('batch', batch);
@@ -174,8 +184,9 @@
     // An open asset tab is bound to this source report's permission and publication.
     const access = JSON.stringify([scenario, hasMonitorAccess(), state.publication.id,
       state.views.filter(view => view.active && !view.activationPending).map(view => view.id)]);
+    if (!linkedReview) window.BrandAssetStore.writeReport(reviewId, engine.publishedContext(state, scenario));
     if (assetAccessSignature !== access) {
-      for (const key of openedAssetScopes) window.BrandAssetStore.remove(key);
+      window.BrandAssetStore.retire(openedAssetScopes);
       openedAssetScopes.clear();
       assetAccessSignature = access;
     }
@@ -198,8 +209,8 @@
       + '</nav><div class="rail-footer"><strong>v7.5.4 · Demo ' + demoVersion + '</strong><small>独立功能评审 · ' + (scenario === 'anker' ? 'MIS 配置摘录／模拟内容' : '虚构数据') + '</small></div></aside>'
       + '<div class="workspace"><header class="topbar"><div class="crumbs">品牌监控 <span aria-hidden="true">/</span> <strong>' + current + '</strong></div>'
       + '<div class="tools">' + tag('评审环境', 'brand')
-      + '<label>场景<select aria-label="演示场景" data-setting="scenario">' + optionList(scenarios, scenario) + '</select></label>'
-      + '<label>身份<select aria-label="演示身份" data-setting="role">' + optionList(roleNames, state.role) + '</select></label></div></header>'
+      + '<label>场景<select aria-label="演示场景" data-setting="scenario"' + disabled(Boolean(linkedReview)) + '>' + optionList(scenarios, scenario) + '</select></label>'
+      + '<label>身份<select aria-label="演示身份" data-setting="role"' + disabled(Boolean(linkedReview)) + '>' + optionList(roleNames, state.role) + '</select></label></div></header>'
       + '<main class="content vertical" tabindex="-1" id="main-content">' + body + '</main></div></div>';
     const library = app.querySelector('[data-inline-library]');
     if (library) {
@@ -221,6 +232,8 @@
     return '<div class="task-bar" data-test="task"><p><strong>' + text(names[task.kind]) + '中</strong>'
       + '<span class="small muted">在演示中手动选择任务结果。</span></p><div class="actions">'
       + button('模拟成功', 'settle', { style: 'compact', data: { outcome: 'success' }, disabled: !canEdit() })
+      + button('模拟技术重试', 'retry', { style: 'compact', disabled: !canEdit(), data: { id: task.id } })
+      + (task.attempt > 1 ? '<span class="small muted">第 ' + task.attempt + ' 次尝试</span>' : '')
       + button('模拟失败', 'settle', { style: 'compact', data: { outcome: 'failure' }, disabled: !canEdit() })
       + '</div></div>';
   }
@@ -234,12 +247,15 @@
     const panelTab = reportTabs.some(([key]) => key === activeTab) ? activeTab : reportTabs[0][0];
     const filters = isChild ? route.filters : scope;
     const child = isChild ? engine.readChild(state, route.id, filters, route.batch) : null;
+    if (isChild && route.review && route.review !== reviewId) {
+      return '<section class="card pad"><p data-test="child-unavailable" data-reason="expired">来源评审场景已失效，请从当前报告重新打开。</p></section>';
+    }
     if (isChild && !child.ok) {
       const view = state.views.find(item => item.id === route.id && item.active);
       const retryLink = child.reason === 'expired' || child.reason === 'range';
       return '<section class="card pad vertical"><div class="page-intro"><a href="' + reportHash('overview') + '">← 主品牌报告</a><h1>子视图报告</h1></div>'
         + '<div class="empty" data-test="child-unavailable" data-reason="' + text(child.reason) + '"><strong>' + text(child.error) + '</strong>'
-        + (retryLink && view ? '<p><a href="' + childLink(route.id) + '">打开当前子视图报告</a></p>' : '') + '</div></section>';
+        + (retryLink && view && !view.activationPending && state.publication.children[view.id] ? '<p><a href="' + childLink(route.id) + '">打开当前子视图报告</a></p>' : '') + '</div></section>';
     }
     const records = panelTab === 'comparison' ? [] : isChild ? child.records : engine.filterRecords(state.liveRecords, { days: 30, platform: 'all' }, state.publication.dateEnd);
     const total = isChild ? child.total : engine.summarize(records);
@@ -869,11 +885,12 @@
 
   function openManagerShortcut() {
     if (isAnkerRoute()) {
+      const previousCount = state.views.length;
       if (location.hash === '#anker-impact') engine.seedImpactExample(state);
-      if (location.hash === '#anker-bulk') {
-        const previousCount = state.views.length;
-        engine.seedBulkImpactExample(state);
-        if (state.views.length !== previousCount) bulkRepairResult = null;
+      if (location.hash === '#anker-bulk') engine.seedBulkImpactExample(state);
+      if (state.views.length !== previousCount) {
+        bulkRepairResult = null;
+        render();
       }
       openManager();
       if (location.hash === '#anker-query' && manager.open && canEdit()) {
@@ -940,7 +957,6 @@
       + '</span><div class="actions">'
       + (canEdit() ? (affected ? ''
         : button('编辑', 'open-editor', { style: 'link', disabled: !view.active || Boolean(state.task), data: { id: view.id } }))
-        + (view.status === 'failed' && view.active ? button('重试', 'retry', { style: 'link', disabled: Boolean(state.task), data: { id: view.id } }) : '')
         + button(view.active ? '停用' : '启用', 'confirm-active', { style: 'link', disabled: !view.active && Boolean(state.task), data: { id: view.id, active: String(!view.active) } }) : '只读')
       + '</div></div></li>';
   }
@@ -1012,9 +1028,9 @@
     if (!canEdit()) return;
     const view = state.views.find(item => item.id === id && item.active);
     if (id && !view) return;
-    const existing = view?.pendingRule ?? view?.rule;
+    const existing = view?.rule;
     editor = existing ? JSON.parse(JSON.stringify(existing))
-      : { name: '', labels: [], platforms: [...engine.platforms], include: [{ type: 'tag', value: '', platform: 'all' }], exclude: [] };
+      : { id: view?.id, name: view?.name || '', labels: [], platforms: [...engine.platforms], include: [{ type: 'tag', value: '', platform: 'all' }], exclude: [] };
     if (scenario === 'anker' && !existing) Object.assign(editor, { parentConfigIds: [], include: [], require: [] }, preset);
     if (scenario === 'anker') editor = engine.upgradeConditionGroups(editor);
     preview = null;
@@ -1460,7 +1476,9 @@
     const selectedViews = !source.childReport && !exact && source.id !== 'pool' ? [source.id] : [];
     if (selectedViews.some(id => !views.some(view => view.id === id))) throw new Error('来源子视图不可用。');
     const entry = data.source === 'report' ? 'browse' : 'drill';
-    const payload = { version: 1, entry, brandName: state.brand.name, kind, batchId: batch.id, cutoff: batch.cutoff,
+    const requiredViews = [...new Set([...(source.sideIds || []), source.id,
+      ...(getRoute().page === 'child' ? [getRoute().id] : [])].filter(id => views.some(view => view.id === id)))];
+    const payload = { version: 1, entry, reviewId, reviewScene: scenario, requiredViews, brandName: state.brand.name, kind, batchId: batch.id, cutoff: batch.cutoff,
       ...selectedScope, mode: exact ? 'ids' : 'views', views, records, selectedViews };
     if (entry === 'drill') payload.drillContext = { title: source.title, definition: source.definition };
     if (source.evidenceType) payload.evidenceType = source.evidenceType;
@@ -1651,7 +1669,7 @@
       case 'open-picker': openPicker(control); break;
       case 'close': closeDialog(); break;
       case 'refresh': finish(engine.refresh(state), '已提交统一刷新任务'); break;
-      case 'retry': finish(engine.retry(state, id), '已按待发布规则重试'); break;
+      case 'retry': finish(engine.retry(state, id), '同一任务已按原参数重试'); break;
       case 'settle': finish(engine.settle(state, outcome, state.task?.id), '新快照已发布'); break;
       case 'select-pair':
       case 'pair-dimension': {
@@ -1751,13 +1769,16 @@
     if (scenario === 'anker') {
       const published = engine.settle(state, 'success', result.taskId);
       finish(published, '快照已保存 · 主池 ' + state.publication.poolBatchId);
-    } else finish(result, '已保存规则，等待生成结果');
+    } else finish(result, '已提交查询，等待生成结果');
   });
 
   function selectScenario(name) {
     comparisonDraft = null;
     bulkRepairResult = null;
+    if (linkedReview) return;
     const previousRole = state.role;
+    window.BrandAssetStore.writeReport(reviewId, null);
+    reviewId = newAssetKey();
     scenario = name;
     state = engine.createState(scenario === 'incomplete' ? 'normal' : scenario);
     if (scenario === 'incomplete') state.liveComplete = false;
@@ -1866,6 +1887,15 @@
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? keys.length - 1 : (index + direction + keys.length) % keys.length;
     app.querySelector('[data-action="tab"][data-id="' + keys[next] + '"]').click();
   });
+
+  if (linkedReview) {
+    window.addEventListener('storage', event => {
+      if (event.key !== null && event.key !== 'brand754:report:' + reviewId) return;
+      restoreLinkedReport();
+      if (manager.open) manager.close();
+      render();
+    });
+  }
 
   window.addEventListener('hashchange', () => {
     if (location.hash === '#main-content') return;

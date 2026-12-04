@@ -202,9 +202,10 @@
       + columns.map(col => '<th scope="col">' + escape(col) + '</th>').join('') + '</tr></thead><tbody>' + (body || empty) + '</tbody></table></div>';
   }
 
-  function showError(app, message) {
+  function showError(app, message, currentReport) {
     app.innerHTML = '<section class="card pad" data-test="asset-error" role="alert">'
-      + '<h2>无法打开资产名单</h2><p class="note">' + escape(message) + '</p></section>';
+      + '<h2>无法打开资产名单</h2><p class="note">' + escape(message) + '</p>'
+      + (currentReport ? '<a href="' + escape(currentReport) + '">打开当前品牌报告</a>' : '') + '</section>';
   }
 
   function mountInline(container, payload) {
@@ -226,27 +227,22 @@
       return;
     }
     const storageKey = 'brand754:assets:' + key;
-    let scope;
-    try {
-      const data = window.BrandAssetStore.read(key);
-      if (!data) throw new Error('该名单在当前浏览器中已不可用，请从报告重新打开。');
-      scope = prepareScope(data);
-    } catch (error) {
-      showError(app, error instanceof SyntaxError || error.name === 'SecurityError' ? '无法读取本地快照，请从报告重新打开。' : error.message);
-      return;
-    }
-
-    renderLibrary(app, scope, false);
+    let mounted = false;
     function checkAvailability() {
       try {
-        if (window.BrandAssetStore.read(key)) return;
-      } catch (_) {
-        // A cleared or inaccessible local snapshot no longer authorizes this example.
+        const data = window.BrandAssetStore.read(key);
+        if (!data) throw Error('该名单在当前浏览器中已不可用，请从报告重新打开。');
+        if (!mounted) renderLibrary(app, prepareScope(data), false);
+        mounted = true;
+      } catch (error) {
+        mounted = false;
+        showError(app, error instanceof SyntaxError || error.name === 'SecurityError'
+          ? '无法读取本地快照，请从报告重新打开。' : error.message, error.currentReport);
       }
-      showError(app, '来源快照已失效，请从报告重新打开。');
     }
+    checkAvailability();
     window.addEventListener('storage', event => {
-      if (event.key === null || event.key === storageKey || event.key?.startsWith('brand754:assets:')) checkAvailability();
+      if (event.key === null || event.key === storageKey || event.key?.startsWith('brand754:report:')) checkAvailability();
     });
     window.addEventListener('focus', checkAvailability);
   }
