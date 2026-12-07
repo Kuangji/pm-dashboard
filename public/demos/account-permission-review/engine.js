@@ -116,13 +116,27 @@
   const canManageOrganization = (s, uid) => user(s, uid)?.status === 'ACTIVE' && ['owner', 'admin'].includes(user(s, uid)?.orgRole);
   const isLead = (s, uid, gid) => active(s, uid, gid) && membership(s, uid, gid).role === 'T2';
   const canRemoveMember = (s, actorId, uid, gid, asGroupLead=false) => !asGroupLead&&canManageOrganization(s,actorId)&&(user(s,actorId).orgRole==='owner'||s.policies.adminRemoveMembers===true);
+  const canManageExitTarget = (s,actorId,uid) => canRemoveMember(s,actorId) && user(s,uid) && user(s,uid).orgRole!=='owner' && (user(s,uid).orgRole!=='admin'||user(s,actorId).orgRole==='owner');
+  function windowClosed(s,h) {
+    if(!h||user(s,h.uid)?.status!=='REMOVING'||!['WAITING_FOR_PLAN','PENDING_ASSIGNMENT','PARTIAL','WAITING_FOR_TARGET','READY'].includes(h.status))return '组织清退已结束或不存在';
+    if(!['unassigned','later'].includes(h.mode)||!h.undoBaseline||h.choseUnified)return '统一接替路径不提供撤销';
+    if(h.taskIds.some(tid=>s.tasks.some(t=>t.id===tid&&t.completionReason==='TRANSFERRED')))return '已有组长完成交接，不能撤销组织清退';
+    return '';
+  }
+  function organizationExitCancelReason(s,actorId,handoffId){
+    const h=s.handoffs.find(h=>h.id===handoffId);
+    if(!h||!canManageExitTarget(s,actorId,h.uid))return '当前账号无权撤销此组织清退';
+    return windowClosed(s,h);
+  }
+  const canCancelOrganizationExit=(s,actorId,handoffId)=>!organizationExitCancelReason(s,actorId,handoffId);
+  const reservedExitSeats=(s,excludeUid)=>s.handoffs.filter(h=>h.uid!==excludeUid&&!windowClosed(s,h)).length;
   const canArchiveGroup = (s, actorId, gid) => canManageOrganization(s,actorId)&&group(s,gid)?.status==='ACTIVE'&&!group(s,gid).isDefault&&(user(s,actorId).orgRole==='owner'||s.policies.adminArchiveGroups===true);
   const removalObjects = (s, task) => s.projects.filter(p=>p.groupId===task.groupId&&(p.ownerId===task.uid||p.assigneeId===task.uid||p.module!=='crm'&&p.collaborators.some(c=>c.uid===task.uid)));
   const canHandleRemoval = (s, actorId, task) => {
     const h=s.handoffs.find(h=>h.id===task?.handoffId);
     return !!task&&task.status==='REMOVING'&&!task.archiveExempt&&isLead(s,actorId,task.groupId)&&(!h||h.mode==='later');
   };
-  const canReadRemovalNotification = (s, uid, notice) => notice?.scope==='handoff'&&s.tasks.some(t=>t.id===notice.taskId&&t.groupId===notice.groupId)&&isLead(s,uid,notice.groupId);
+  const canReadRemovalNotification = (s, uid, notice) => notice?.scope==='handoff'&&s.tasks.some(t=>t.id===notice.taskId&&t.groupId===notice.groupId&&t.status!=='CANCELLED'&&!s.handoffs.some(h=>h.id===t.handoffId&&h.status==='CANCELLED'))&&isLead(s,uid,notice.groupId);
   function removalQueue(s, actorId) {
     const a=user(s,actorId),canTrack=canManageOrganization(s,actorId);
     if(!a||!['ACTIVE','REMOVING'].includes(a.status))return [];
@@ -145,24 +159,27 @@
   }
   function reconcileRemovalProgress(s,uid,actorId) {
     const departing=user(s,uid);
-    for(const h of s.handoffs.filter(h=>h.uid===uid)){
+    let finishedHandoff;
+    if(s.handoffs.some(h=>h.uid===uid&&h.status==='WAITING_FOR_PLAN'))return;
+    for(const h of s.handoffs.filter(h=>h.uid===uid&&h.status!=='CANCELLED')){
       const tasks=h.taskIds.map(tid=>s.tasks.find(t=>t.id===tid)).filter(Boolean),done=tasks.length>0&&tasks.every(t=>t.status==='COMPLETED');
       const inv=s.invites.find(i=>i.id===h.inviteId&&i.status==='PENDING');
-      if(done){h.status='COMPLETED';if(inv)inv.status='CANCELLED';}
+      if(done){if(h.status!=='COMPLETED'){finishedHandoff=h;h.completedAt=new Date().toISOString();}h.status='COMPLETED';if(inv)inv.status='CANCELLED';}
       else if(inv){
         const groups=tasks.filter(t=>t.status==='REMOVING'&&!t.archiveExempt&&group(s,t.groupId)?.status==='ACTIVE').map(t=>t.groupId);
         inv.groupIds=groups;inv.groupId=groups[0];inv.roles=Object.fromEntries(groups.map(gid=>[gid,inv.roles?.[gid]||'T3']));h.status='WAITING_FOR_TARGET';
       }else if(tasks.some(t=>t.status==='COMPLETED'||t.archiveExempt))h.status='PARTIAL';
     }
-    const tasks=s.tasks.filter(t=>t.uid===uid&&t.organizationExit);
+    const tasks=s.tasks.filter(t=>t.uid===uid&&t.organizationExit&&t.status!=='CANCELLED'&&!s.handoffs.some(h=>h.id===t.handoffId&&h.status==='CANCELLED'));
     if(departing?.status==='REMOVING'&&tasks.length&&tasks.every(t=>t.status==='COMPLETED')){
       departing.status='REMOVED';
-      s.notifications.push({id:id('notice'),scope:'organization',groupId:null,title:departing.name+' 的组织清退已完成',message:'所有必要组均已处理（实际交接或删除免交接），组织成员关系已结束；历史责任和资金承诺不变',uid:tasks[0].initiatedBy||actorId,at:new Date().toISOString()});
+      tasks.filter(t=>t.completionReason==='NO_BUSINESS_ITEMS').forEach(t=>clearConversationMember(s,uid,t.groupId));
+      s.notifications.push({id:id('notice'),scope:'organization',handoffId:finishedHandoff?.id,groupId:null,title:departing.name+' 的组织清退已完成',message:'所有必要组均已处理（实际交接或删除免交接），组织成员关系已结束；历史责任和资金承诺不变',uid:tasks[0].initiatedBy||actorId,at:new Date().toISOString()});
     }
   }
-  function exemptArchivedRemovals(s,actorId) {
+  function exemptArchivedRemovals(s,actorId,uid) {
     const affected=new Set();
-    for(const task of s.tasks.filter(t=>t.status==='REMOVING'&&group(s,t.groupId)?.status==='ARCHIVED')){
+    for(const task of s.tasks.filter(t=>(!uid||t.uid===uid)&&t.status==='REMOVING'&&group(s,t.groupId)?.status==='ARCHIVED')){
       const first=!task.archiveExempt,u=user(s,task.uid),m=membership(s,task.uid,task.groupId);
       Object.assign(task,{archiveExempt:true,completionReason:'GROUP_ARCHIVED'});affected.add(task.uid);
       const canEnd=task.organizationExit||u.memberships.some(mm=>mm.groupId!==task.groupId&&active(s,u.id,mm.groupId));
@@ -409,7 +426,7 @@
       s.notifications.push({id:id('notice'),scope:'group',groupId:task.groupId,title:group(s,task.groupId).name+'：'+departing.name+' 的本组交接已完成',message:'业务接替已完成；个人配额不继承或相加，历史用量及资金承担不变',uid:h.authorizedBy,at});
     }
     departing.status='REMOVED';h.status='COMPLETED';h.completedAt=at;
-    s.notifications.push({id:id('notice'),scope:'organization',groupId:null,title:departing.name+' 的组织清退已完成',message:'全部必要组已处理（实际交接或删除免交接）；未退回已消耗额度，也未释放原支付占用',uid:h.authorizedBy,at});
+    s.notifications.push({id:id('notice'),scope:'organization',handoffId:h.id,groupId:null,title:departing.name+' 的组织清退已完成',message:'全部必要组已处理（实际交接或删除免交接）；未退回已消耗额度，也未释放原支付占用',uid:h.authorizedBy,at});
   }
   function act(s, actorId, type, payload = {}) {
     const a = user(s, actorId);
@@ -430,7 +447,7 @@
         const email = String(payload.email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('请输入有效邮箱');
         if (s.users.some(x => x.email.toLowerCase() === email && x.status !== 'REMOVED') || s.invites.some(x => x.email === email && x.status === 'PENDING')) return fail('该邮箱已经在组织或待接受邀请中');
-        if (s.users.filter(x => x.status === 'ACTIVE').length + s.invites.filter(x => x.status === 'PENDING').length >= s.organization.seatLimit) return fail('组织席位已满；有效成员和待接受邀请共同占用席位');
+        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) + s.invites.filter(x => x.status === 'PENDING').length >= s.organization.seatLimit) return fail('组织席位已满；有效成员、可撤清退的原席位与待接受邀请共同占用席位');
         if ((payload.quotaMode !== undefined && payload.quotaMode !== 'inherit') || ['quotaLimit', 'paymentLimit'].some(key => Object.prototype.hasOwnProperty.call(payload, key))) return fail('邀请不配置个人额度；默认不追加限制，入组后由获委派的本组组长配置');
         const inv = { id: id('invite'), name: String(payload.name || email.split('@')[0]), email, groupId: targetGroup.id, role: 'T3', quotaMode: 'inherit', status: 'PENDING' };
         s.invites.push(inv); extra.inviteId = inv.id; message = '邀请已发送（模拟）；接受前不创建有效组身份'; break;
@@ -448,7 +465,7 @@
         if (!targetGroup || targetGroup.status !== 'ACTIVE') return fail('目标组已删除，邀请配置失效');
         const groupIds=inv.groupIds||[inv.groupId];
         if(groupIds.some(gid=>group(s,gid)?.status!=='ACTIVE'))return fail('接替涉及的组已删除，暂不接受；请由组织管理者处理任务');
-        if (s.users.filter(x => x.status === 'ACTIVE').length >= s.organization.seatLimit) return fail('接受时组织席位已满，请先释放席位');
+        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) >= s.organization.seatLimit) return fail('接受时组织席位已满，请先释放席位');
         const h=s.handoffs.find(h=>h.inviteId===inv.id);
         if(inv.handoffId&&(!h||h.status!=='WAITING_FOR_TARGET'||!validHandoffTasks(s,h)))return fail('接替任务资格已变化，请先处理原清退任务');
         const uid = id('u'); s.users.push({ id: uid, name: inv.name, email: inv.email, orgRole: 'member', status: 'ACTIVE', memberships: groupIds.map(gid=>member(gid,inv.roles?.[gid]||'T3')) });
@@ -547,18 +564,25 @@
       case 'removeMembership': {
         if (!u || !m || m.status !== 'ACTIVE') return fail('目标成员没有可移除的 ACTIVE 组关系');
         if(!canRemoveMember(s,actorId,u.id,m.groupId,!!payload.asGroupLead))return fail('仅组织 Owner 或获开启成员移除策略的 Admin 可移出组或组织；组长只处理本组业务交接');
-        if (u.orgRole === 'owner' && (payload.organizationExit || u.memberships.filter(x => x.status === 'ACTIVE').length <= 1)) return fail('组织 Owner 必须先转让组织所有权，且至少保留一个 ACTIVE 业务组');
-        const memberships = payload.organizationExit ? u.memberships.filter(x => x.status === 'ACTIVE' || x.status === 'REMOVING') : [m];
-        const ids=beginRemoval(s,actorId,u,memberships,!!payload.organizationExit);
+        if(payload.organizationExit){
+          const result=act(s,actorId,'startOrganizationExit',{uid:u.id,mode:'later'});
+          if(result.ok){const h=s.handoffs.find(h=>h.id===result.handoffId);Object.assign(result,{taskIds:[...h.taskIds],taskId:h.taskIds[0]});}
+          return result;
+        }
+        if (u.orgRole === 'owner' && u.memberships.filter(x => x.status === 'ACTIVE').length <= 1) return fail('组织 Owner 必须至少保留一个 ACTIVE 业务组');
+        const ids=beginRemoval(s,actorId,u,[m],false);
         exemptArchivedRemovals(s,actorId);
         extra.taskId = ids[0]; extra.taskIds = ids; message = '成员已进入移除处理并立即失权；有效组业务待交接，已删除组免交接，关系结束条件不变'; break;
       }
       case 'startOrganizationExit': {
-        if(!canRemoveMember(s,actorId))return fail('Admin 移除成员策略未开启；仅 Owner 可发起组织清退');
+        if(!canManageExitTarget(s,actorId,payload.uid))return fail('当前账号无权移除此成员；Admin 须获移除授权，不能清退另一位 Admin 或 Owner');
         if(!u||!['ACTIVE','REMOVING'].includes(u.status)||u.orgRole==='owner')return fail('请选择可清退的非组织 Owner 成员');
-        const memberships=u.memberships.filter(mm=>['ACTIVE','REMOVING'].includes(mm.status)),mode=payload.mode||'later';
-        if(!memberships.length||!['later','existing','invite'].includes(mode))return fail('没有待移交的组关系或接收方式无效');
-        const groupIds=memberships.map(mm=>mm.groupId),liveGroupIds=groupIds.filter(gid=>group(s,gid)?.status==='ACTIVE'),old=s.handoffs.find(h=>h.uid===u.id&&h.status!=='COMPLETED');
+        const memberships=u.memberships.filter(mm=>['ACTIVE','REMOVING'].includes(mm.status)),mode=payload.mode??'unassigned';
+        if(!['unassigned','later','existing','invite'].includes(mode))return fail('交接安排方式无效');
+        const groupIds=memberships.map(mm=>mm.groupId),liveGroupIds=groupIds.filter(gid=>group(s,gid)?.status==='ACTIVE'),old=s.handoffs.find(h=>h.uid===u.id&&!['COMPLETED','CANCELLED'].includes(h.status));
+        if((payload.handoffId&&old?.id!==payload.handoffId)||(payload.expectedMode&&old?.mode!==payload.expectedMode))return fail('清退任务或交接安排已变更，请重新查看');
+        if(old&&mode==='unassigned'&&old.mode!=='unassigned')return fail('交接方式已安排，不可改回待安排');
+        if(old&&old.mode===mode&&['unassigned','later'].includes(mode))return {ok:true,handoffId:old.id,message:'清退任务已存在，未重复创建或派发'};
         if(groupIds.some(gid=>!['ACTIVE','ARCHIVED'].includes(group(s,gid)?.status)))return fail('涉及未知组状态，请先核对组织关系');
         const oldInvite=s.invites.find(i=>i.id===old?.inviteId&&i.status==='PENDING');
         let target=null,missing=[],email='';
@@ -572,14 +596,34 @@
           email=String(payload.email||'').trim().toLowerCase();
           if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('请输入新同事的有效邮箱');
           if(s.users.some(x=>x.email.toLowerCase()===email&&x.status!=='REMOVED')||s.invites.some(i=>i.email===email&&i.status==='PENDING'&&i.id!==oldInvite?.id))return fail('邮箱已在组织或已有待接受邀请，请使用现有账号或处理原邀请');
-          const seats=s.users.filter(x=>x.status==='ACTIVE'&&x.id!==u.id).length+s.invites.filter(i=>i.status==='PENDING'&&i.id!==oldInvite?.id).length;
+          if(oldInvite&&oldInvite.email===email)return {ok:true,handoffId:old.id,message:'接替邀请已在等待接受，未重复发送'};
+          const seats=s.users.filter(x=>x.status==='ACTIVE'&&x.id!==u.id).length+reservedExitSeats(s,u.id)+s.invites.filter(i=>i.status==='PENDING'&&i.id!==oldInvite?.id).length;
           if(liveGroupIds.length&&seats>=s.organization.seatLimit)return fail('没有可保留的接替席位；请先处理组织席位');
           missing=liveGroupIds;
         }
         // Validate the complete receiver selection before revoking the departing identity.
+        const h=old||{id:id('handoff'),uid:u.id,initiatedBy:actorId};
+        if(!old&&(mode==='later'||mode==='unassigned')){
+          h.undoBaseline={status:u.status,groups:memberships.map(mm=>{
+            const previous=s.tasks.find(t=>t.uid===u.id&&t.groupId===mm.groupId&&t.status==='REMOVING'&&!t.organizationExit);
+            const entry={index:u.memberships.indexOf(mm),groupId:mm.groupId,status:mm.status};
+            if(previous&&(mode==='unassigned'||group(s,mm.groupId)?.status==='ACTIVE')){
+              // Preserve the independent withdrawal and give its organization successor a fresh action token.
+              previous.status='CANCELLED';previous.supersededBy=h.id;entry.previousTaskId=previous.id;
+            }
+            return entry;
+          })};
+        }
+        if(mode==='unassigned'){
+          u.status='REMOVING';memberships.forEach(mm=>mm.status='REMOVING');
+          Object.assign(h,{mode,status:'WAITING_FOR_PLAN',groupIds,taskIds:[],targetId:null,inviteId:null,authorizedBy:actorId});
+          s.handoffs.push(h);extra.handoffId=h.id;
+          message='组织清退已生效，账号已停用；交接待安排，尚未派发组任务或邀请接替人';break;
+        }
+        if(mode!=='later')h.choseUnified=true;
         beginRemoval(s,actorId,u,memberships,true);
         if(oldInvite)oldInvite.status='CANCELLED';
-        const tasks=s.tasks.filter(t=>t.uid===u.id&&t.status==='REMOVING'),h=old||{id:id('handoff'),uid:u.id};
+        const tasks=s.tasks.filter(t=>t.uid===u.id&&t.status==='REMOVING');
         const taskIds=[...new Set([...(old?.taskIds||[]),...tasks.map(t=>t.id)])],allGroupIds=[...new Set([...(old?.groupIds||[]),...groupIds])];
         const partlyDone=taskIds.some(tid=>s.tasks.some(t=>t.id===tid&&t.status==='COMPLETED'));
         Object.assign(h,{mode,targetId:target?.id||null,inviteId:null,groupIds:allGroupIds,taskIds,authorizedBy:actorId,status:mode==='later'?(partlyDone?'PARTIAL':'PENDING_ASSIGNMENT'):mode==='invite'?'WAITING_FOR_TARGET':'READY'});
@@ -594,21 +638,42 @@
           s.invites.push(inv);h.inviteId=inv.id;
         }
         exemptArchivedRemovals(s,actorId);
-        if(mode==='existing'&&u.status==='REMOVING')executeUnifiedHandoff(s,h);
+        if(!taskIds.length){
+          u.status='REMOVED';h.status='COMPLETED';h.completedAt=new Date().toISOString();
+          s.notifications.push({id:id('notice'),scope:'organization',handoffId:h.id,uid:actorId,title:u.name+' 的组织清退已完成',message:'已确认交接安排：无待交接组关系，无需派发组任务。',at:h.completedAt});
+        }else if(mode==='existing'&&u.status==='REMOVING')executeUnifiedHandoff(s,h);
         if(mode==='later')tasks.filter(task=>task.status==='REMOVING'&&!task.archiveExempt).forEach(task=>{
           if(s.notifications.some(n=>n.scope==='handoff'&&n.taskId===task.id))return;
           s.notifications.push({id:id('notice'),scope:'handoff',groupId:task.groupId,taskId:task.id,title:group(s,task.groupId).name+'：'+u.name+' 的业务待交接',message:'组织清退已生效，请本组有效组长安排同组接收人。这里只处理本组业务，不更改清退决定。',at:new Date().toISOString()});
         });
-        extra.handoffId=h.id;message=h.status==='COMPLETED'&&h.taskIds.every(tid=>s.tasks.find(t=>t.id===tid)?.archiveExempt)?'全部必要组已删除并免交接，组织清退已完成；无需接收人或接替邀请':mode==='invite'?'清退已生效；受邀人接受组织邀请后系统自动移交，无额外接替确认':mode==='existing'?'系统已自动完成示例业务接替；个人配额不继承或相加，历史用量与支付占用不变':'清退已生效；各组长可在本组处理业务交接';break;
+        extra.handoffId=h.id;message=!taskIds.length?'无待交接组关系，组织清退已完成':h.status==='COMPLETED'&&h.taskIds.every(tid=>s.tasks.find(t=>t.id===tid)?.archiveExempt)?'全部必要组已删除并免交接，组织清退已完成；无需接收人或接替邀请':mode==='invite'?'清退已生效；受邀人接受组织邀请后系统自动移交，无额外接替确认':mode==='existing'?'系统已自动完成示例业务接替；个人配额不继承或相加，历史用量与支付占用不变':'清退已生效；各组长可在本组处理业务交接';break;
       }
       case 'completeHandoff': {
         return fail('统一接替由提交或接受组织邀请自动触发，不提供单独确认执行动作');
+      }
+      case 'cancelOrganizationExit': {
+        const reason=organizationExitCancelReason(s,actorId,payload.handoffId);if(reason)return fail(reason);
+        const h=s.handoffs.find(h=>h.id===payload.handoffId),departing=user(s,h.uid);
+        departing.status=h.undoBaseline.status;
+        for(const entry of h.undoBaseline.groups){
+          const previous=s.tasks.find(t=>t.id===entry.previousTaskId&&t.supersededBy===h.id);
+          if(group(s,entry.groupId)?.status!=='ACTIVE'&&!previous){
+            departing.memberships[entry.index].status='REMOVED';continue;
+          }
+          departing.memberships[entry.index].status=entry.status;
+          if(previous){previous.status='REMOVING';delete previous.supersededBy;}
+        }
+        for(const t of s.tasks.filter(t=>t.handoffId===h.id&&!t.archiveExempt))t.status='CANCELLED';
+        h.status='CANCELLED';h.cancelledBy=actorId;h.cancelledAt=new Date().toISOString();
+        exemptArchivedRemovals(s,actorId,departing.id);
+        s.notifications.push({id:id('notice'),scope:'organization',handoffId:h.id,uid:h.uid,title:'组织清退已撤销',message:'清退前的有效身份重新按当前规则生效；原有单组退出和已删除组不被恢复为可用。',at:h.cancelledAt});
+        message='组织清退已撤销，关联组交接待办已结束；没有逆向资产移交';break;
       }
       case 'cancelRemoval': {
         const task = s.tasks.find(t => t.id === payload.taskId);
         if (!task || task.status !== 'REMOVING') return fail('任务已结束');
         if(!canRemoveMember(s,actorId))return fail('仅组织 Owner 或获开启成员移除策略的 Admin 可撤销单组移除；组长不能撤销人员关系变更');
-        if (task.organizationExit) return fail('组织移出不可撤销');
+        if (task.organizationExit) return fail('组织清退不可逐组撤销；须由组织侧核验整单撤销窗口');
         if (group(s, task.groupId)?.status !== 'ACTIVE') return fail('组已删除，不能撤销为有效业务身份');
         membership(s, task.uid, task.groupId).status = 'ACTIVE'; task.status = 'CANCELLED'; message = '退组已撤销；尚无资产移交，无需逆向恢复'; break;
       }
@@ -636,12 +701,12 @@
         if (target && (!active(s, target.id, task.groupId) || target.id === departing.id)) return fail('接收人须为同组其他 ACTIVE 成员');
         if (crmTargetId && (!hasCrmAssignment || crmTargetId === departing.id || !active(s, crmTargetId, task.groupId))) return fail('CRM 接收人须为同组其他 ACTIVE 成员，且仅适用于存在原对接记录的任务');
         if (!task.organizationExit && !departing.memberships.some(x => x.groupId !== task.groupId && active(s,departing.id,x.groupId))) return fail('最后一个业务组：请先加入另一真实组或改为组织移出');
-        objects.forEach(x => {
+        if(businessAction)objects.forEach(x => {
           if (x.ownerId === departing.id) { clearConversationOwner(s,x.id); x.ownerId = target.id; }
           if (x.module === 'crm' && x.assigneeId === departing.id) x.assigneeId = crmTargetId;
           x.collaborators = x.module==='crm'?[]:x.collaborators.filter(c => c.uid !== departing.id && c.uid !== x.ownerId && c.uid !== x.assigneeId);
         });
-        clearConversationMember(s,departing.id,task.groupId);
+        if(businessAction||!task.organizationExit)clearConversationMember(s,departing.id,task.groupId);
         membership(s, departing.id, task.groupId).status = 'REMOVED'; task.status = 'COMPLETED';task.completionReason=businessAction?'TRANSFERRED':'NO_BUSINESS_ITEMS'; task.targetId = target?.id || null;
         task.crmTargetId = crmTargetId; task.hasCrmAssignment = hasCrmAssignment;
         s.notifications.push({ id: id('notice'), scope: 'group', groupId: task.groupId, title: group(s, task.groupId).name + '：' + departing.name + ' 的本组交接已完成', message: '原组、历史创建人、用量与资金承担快照保持不变', uid: actorId, at: new Date().toISOString() });
@@ -1019,8 +1084,8 @@
       }
       default: return fail('该操作尚未纳入示意引擎：' + type);
     }
-    if(type==='setGroupPolicy'&&payload.key==='requireT2PaymentRelease'||['setRole','addMembership','removeMembership','cancelRemoval','startOrganizationExit','acceptInvite','completeGroupHandoff','completeRemoval'].includes(type))reconcilePaymentReviews(s);
-    s.audit.unshift({ id: id('audit'), actorId, actorName: a.name, action: type, groupId: payload.groupId || p?.groupId || null, objectId: payload.projectId || payload.taskId || payload.uid || payload.recipientId || extra.recipientId || null, message, at: new Date().toISOString() });
+    if(type==='setGroupPolicy'&&payload.key==='requireT2PaymentRelease'||['setRole','addMembership','removeMembership','cancelRemoval','cancelOrganizationExit','startOrganizationExit','acceptInvite','completeGroupHandoff','completeRemoval'].includes(type))reconcilePaymentReviews(s);
+    s.audit.unshift({ id: id('audit'), actorId, actorName: a.name, action: type, groupId: payload.groupId || p?.groupId || null, objectId: payload.projectId || payload.taskId || payload.handoffId || payload.uid || payload.recipientId || extra.recipientId || null, message, at: new Date().toISOString() });
     return Object.assign({ ok: true, message }, extra);
   }
   function quota(s,gid,scopeId='email',uid) {
@@ -1029,5 +1094,5 @@
     if(!g||(uid&&!m))return null;
     return {organization:scopeId==='email'?s.organization:s.organization.quotas[scopeId],group:scopeId==='email'?g:g.quotas[scopeId],member:m?(scopeId==='email'?m:m.quotas[scopeId]):null};
   }
-  return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
+return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
 });

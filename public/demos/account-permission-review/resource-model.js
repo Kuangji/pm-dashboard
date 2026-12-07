@@ -176,10 +176,10 @@
   }
   function seatCell(s,resourcePeriod) {
     const scope = catalog.find(scope => scope.scopeId === 17);
-    const coverageNote = 'Owner 不占子账户名额，待接受邀请占位；仅将原 Demo 含 Owner 的总席位换算为子账户展示，不改原席位规则';
+    const coverageNote = 'Owner 不占子账户名额；待接受邀请占位，组织清退仍可撤销时保留离职者的原席位。';
     if (resourcePeriod === 'cumulative') return blank(scope,occupancyNote + '；' + coverageNote);
     const total = finite(s.organization.seatLimit), limit = total === null ? null : Math.max(0,total-1);
-    const used = s.users.filter(u => u.status === 'ACTIVE' && u.orgRole !== 'owner').length + s.invites.filter(i => i.status === 'PENDING').length;
+    const used = s.users.filter(u => u.status === 'ACTIVE' && u.orgRole !== 'owner').length + s.invites.filter(i => i.status === 'PENDING').length + E.reservedExitSeats(s);
     return {scopeId:17,used,limit,limitState:limit === null ? 'pending' : 'finite',remaining:limit === null ? null : Math.max(0,limit-used),coverageNote};
   }
   function resourceQuery(s,actorId,opts = {}) {
