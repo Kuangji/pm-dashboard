@@ -265,5 +265,42 @@
     });
     return result;
   }
-  return {context,query,workload,projectReport,reportCapabilities,overview,bucketSeries,quotaRows,dateRange};
+  // This is a self-only projection of accessible objects, not a user dimension of the management reports.
+  function personalProgress(s, actorId, groupId, opts = {}) {
+    const rows={email:[],campaign:[],message:[],resource:[],monitor:[],crm:[],payment:[]};
+    if(!E.active(s,actorId,groupId)||(opts.userId!==undefined&&opts.userId!==actorId))return {ok:false,rows};
+    const range=dateRange(opts);
+    const covered=range.ok && range.startDate>='2026-09-01' && range.endDate<='2026-11-11';
+    const inRange=d=>d>=range.startDate&&d<=range.endDate;
+    for(const p of s.projects){
+      if(p.groupId!==groupId||p.status==='DELETED'||!Object.hasOwn(rows,p.module)||p.module==='message')continue;
+      const rights=E.access(s,actorId,p.id);
+      if(!rights.read)continue;
+      const relation=p.module==='crm'?(p.assigneeId===actorId?'assignee':null):p.ownerId===actorId?'owner':rights.source.includes('显式 Collaborator')?'collaborator':null;
+      if(!relation)continue;
+      const row={id:p.id,name:p.name,relation,status:p.status};
+      if(p.module==='email'){
+        const known=covered&&mailSeeds.some(([,gid,pid])=>gid===groupId&&pid===p.id);
+        const m=known?emailMetrics(mailSources.receivers.filter(r=>r.projectId===p.id&&r.groupId===groupId&&inRange(r.sendDate)),[]):null;
+        row.metrics=Object.fromEntries(['sent','delivered','opened','replied','deliveryRate','openRate','replyRate'].map(k=>[k,!m||(k.endsWith('Rate')&&!m.sent)?null:m[k]]));
+      }
+      if(p.module==='resource')row.itemCount=Array.isArray(p.items)?p.items.filter(i=>i.status!=='DELETED').length:null;
+      if(p.module==='crm'){row.cooperationStatus=p.cooperationStatus;row.createdInPeriod=range.ok&&createdDate(p)?inRange(createdDate(p)):null;}
+      if(p.module==='monitor'){
+        const m=projectMetrics(p,'monitor',range,'2026-11-10');
+        row.itemCount=Array.isArray(p.items)?m.monitoredContent:null;
+        const complete=covered&&range.endDate<='2026-11-10';
+        row.viewGrowth=complete?m.viewGrowth:null;
+        row.interactionGrowth=complete?m.interactionGrowth:null;
+      }
+      rows[p.module].push(row);
+    }
+    for(const c of E.conversationsForGroup(s,actorId,groupId,'chat')){
+      const a=E.conversationAccess(s,actorId,c.id);
+      const relation=a.ownerId===actorId?'owner':a.formal?'collaborator':a.assigned?'delegate':null;
+      if(relation)rows.message.push({id:c.id,name:c.creatorName,relation,status:'REPLIED'});
+    }
+    return {ok:true,groupId,range,rows};
+  }
+  return {context,query,workload,projectReport,reportCapabilities,overview,bucketSeries,quotaRows,dateRange,personalProgress};
 });

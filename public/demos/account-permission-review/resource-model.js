@@ -67,12 +67,13 @@
       current:[64,18,8,9,2,2,200,2,3,2,2,2,3,2,3,1,8,7,2,4,3,16],
       cumulative:[648,222,73,98,21,null,2270,19,25,18,15,11,28,17,31,13,76,62,17,38,55,245]
     },
-    'u-owner:g-default': {current:columns.map(() => 0),cumulative:columns.map(() => 0)},
     'u-owner:g-growth': {current:columns.map(() => 0),cumulative:columns.map(() => 0)},
     'u-view:g-growth': {current:columns.map(() => 0),cumulative:columns.map(() => 0)}
   };
-  // Handoff-only objects have no events in the independent resource sample ledger.
-  for(const gid of ['g-growth','g-brand'])fixtures['u-removing:'+gid]={current:columns.map(()=>0),cumulative:columns.map(scope=>scope.scopeId===31?null:0)};
+  // These seeded accounts have no default-group usage; a new membership is not usage evidence.
+  const emptyLedger=()=>({current:columns.map(()=>0),cumulative:columns.map(scope=>scope.scopeId===31?null:0)});
+  for(const uid of ['u-owner','u-admin','u-lead','u-member','u-editor','u-brand','u-view','u-removing'])fixtures[uid+':g-default']=emptyLedger();
+  for(const gid of ['g-growth','g-brand'])fixtures['u-removing:'+gid]=emptyLedger();
   const organizationLimits = {
     34:2000, 2:400, 10:200, 4:600, 59:100, 31:30, 5:40, 47:80, 49:80,
     45:20, 89:20, 24:40, 56:40, 46:150, 71:'unsupported', 51:'unlimited',

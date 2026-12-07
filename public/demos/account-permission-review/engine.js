@@ -46,6 +46,7 @@
         { id: 'g-empty', name: '新市场团队', status: 'ACTIVE', isDefault: false, quotaLimit: 3000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: false, fundBalance: 0, fundCycle: 0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }
       ],
       projects: [
+        { id:'campaign1', module:'campaign', name:'秋季新品智能营销计划', groupId:'g-growth', ownerId:'u-owner', creatorId:'u-owner', assigneeId:null, status:'ACTIVE', collaborators:[{uid:'u-lead',disabled:false,canManage:false,canExecute:false}] },
         { id: 'email1', module: 'email', name: '秋季新品达人邀约', groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'ACTIVE', collaborators: [{ uid: 'u-editor', disabled: false, canManage: true, canExecute: false }] },
         { id: 'monitor1', module: 'monitor', name: '秋季新品内容监控', description: '秋季合作内容复盘 · 虚构样例', items: [{id:'monitor-item-1',name:'Mia · 新品视频',platform:'YouTube',monitorDays:60,responsibleUid:'u-editor',note:'等待复盘',labelIds:['tag1']}], groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'ACTIVE', collaborators: [{ uid: 'u-editor', disabled: false, canManage: false, canExecute: false }] },
         { id: 'resource1', module: 'resource', name: '北美生活方式创作者', description: '生活方式合作候选 · 虚构样例', sharingMode: 'selected', items: [{id:'collection-mia',name:'Mia Chen',platform:'YouTube',note:'已收藏'},{id:'collection-alex',name:'Alex Rivers',platform:'TikTok',note:'等待联系'}], groupId: 'g-growth', ownerId: 'u-editor', creatorId: 'u-editor', assigneeId: null, status: 'ACTIVE', collaborators: [{ uid: 'u-member', disabled: false, canManage: false, canExecute: false }] },
@@ -64,7 +65,7 @@
       senderConfigs: [
         ['u-owner','林知夏','lin'],['u-admin','陈予安','chen'],['u-lead','周明','zhou'],['u-member','许念','xu'],['u-editor','孙可','sun'],['u-brand','乔南','qiao'],['u-view','方禾','fang']
       ].map(([uid,sendName,address])=>({id:'sender-'+uid,uid,sendName,address:address+'@xingye.example'})),
-      policies: { adminRemoveMembers: false, adminArchiveGroups: false, t2Collaborator: false, t2Quota: false, paymentSensitive: false },
+      policies: { adminRemoveMembers: false, adminArchiveGroups: false, t2Collaborator: false, t2CollaboratorLocked: false, t2Quota: false, paymentSensitive: false },
       invites: [{ id: 'invite-seed-pending', name: '陆遥', email: 'lu@xingye.example', groupId: 'g-growth', role: 'T3', quotaMode: 'inherit', status: 'PENDING' }],
       tasks: [], handoffs: [], audit: [], notifications: [],
       fundEvents: [
@@ -103,8 +104,11 @@
     if(options.pendingRemoval){
       s.users.push({id:'u-removing',name:'沈岚',email:'shen@xingye.example',orgRole:'member',status:'ACTIVE',memberships:[member('g-growth'),member('g-brand')]});
       for(const [gid,suffix,title] of [['g-growth','growth','增长达人候选'],['g-brand','brand','品牌达人候选']])s.projects.push({id:'seed-removal-'+suffix,module:'resource',name:'待交接 · '+title,description:'清退交接示例，不计入既有统计来源',sharingMode:'selected',items:[],groupId:gid,ownerId:'u-removing',creatorId:'u-removing',assigneeId:null,status:'ACTIVE',collaborators:[]});
-      act(s,'u-owner','startOrganizationExit',{uid:'u-removing',mode:'later'});
     }
+    const defaultId=s.groups.find(g=>g.isDefault).id;
+    for(const u of s.users)if(!u.memberships.some(m=>m.groupId===defaultId))u.memberships.push(member(defaultId));
+    s.invites.forEach(inv=>{inv.groupIds=[...new Set([inv.groupId,defaultId])];});
+    if(options.pendingRemoval)act(s,'u-owner','startOrganizationExit',{uid:'u-removing',mode:'later'});
     return s;
   }
   const user = (s, id) => s.users.find(x => x.id === id);
@@ -247,7 +251,7 @@
     const collection = p.module === 'resource';
     const c = !collection || (p.sharingMode || 'selected') === 'selected' ? p.collaborators.find(x => x.uid === uid && !x.disabled) : null;
     const groupPublic = collection && p.sharingMode === 'group';
-    const implicit = s.policies.t2Collaborator && isLead(s, uid, p.groupId);
+    const implicit = leaderCollaboration(s,p,uid);
     if (own) r.source.push('项目 Owner');
     if (c) r.source.push('显式 Collaborator');
     if (groupPublic && !own) r.source.push('本组公开');
@@ -269,6 +273,15 @@
     return r;
   }
   const conversation = (s,cid) => (s.conversations||[]).find(c=>c.id===cid);
+  const leaderCollaboration=(s,p,uid)=>!!(p&&p.module!=='crm'&&s.policies.t2Collaborator&&isLead(s,uid,p.groupId)&&(s.policies.t2CollaboratorLocked||!p.leaderOptOuts?.includes(uid)));
+  function leaderChangeAllowed(s,p,rights,uid){
+    return !!(rights?.manage&&s.policies.t2Collaborator&&!s.policies.t2CollaboratorLocked&&p.module!=='crm'&&p.ownerId!==uid&&isLead(s,uid,p.groupId));
+  }
+  function updateLeaderChoice(p,uid,checked){
+    const excluded=new Set(p.leaderOptOuts||[]);
+    if(checked)excluded.delete(uid);else excluded.add(uid);
+    if(excluded.size)p.leaderOptOuts=[...excluded];else delete p.leaderOptOuts;
+  }
   const formalEmailMember = (p,uid) => p.collaborators.some(c=>c.uid===uid&&!c.disabled);
   function effectiveDelegates(s,c,p) {
     return [...new Set(c.assignedUids)].filter(uid=>uid!==p.ownerId&&active(s,uid,p.groupId)&&!formalEmailMember(p,uid));
@@ -442,14 +455,15 @@
     let message = '操作已完成', extra = {};
     switch (type) {
       case 'invite': {
-        const targetGroup = payload.groupId ? g : s.groups.find(x=>x.isDefault&&x.status==='ACTIVE');
-        if (!targetGroup || targetGroup.status !== 'ACTIVE') return fail('请选择有效业务组；默认组必须始终存在');
+        const defaultGroup=s.groups.find(x=>x.isDefault&&x.status==='ACTIVE');
+        const targetGroup = payload.groupId ? g : defaultGroup;
+        if (!defaultGroup || !targetGroup || targetGroup.status !== 'ACTIVE') return fail('请选择有效业务组；默认组必须始终存在');
         const email = String(payload.email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('请输入有效邮箱');
         if (s.users.some(x => x.email.toLowerCase() === email && x.status !== 'REMOVED') || s.invites.some(x => x.email === email && x.status === 'PENDING')) return fail('该邮箱已经在组织或待接受邀请中');
         if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) + s.invites.filter(x => x.status === 'PENDING').length >= s.organization.seatLimit) return fail('组织席位已满；有效成员、可撤清退的原席位与待接受邀请共同占用席位');
         if ((payload.quotaMode !== undefined && payload.quotaMode !== 'inherit') || ['quotaLimit', 'paymentLimit'].some(key => Object.prototype.hasOwnProperty.call(payload, key))) return fail('邀请不配置个人额度；默认不追加限制，入组后由获委派的本组组长配置');
-        const inv = { id: id('invite'), name: String(payload.name || email.split('@')[0]), email, groupId: targetGroup.id, role: 'T3', quotaMode: 'inherit', status: 'PENDING' };
+        const inv = { id: id('invite'), name: String(payload.name || email.split('@')[0]), email, groupId: targetGroup.id, groupIds:[...new Set([targetGroup.id,defaultGroup.id])], role: 'T3', quotaMode: 'inherit', status: 'PENDING' };
         s.invites.push(inv); extra.inviteId = inv.id; message = '邀请已发送（模拟）；接受前不创建有效组身份'; break;
       }
       case 'cancelInvite': {
@@ -463,7 +477,9 @@
         if (!inv || inv.status !== 'PENDING') return fail('邀请已处理或不存在');
         const targetGroup = group(s, inv.groupId);
         if (!targetGroup || targetGroup.status !== 'ACTIVE') return fail('目标组已删除，邀请配置失效');
-        const groupIds=inv.groupIds||[inv.groupId];
+        const defaultGroup=s.groups.find(x=>x.isDefault&&x.status==='ACTIVE');
+        if(!defaultGroup)return fail('默认组不可用，暂不能接受邀请');
+        const groupIds=[...new Set([...(inv.groupIds||[inv.groupId]),defaultGroup.id])];
         if(groupIds.some(gid=>group(s,gid)?.status!=='ACTIVE'))return fail('接替涉及的组已删除，暂不接受；请由组织管理者处理任务');
         if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) >= s.organization.seatLimit) return fail('接受时组织席位已满，请先释放席位');
         const h=s.handoffs.find(h=>h.inviteId===inv.id);
@@ -496,12 +512,14 @@
       }
       case 'transferOrgOwner': {
         if (a.orgRole !== 'owner' || !u || u.status !== 'ACTIVE' || u.id === a.id) return fail('仅当前组织 Owner 可将所有权转给其他有效组织成员');
-        a.orgRole = 'admin'; u.orgRole = 'owner'; message = '组织所有权已移交；项目和组内身份未改变'; break;
+        a.orgRole = 'member'; u.orgRole = 'owner'; message = '组织所有权已移交；原 Owner 成为普通组织成员，双方项目和组内身份未改变'; break;
       }
       case 'setPolicy': {
         if (!canManageOrganization(s, actorId)) return fail('需要组织管理身份；T2 不能修改组织全局策略');
         if (!Object.hasOwn(s.policies,payload.key)) return fail('未知组织策略');
         if (['adminRemoveMembers','adminArchiveGroups'].includes(payload.key)&&a.orgRole!=='owner') return fail('仅组织 Owner 可配置 Admin 的成员移除和组删除权限');
+        if(payload.key==='t2CollaboratorLocked'&&payload.value&&!s.policies.t2Collaborator)return fail('须先开启组长默认勾选');
+        if(payload.key==='t2Collaborator'&&!payload.value)s.policies.t2CollaboratorLocked=false;
         s.policies[payload.key] = !!payload.value; message = '组织策略已更新，现有对象的系统授权来源实时重新计算'; break;
       }
       case 'setGroupPolicy': {
@@ -569,7 +587,7 @@
           if(result.ok){const h=s.handoffs.find(h=>h.id===result.handoffId);Object.assign(result,{taskIds:[...h.taskIds],taskId:h.taskIds[0]});}
           return result;
         }
-        if (u.orgRole === 'owner' && u.memberships.filter(x => x.status === 'ACTIVE').length <= 1) return fail('组织 Owner 必须至少保留一个 ACTIVE 业务组');
+        if (g?.isDefault) return fail('默认组包含全体组织成员，不能单独移出；组织清退仍从组织成员发起');
         const ids=beginRemoval(s,actorId,u,[m],false);
         exemptArchivedRemovals(s,actorId);
         extra.taskId = ids[0]; extra.taskIds = ids; message = '成员已进入移除处理并立即失权；有效组业务待交接，已删除组免交接，关系结束条件不变'; break;
@@ -681,13 +699,14 @@
       case 'completeRemoval': {
         const task = s.tasks.find(t => t.id === payload.taskId);
         if (!task || task.status !== 'REMOVING') return fail('任务已结束或不存在');
+        if(!task.organizationExit&&group(s,task.groupId)?.isDefault)return fail('默认组关系不能通过单组交接结束');
         const businessAction=type==='completeGroupHandoff';
         if(businessAction?!canHandleRemoval(s,actorId,task):!canRemoveMember(s,actorId))return fail('本组业务交接仅由本组有效组长处理；组织侧结束关系须具备成员移除权限，不能指派业务接收人');
         const h=s.handoffs.find(h=>h.id===task.handoffId),whole=!!h&&h.mode!=='later';
         if(whole)return fail('统一接替由系统按既定接收人自动处理，不通过单组操作改派');
         if(!businessAction&&((!task.archiveExempt&&removalObjects(s,task).length)||payload.targetId||payload.crmTargetId))return fail('存在业务对象时由本组组长交接；组织侧仅可确认无业务交接项或删除免交接后的关系结束');
         if(task.archiveExempt){
-          if(!task.organizationExit&&!user(s,task.uid).memberships.some(mm=>mm.groupId!==task.groupId&&active(s,task.uid,mm.groupId)))return fail('最后一个有效业务组：请先加入另一有效组或改为组织清退；删除免交接不绕过关系结束条件');
+          if(!task.organizationExit&&!user(s,task.uid).memberships.some(mm=>mm.groupId!==task.groupId&&active(s,task.uid,mm.groupId)))return fail('缺少有效默认组关系，请先核对组织与默认组的成员数据');
           const original=membership(s,task.uid,task.groupId);if(original)original.status='REMOVED';task.status='COMPLETED';
           s.notifications.push({id:id('notice'),scope:'group',groupId:task.groupId,title:group(s,task.groupId).name+'：'+user(s,task.uid).name+' 的组关系已结束',message:'删除免交接，原业务责任和资金历史保留；现已满足原成员移除决定的结束条件',uid:task.initiatedBy||actorId,at:new Date().toISOString()});
           reconcileRemovalProgress(s,task.uid,actorId);message='删除免交接，该组已处理；按原移除决定结束关系，原业务责任和资金历史不变';break;
@@ -700,7 +719,7 @@
         if (owned.length && (!target || target.id === departing.id || !active(s, target.id, task.groupId))) return fail('项目型对象必须选择一个同组 ACTIVE 接收人；未指定可继续保留 REMOVING');
         if (target && (!active(s, target.id, task.groupId) || target.id === departing.id)) return fail('接收人须为同组其他 ACTIVE 成员');
         if (crmTargetId && (!hasCrmAssignment || crmTargetId === departing.id || !active(s, crmTargetId, task.groupId))) return fail('CRM 接收人须为同组其他 ACTIVE 成员，且仅适用于存在原对接记录的任务');
-        if (!task.organizationExit && !departing.memberships.some(x => x.groupId !== task.groupId && active(s,departing.id,x.groupId))) return fail('最后一个业务组：请先加入另一真实组或改为组织移出');
+        if (!task.organizationExit && !departing.memberships.some(x => x.groupId !== task.groupId && active(s,departing.id,x.groupId))) return fail('缺少有效默认组关系，请先核对组织与默认组的成员数据');
         if(businessAction)objects.forEach(x => {
           if (x.ownerId === departing.id) { clearConversationOwner(s,x.id); x.ownerId = target.id; }
           if (x.module === 'crm' && x.assigneeId === departing.id) x.assigneeId = crmTargetId;
@@ -727,7 +746,7 @@
       }
       case 'addCollaborator': {
         if (!p || !rights.manage) return fail('仅对象 Owner/Assignee 或被授予管理协作者能力的人可操作');
-        if (p.module === 'resource' && p.sharingMode !== 'selected') return fail('收藏夹仅在指定成员模式下添加名单；本组公开及组长来源不能逐人取消');
+        if (p.module === 'resource' && p.sharingMode !== 'selected') return fail('收藏夹仅在指定成员模式下添加显式名单；本组公开不能逐人取消，组长来源按组织策略单独判断');
         if (!u || !active(s, u.id, p.groupId)) return fail('候选协作者必须为对象所属组 ACTIVE 成员');
         if ([p.ownerId, p.assigneeId].includes(u.id)) return fail('该账号已是 Owner/Assignee，不新建重复协作身份');
         if (p.collaborators.some(c => c.uid === u.id)) return fail('该账号已有显式协作关系');
@@ -739,6 +758,11 @@
         const before = p.collaborators.length; p.collaborators = p.collaborators.filter(c => c.uid !== payload.uid);
         if (before === p.collaborators.length) return fail('只有系统来源时不可手动删除；请检查组织策略');
         message = '显式协作关系已删除；系统 T2 等其他独立来源仍可能生效'; break;
+      }
+      case 'setLeaderCollaboration': {
+        if(typeof payload.checked!=='boolean'||!leaderChangeAllowed(s,p,rights,payload.uid))return fail('需要对象名单管理权、有效同组组长和可取消的默认协作策略');
+        updateLeaderChoice(p,payload.uid,payload.checked);
+        message='已'+(payload.checked?'恢复':'取消')+'本对象的组长默认协作；其他权限来源不变';break;
       }
       case 'saveEmailProjectSettings': {
         if (!p || p.module !== 'email' || !rights.manage) return fail('仅邮件负责人或有效名单管理员可保存项目设置');
@@ -759,8 +783,10 @@
           next.push({...old,uid:item.uid,disabled:false,canManage:item.canManage,canExecute:old?.canExecute||false});
         }
         // 全部校验完成后一次保存，避免改名成功但名单失败。
-        p.name=name;p.collaborators=next;
-        message='邮件项目设置已保存；隐式来源、业务内容和配额未改变';break;
+        const changes=payload.leaderChanges||[];
+        if(!Array.isArray(changes)||changes.some(item=>typeof item?.checked!=='boolean'||!leaderChangeAllowed(s,p,rights,item.uid)))return fail('组长身份或组织策略已变，不能保存组长协作例外');
+        p.name=name;p.collaborators=next;changes.forEach(({uid,checked})=>updateLeaderChoice(p,uid,checked));
+        message='邮件项目设置已保存；未修改的授权来源、业务内容和配额不变';break;
       }
       case 'setCapability': {
         if (p?.module === 'crm') return fail('CRM 不设置协作者或附加协作能力，使用原四项写权限');
@@ -1094,5 +1120,5 @@
     if(!g||(uid&&!m))return null;
     return {organization:scopeId==='email'?s.organization:s.organization.quotas[scopeId],group:scopeId==='email'?g:g.quotas[scopeId],member:m?(scopeId==='email'?m:m.quotas[scopeId]):null};
   }
-return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
+return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, leaderCollaboration, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
 });
