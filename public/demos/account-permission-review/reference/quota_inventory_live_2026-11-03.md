@@ -1,5 +1,7 @@
 # 线上配额项盘点
 
+> 历史材料，仅用于追溯，不作为本期需求、验收或开发依据。当前范围见[统一 Input](phase2_input_v0.md)。
+
 > 核对日期：2026-11-03（Asia/Shanghai）。来源：[团队和权限 → 权限管理](https://cn.noxinfluencer.com/brand/sub-account/quota)。
 > 本文记录当前登录态在该页面实际展示的名称和结构，不是全站所有套餐/账号/地区的完整 Scope 枚举，不代表本版本已确认的可分配矩阵。
 
@@ -58,4 +60,4 @@
 - `currentTableColumn` / `allTableColumn`：成员列取各视图首条成员记录的 `scopeList`，所以当前列表不能证明其他套餐或组织没有额外 Scope。
 - 模板中 `costNum` 与数值型 `quotaDefault` 分别渲染用量和上限；仅从是否显示斜杠或数值，不能推断后台完整额度规则。
 
-本地分支不是线上部署版本证明；本次没有核对服务端枚举、分配资格或扣量实现。现有[服务端 Scope 产品规则](./scope_quota_product_rules.md)作为后续核对依据，不把静态材料当作本次接口实测。
+本地分支不是线上部署版本证明；本次没有核对服务端枚举、分配资格或扣量实现。现有[服务端 Scope 产品规则](scope_quota_product_rules.md)作为后续核对依据，不把静态材料当作本次接口实测。

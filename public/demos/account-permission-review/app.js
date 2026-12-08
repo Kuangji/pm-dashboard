@@ -7,7 +7,7 @@
   const collectionModes = [{id:'private',name:'私有'},{id:'group',name:'本组公开'},{id:'selected',name:'指定成员'}];
   const crmWriteOptions = [{id:1,name:'对接人和管理员可编辑'},{id:2,name:'对接人和同组组长可编辑'},{id:3,name:'对接人和同组成员可编辑'},{id:4,name:'所有人可编辑'}];
   const orgNames = {owner:'组织 Owner',admin:'组织 Admin',member:'普通成员'};
-  const statusNames = {ACTIVE:'正常',PENDING:'待接受',ACCEPTED:'已接受',CANCELLED:'已取消',REMOVING:'移除处理中',REMOVED:'已移除',COMPLETED:'已完成',WAITING_FOR_PLAN:'待安排交接',PENDING_ASSIGNMENT:'待指定接收人',WAITING_FOR_TARGET:'等待接收人接受',READY:'接收人已就绪',PARTIAL:'部分组待处理',ARCHIVED:'已归档',DRAFT:'草稿',FORMAL:'正式单',SCHEDULED:'预约中',WAITING_REVIEW:'待组长审核',SCHEDULE_EXPIRED:'预约已逾期',PAID:'已支付',DELETED:'已删除'};
+  const statusNames = {ACTIVE:'正常',PENDING:'待接受',EXPIRED:'已过期',FAILED:'邀请失败',ACCEPTED:'已接受',CANCELLED:'已取消',REMOVING:'移除处理中',REMOVED:'已移除',COMPLETED:'已完成',WAITING_FOR_PLAN:'待安排交接',PENDING_ASSIGNMENT:'待指定接收人',WAITING_FOR_TARGET:'等待接收人接受',READY:'接收人已就绪',PARTIAL:'部分组待处理',ARCHIVED:'已归档',DRAFT:'草稿',FORMAL:'正式单',SCHEDULED:'预约中',WAITING_REVIEW:'待组长审核',SCHEDULE_EXPIRED:'预约已逾期',PAID:'已支付',DELETED:'已删除'};
   const nav = [
     {label:'总览',items:[['dashboard','LayoutDashboard','使用情况']]},
     {label:'组织管理',adminOnly:true,items:[['members','Users','组织成员'],['groups','Layers','业务组'],['policies','Settings2','全局策略'],['funds','Wallet','组织资金']]},
@@ -110,7 +110,7 @@
     if(ui.page==='dashboard'&&ui.usageView==='personal')return '';
     if(ui.page==='dashboard')return button(icon('RefreshCw')+(ui.usageHealth==='error'?' 重试':' 刷新'),'refreshUsage',null,'',!usageCanRefresh(),'仅更新示意读取时间，来源数据截至时间独立保留；不发送邮件或运行后台任务')+button(icon('Download')+(ui.usagePanel==='resources'?' 导出当前视图':' 导出当前模块'),'exportUsage',null,'',!usageCanExport(),'按当前筛选导出所选模块，不另建跨模块总览导出，不导出任务明细');
     if(ui.page==='review')return button(icon('Download')+' 导出审阅意见','exportReview',null,'primary');
-    if(moduleNames[ui.page])return (ui.page==='payment'&&ui.group&&E.canReadFundLedger(s,ui.actor,ui.group)?button(icon('ReceiptText')+' 本组账目','groupLedger',ui.group,''):'')+button(icon('Plus')+' '+(ui.page==='crm'?'添加达人记录':'新建'+(ui.page==='payment'?'草稿':ui.page==='resource'?'收藏夹':'项目')),'createProject',ui.page,'primary',!ui.group||ui.page==='payment'&&!group(ui.group)?.paymentEnabled);
+    if(moduleNames[ui.page])return (ui.page==='payment'&&ui.group&&E.canReadFundLedger(s,ui.actor,ui.group)?button(icon('ReceiptText')+' 本组账目','groupLedger',ui.group,''):'')+button(icon('Plus')+' '+(ui.page==='crm'?'添加达人记录':'新建'+(ui.page==='payment'?'草稿':ui.page==='resource'?'收藏夹':'项目')),'createProject',ui.page,'primary',!ui.group||ui.page==='payment'&&!s.organization.paymentEntitled);
     return '';
   }
   function pageContent() {
@@ -414,19 +414,19 @@
     const pendingCount=s.invites.filter(i=>i.status==='PENDING').length;
     const reserved=E.reservedExitSeats(s),remaining=Math.max(0,s.organization.seatLimit-activeCount-pendingCount-reserved);
     return (!admin()?notice('当前为组内查看视角','组长不维护成员关系；配额是否可配置由组织委派策略决定。'):'')+
-      '<div class="stats" id="member-seat-summary" aria-label="组织席位统计">'+stat('总席位上限',n(s.organization.seatLimit),'示例组织总名额')+stat('有效成员数',n(activeCount),'包含组织 Owner')+stat('待接受邀请数',n(pendingCount),'已占用席位')+stat('剩余可邀请名额',n(remaining),'已扣除有效成员、待接受邀请及清退窗口保留的 '+n(reserved)+' 个席位')+'</div>'+
+      '<div class="stats" id="member-seat-summary" aria-label="组织席位统计">'+stat('总席位上限',n(s.organization.seatLimit),'示例组织总名额')+stat('有效成员数',n(activeCount),'包含组织 Owner')+stat('待接受邀请数',n(pendingCount),'已占用席位')+stat('剩余可邀请名额',n(remaining),'已扣除有效成员、待接受邀请及清退任务保留的 '+n(reserved)+' 个席位')+'</div>'+
       '<div class="filterbar"><input data-search="member-row" placeholder="搜索姓名或邮箱" aria-label="搜索成员"><select id="member-group" aria-label="成员组筛选"><option value="all">全部业务组</option>'+options(s.groups,'')+'</select><select id="member-status" aria-label="成员状态"><option value="all">全部状态</option><option value="removing" '+(ui.memberStatus==='removing'?'selected':'')+'>清退中</option></select></div>'+
       table(['账号','组织身份','业务组','当前状态','账号操作'],people.map(u=>{
         const h=openExit(u.id),hidden=ui.memberStatus==='removing'&&u.status!=='REMOVING';
-        const next=h?button(h.status==='WAITING_FOR_PLAN'&&canArrangeExit(u.id)?'安排交接':'查看进度','exitDrawer',h.id,'text'):u.status==='ACTIVE'?button('组关系','membership',u.id,'text',!admin())+button('组织身份','orgRole',u.id,'text',actor().orgRole!=='owner'||u.orgRole==='owner')+button('移出组织','organizationExit',u.id,'text',!canArrangeExit(u.id),'Owner 可操作；Admin 需获权且不能移除 Owner 或其他 Admin'):'';
-        return '<tr class="member-row" data-member-uid="'+esc(u.id)+'" data-member-status="'+esc(u.status)+'" '+(hidden?'hidden ':'')+(h?'data-exit-plan="'+esc(h.id)+'" ':'')+'data-query="'+esc(u.name+' '+u.email)+'" data-groups="'+u.memberships.map(m=>m.groupId).join(',')+'"><td>'+person(u)+'</td><td>'+tag(orgNames[u.orgRole],u.orgRole==='owner'?'orange':u.orgRole==='admin'?'blue':'')+'</td><td><div class="chip-list">'+u.memberships.filter(m=>m.status!=='REMOVED').map(m=>tag(group(m.groupId)?.name+' / '+m.role+(!h&&m.status==='REMOVING'?' · 退组中':''))).join('')+'</div></td><td>'+tag(h?memberExitStatus(h):statusNames[u.status],h?'orange':'outline')+'</td><td><div class="actions">'+next+'</div></td></tr>';
+        const next=h?button(h.status==='WAITING_FOR_PLAN'&&canArrangeExit(u.id)?'安排交接':'查看进度','exitDrawer',h.id,'text'):u.status==='ACTIVE'?button('组关系','membership',u.id,'text',!E.canEditGroupIdentity(s,ui.actor,u.id))+button('组织身份','orgRole',u.id,'text',actor().orgRole!=='owner'||u.orgRole==='owner')+button('移出组织','organizationExit',u.id,'text',!canArrangeExit(u.id),'Owner 可操作；Admin 需获权且不能移除 Owner 或其他 Admin'):'';
+        return '<tr class="member-row" data-member-uid="'+esc(u.id)+'" data-member-status="'+esc(u.status)+'" '+(hidden?'hidden ':'')+(h?'data-exit-plan="'+esc(h.id)+'" ':'')+'data-query="'+esc(u.name+' '+u.email)+'" data-groups="'+u.memberships.map(m=>m.groupId).join(',')+'"><td>'+person(u)+'</td><td>'+tag(orgNames[u.orgRole],u.orgRole==='owner'?'orange':u.orgRole==='admin'?'blue':'')+'</td><td><div class="chip-list">'+u.memberships.filter(m=>m.status!=='REMOVED').map(m=>tag(group(m.groupId)?.name+' / '+m.role+(!h&&m.status==='REMOVING'?' · 退组中':''))).join('')+'</div></td><td>'+tag(h?memberExitStatus(h):statusNames[u.status],h?'orange':'outline')+(h?.lastInviteFailure?'<small>'+esc(h.lastInviteFailure.reason)+'</small>':'')+'</td><td><div class="actions">'+next+'</div></td></tr>';
       }))+
       (actor().orgRole==='owner'?'<div class="bulk-actions">'+button('转让组织所有权','transferOrgOwner',null,'')+'<span class="form-hint">不会转交项目 Owner 或改变组身份</span></div>':'')+
       '<div class="table-footer"><span>组织身份不替代组内身份；移出组织后立即失去全部业务权限</span><span>'+people.length+' 人</span></div>'+
       notice('到期冻结与激活 · 仅规则示意','到期后非组织 Owner 冻结，仍可登录、切组并按原权限查看历史，不能参与业务。Owner 按当前子账号名额选择激活，续费不自动解冻。本 Demo 不改变成员状态。')+
-      notice('组织注销 · 仅规则示意','免费或已到期组织可自助；付费有效期内需转人工。资金未清理时阻塞，满足条件后由 Owner 三次确认，不可恢复。本 Demo 不提供注销操作。')+
+
       notice('加入组织须为无关联账号','不支持暂停组织或离职后自动恢复原企业。注销中间态不算已注销，Owner 不能加入他企；须先转让所有权并完成退出，或完成不可恢复注销。不同组织之间不转移业务数据。本 Demo 只说明资格，不模拟跨组织状态机。')+
-      section('邀请记录',notice('待接受邀请不支持编辑','如需修改目标组或身份，请撤销后重新邀请。待接受邀请仍占用席位。')+(s.invites.length?table(['邮箱','目标组','状态','操作'],s.invites.map(v=>'<tr><td>'+esc(v.email)+(v.handoffId?'<small>离职接替邀请</small>':'')+'</td><td>'+(v.groupIds||[v.groupId]).map(gname).join('、')+'</td><td>'+tag(statusNames[v.status],v.status==='PENDING'?'orange':'green')+'</td><td>'+button('模拟接受','acceptInvite',v.id,'text',v.status!=='PENDING'||!admin())+button('撤销','cancelInvite',v.id,'text',v.status!=='PENDING'||!admin())+'</td></tr>')):empty('暂无邀请；可以邀请一个虚构邮箱，体验接受和席位校验。')));
+      section('邀请记录',notice('待接受邀请不支持编辑','如需修改目标组或身份，请撤销后重新邀请。待接受邀请仍占用席位。')+(s.invites.length?table(['邮箱','目标组','状态','操作'],s.invites.map(v=>'<tr data-invite-id="'+esc(v.id)+'"><td>'+esc(v.email)+(v.handoffId?'<small>离职接替邀请</small>':'')+'</td><td>'+(v.groupIds||[v.groupId]).map(gname).join('、')+'</td><td>'+tag(statusNames[v.status],v.status==='PENDING'?'orange':v.status==='ACCEPTED'?'green':'outline')+(v.reason?'<small>'+esc(v.reason)+'</small>':'')+'</td><td>'+button('模拟接受','acceptInvite',v.id,'text',v.status!=='PENDING'||!admin())+button('撤销','cancelInvite',v.id,'text',v.status!=='PENDING'||!admin())+(v.handoffId&&v.status==='PENDING'&&admin()?button('模拟失效','inviteOutcome',v.id,'text'):'')+'</td></tr>')):empty('暂无邀请；可以邀请一个虚构邮箱，体验接受和席位校验。')));
   }
   function groupsPage() {
     const visible=s.groups.filter(g=> (admin() || active(ui.actor,g.id)) && (ui.showArchived || g.status==='ACTIVE'));
@@ -443,7 +443,7 @@
     const rows=ms.map(({u,m})=>{
       const task=m.status==='REMOVING'&&removals.find(t=>t.uid===u.id&&t.status==='REMOVING');
       const exit=!task&&m.status==='REMOVING'&&openExit(u.id);
-      const controls=task?button('查看退组进度','groupRemovalProgress',task.id,'text'):exit?button('查看组织清退进度','exitDrawer',exit.id,'text'):button(m.role==='T2'?'设为组员':'设为组长','setRole',u.id+'|'+g.id+'|'+(m.role==='T2'?'T3':'T2'),'text',m.status!=='ACTIVE'||g.status!=='ACTIVE')+(g.isDefault?tag('全员固定','outline'):button('移出本组','removeMembership',u.id+'|'+g.id,'text',m.status!=='ACTIVE'||g.status!=='ACTIVE'||!canRemoveMembers(),'Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'));
+      const controls=task?button('查看退组进度','groupRemovalProgress',task.id,'text'):exit?button('查看组织清退进度','exitDrawer',exit.id,'text'):button(m.role==='T2'?'设为组员':'设为组长','setRole',u.id+'|'+g.id+'|'+(m.role==='T2'?'T3':'T2'),'text',!E.canEditGroupIdentity(s,ui.actor,u.id)||m.status!=='ACTIVE'||g.status!=='ACTIVE')+(g.isDefault?tag('全员固定','outline'):button('移出本组','removeMembership',u.id+'|'+g.id,'text',m.status!=='ACTIVE'||g.status!=='ACTIVE'||!E.canRemoveMember(s,ui.actor,u.id,g.id),'Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'));
       return '<tr data-group-member-uid="'+esc(u.id)+'"'+(task?' data-removal-task="'+esc(task.id)+'"':'')+'><td>'+person(u)+'</td><td>'+tag(m.role==='T2'?'组长':'组员')+'</td><td>'+tag(task?'移出处理中':exit?'组织清退中':statusNames[m.status],m.status==='REMOVING'?'orange':'')+'</td><td><div class="actions">'+controls+'</div></td></tr>';
     });
     const activeMembers=ms.filter(x=>active(x.u.id,g.id)),leaderCount=activeMembers.filter(x=>x.m.role==='T2').length;
@@ -505,8 +505,8 @@
     }));
   }
   function policiesPage() {
-    const specs=[['adminRemoveMembers','Admin 可移除成员','仅组织 Owner 可配置，默认关闭。开启后 Admin 可移出组织或单组，并在组织清退中指定一个接收人整体接替；提交或接受邀请后系统自动移交。可撤销未完成的单组移除、窗口期内的组织清退，或结束无业务项关系，不授予日常业务明细、逐项目改派或个人调额权。',true],['adminArchiveGroups','Admin 可删除组','仅组织 Owner 可配置，默认关闭。开启后 Admin 可二次确认逻辑删除非默认业务组；余额须人工清理至零，资金阻塞项须先处理；不提供物理销毁或自助恢复。',true],['t2Collaborator','组长协作：默认勾选','适用对象默认授予有效同组组长普通读写。名单维护人可按对象取消或恢复，不含额外能力；CRM 不适用。'],['t2CollaboratorLocked','组长协作：不可取消','仅在默认勾选开启时可用。开启后强制勾选；解除锁定后沿用该对象此前保存的选择。'],['t2Quota','允许组长管理本组成员配额','T2 可调整自己与其他本组成员的个人上限，但不能修改组上限。'],['paymentSensitive','正式支付单同组只读可查看敏感信息','仅在正式单的同组固定只读范围内生效；草稿不因此向全组公开。']];
-    return notice('Admin 全组织管理，敏感动作单独授权','Admin 可邀请成员、创建和管理组，不配置按组管理范围。移除成员与删除组分别受 Owner 专属开关限制；组织管理不自动获得业务权限。')+
+    const specs=[['adminRemoveMembers','Admin 可移除成员','仅组织 Owner 可配置，默认关闭。开启后 Admin 可移出组织或单组，并在组织清退中指定一个接收人整体接替；提交或接受邀请后系统自动移交。可撤销未完成的单组移除、窗口期内的组织清退，或结束无业务项关系，不授予日常业务明细、逐项目改派或个人调额权。',true],['adminArchiveGroups','Admin 可删除组','仅组织 Owner 可配置，默认关闭。开启后 Admin 可二次确认逻辑删除非默认业务组；余额须人工清理至零，资金阻塞项须先处理；不提供物理销毁或自助恢复。',true],['t2Collaborator','组长协作：默认勾选','适用对象默认授予有效同组组长普通读写。名单维护人可按对象取消或恢复，不含额外能力；CRM 不适用。'],['t2CollaboratorLocked','组长协作：不可取消','仅在默认勾选开启时可用。开启后强制勾选；解除锁定后沿用该对象此前保存的选择。'],['t2Quota','允许组长管理本组成员配额','默认开启。有效组长可调整自己与其他本组成员的个人上限，但不能修改组上限。'],['paymentSensitive','正式支付单同组只读可查看敏感信息','仅在正式单的同组固定只读范围内生效；草稿不因此向全组公开。']];
+    return notice('Admin 全组织管理，敏感动作单独授权','Admin 可邀请成员、创建和管理组，可调整本人的组关系与组内角色，其他 Admin 的组关系和角色仅 Owner 可调。移除成员与删除组分别受 Owner 专属开关限制；组织管理不自动获得业务权限。')+
       specs.map(x=>'<div class="setting-row"><div><h2>'+x[1]+'</h2><p>'+x[2]+'</p></div>'+toggle(x[0],s.policies[x[0]],!admin()||x[3]&&actor().orgRole!=='owner'||x[0]==='t2CollaboratorLocked'&&!s.policies.t2Collaborator,x[1])+'</div>').join('')+
       section('不可配置的硬边界','<div class="chip-list">'+['无跨组协作','组织管理不自动授予业务写入','附加能力按模块判断','已有资金责任快照不改写'].map(x=>tag(x,'outline')).join('')+'</div>')+
       section('协作与查看边界',notice('不提供只读协作者','显式协作和组长隐式协作均为常规读写。不新增逐对象指定可查看人员的授权；正式支付单等模块固定查看规则另行保留。'))+
@@ -526,7 +526,7 @@
       (['window','entitlement'].includes(ui.quotaScope)?notice('此项不分配个人额度','窗口、频率或模块资格沿组织权益，不伪造个人剩余额度。成员身份仍可在下表查看。')+section('本组成员',table(['账号','组身份','状态'],ms.map(({u,m})=>'<tr><td>'+person(u)+'</td><td>'+tag(m.role)+'</td><td>'+tag(statusNames[m.status])+'</td></tr>'))):'')+
       '<div id="scope-detail" '+(['window','entitlement'].includes(ui.quotaScope)?'hidden':'')+'><div class="stats">'+stat('组织上限',n(q.organization.quotaLimit),'已使用 '+n(q.organization.used)+' '+scope.unit)+stat('组上限',show?n(q.group.quotaLimit):'未开放','已使用 '+(show?n(q.group.used):'—')+' '+scope.unit)+stat('组实际可用',show?n(Math.max(0,Math.min(q.group.quotaLimit-q.group.used,q.organization.quotaLimit-q.organization.used))):'未开放','受组织与组剩余共同限制')+stat('分配方式','不预占','同级上限合计可超配')+'</div>'+
       section('成员与配额 · '+scope.name,table(['账号','组身份','状态','限制方式','个人上限','已使用','实际可用','操作'],rows),button('批量增加','batchQuota',g.id,'',!can))+
-      (can?section('本组支付金额上限',notice('个人上限不是资金分配','组长设置本组成员支付上限；开通支付、分配和收回组余额由组织管理者操作。')+button('设置本组成员支付上限','accountFunds',g.id,'')):'')+
+      (can?section('本组支付金额上限',notice('个人上限不是资金分配','组长设置本组成员支付上限；分配和收回组余额由组织管理者操作。')+button('设置本组成员支付上限','accountFunds',g.id,'')):'')+
       (scope.id==='email'?section('邮件发送与解锁核算',notice('保留现有核算，不统一扣操作人','邮件发送和邮箱解锁按业务路径取各自核算账号；操作人、项目 Owner、发件身份不直接等同。此处不模拟邮件扣量。')+button('查看发送与解锁流程','mailQuotaRules',null,'')):section('当前账号业务消耗',notice('当前操作人的 '+scope.name+' 示例','仅模拟此项三级额度校验，不触发真实业务；这不是邮件发送或邮箱解锁的核算规则。')+button('模拟使用并校验额度','consume',g.id,'primary',!active(ui.actor,g.id))))+'</div>'+
       section('内容监控 · 独立计量口径',notice('不套通用操作人消耗','24保留时长周期用量，56按网红记录及状态计席位，65是套餐时长，25/33是资格；此页三个配额样例不模拟监控真实扣量或返还。')+button('查看监控流程与核算','monitorRules',null,''))+
       section('月度预算 · 后续版本 TODO',notice('本期不新增年度额度下的月度组/成员预算','企业年付月度发放继续沿用现有权益周期；用量看板的月度统计仍可保留，不代表本期新增月度预算或重置规则。')+button('查看后置结论','decision','D07',''));
@@ -537,13 +537,13 @@
     const groupFree=s.groups.reduce((total,g)=>total+g.fundBalance,0);
     const rows=s.groups.map(g=>{
       const deleted=g.status==='ARCHIVED';
-      return '<tr data-fund-group="'+esc(g.id)+'"><td>'+gname(g.id)+'</td><td>'+tag(deleted?'已删除':g.paymentEnabled?'已开通':'未开通',g.paymentEnabled?'green':'')+'</td><td data-payment-mode="dedicated">'+tag('组专用余额','outline')+'</td><td class="num">'+n(g.fundBalance)+'</td><td class="num">'+n(g.fundPending)+'</td><td class="num">'+n(g.fundUsed)+'</td><td><div class="actions">'+(deleted?'':button('分配','allocate',g.id,'text',b.unallocated<=0)+button('收回','returnFunds',g.id,'text',g.fundBalance<=0)+button(g.paymentEnabled?'关闭支付':'开通支付',g.paymentEnabled?'disablePayment':'enablePayment',g.id,'text'))+button('看账目','groupLedger',g.id,'text')+'</div></td></tr>';
+      return '<tr data-fund-group="'+esc(g.id)+'"><td>'+gname(g.id)+'</td><td>'+tag(deleted?'已删除 · 只读':'有效',deleted?'':'green')+'</td><td data-payment-mode="dedicated">'+tag('组专用余额','outline')+'</td><td class="num">'+n(g.fundBalance)+'</td><td class="num">'+n(g.fundPending)+'</td><td class="num">'+n(g.fundUsed)+'</td><td><div class="actions">'+(deleted?'':button('分配','allocate',g.id,'text',b.unallocated<=0)+button('收回','returnFunds',g.id,'text',g.fundBalance<=0))+button('看账目','groupLedger',g.id,'text')+'</div></td></tr>';
     });
     return rechargeNotice(b.unallocated)+notice('先分配到组，再使用组余额','所有支付均使用组余额，不提供共享组织余额模式。存量组织上线时，将全部剩余可用资金一次性分配到默认组并记账；已有占用不重复分配。后续线下充值到账仅增加组织待分配余额。默认组余额只用于默认组：全员入组不等于人人可调拨或执行付款；默认组组员对账开启时，全组成员可按原规则查看、导出该组流水。以下为模拟 CNY。')+
-      '<div class="stats">'+stat('组织账面余额',n(s.organization.walletBalance),'待分配可用 + 各组可用 + 已占用')+stat('组织待分配可用',n(b.unallocated),'须手动分配到组后才能支付',null,'fund-unallocated-available')+stat('各组可用合计',n(groupFree),'包含未开通支付组保留的余额',null,'fund-dedicated-total')+stat('支付已占用',n(s.organization.walletPending),'仍按原资金承诺结算')+'</div>'+
-      section('组支付资金',table(['业务组','支付状态','资金来源 · 只读','当前可用','已占用','累计已付','操作'],rows))+
+      '<div class="stats">'+stat('组织账面余额',n(s.organization.walletBalance),'待分配可用 + 各组可用 + 已占用')+stat('组织待分配可用',n(b.unallocated),'须手动分配到组后才能支付',null,'fund-unallocated-available')+stat('各组可用合计',n(groupFree),'各组尚未占用的专用余额',null,'fund-dedicated-total')+stat('支付已占用',n(s.organization.walletPending),'仍按原资金承诺结算')+'</div>'+
+      section('组支付资金',table(['业务组','组状态','资金来源 · 只读','当前可用','已占用','累计已付','操作'],rows))+
       fundsLedger()+
-      notice('注销资金阻塞 · 仅规则示意','钱包余额、冻结金额或未完成支付阻塞注销，须清理或转人工。本 Demo 不校验真实注销资格，不执行资金清理。')+
+
       notice('模拟边界','仅模拟资金归属和账目，不处理真实充值、退款发起、重试或对账。币种与手续费沿现有账务，不新增配置；异常冲正由线下人工处理。','warning');
   }
   function rechargeNotice(unallocated) {
@@ -557,7 +557,7 @@
   }
   function fundsLedger() {
     const hasPaid=s.projects.some(p=>p.module==='payment'&&p.status==='PAID'&&p.paymentAmount>(p.refundedAmount||0));
-    return '<div id="fund-ledger">'+section('资金账目',notice('组织总账与组账目，独立于业务明细权限','Owner/Admin 可查看全组织账目或打开某组账目抽屉；此权限不授予支付单正文与其他组业务操作。组账目固定范围，沿用线上账目页的日期、类型、列表和导出交互。真实组范围接口仍待研发补齐。')+button(icon('ReceiptText')+' 查看组织总账','organizationLedger',null,''),'<div class="inline">'+button('模拟线下到账','rechargeFunds',null,'')+button('模拟退款到账','refundPayment',null,'',!hasPaid)+'</div>')+'</div>';
+    return '<div id="fund-ledger">'+section('资金账目',notice('组织总账与组账目，独立于业务明细权限','Owner/Admin 可查看全组织账目或打开某组账目抽屉；此权限不授予支付单正文与其他组业务操作。组账目固定范围，沿用线上账目页的日期、类型、列表和导出交互。真实组范围接口仍待研发补齐。')+button(icon('ReceiptText')+' 查看组织总账','organizationLedger',null,''),'<div class="inline">'+button('模拟线下到账','rechargeFunds',null,'')+button('模拟退款到账','refundPayment',null,'',!hasPaid)+(s.projects.some(p=>p.fundingCommitted&&group(p.fundingGroupId)?.status==='ARCHIVED')?button('模拟归档组释放回执','recordReleasedHold',null,''):'')+'</div>')+'</div>';
   }
   const exitStatus = h => ({WAITING_FOR_PLAN:'待安排交接',WAITING_FOR_TARGET:'等待新同事接受邀请',CANCELLED:'清退已撤销',COMPLETED:'清退已完成',PENDING_ASSIGNMENT:'各组交接中',PARTIAL:'部分组已处理'}[h.status]||statusNames[h.status]);
   function memberExitStatus(h) {
@@ -572,7 +572,7 @@
     const inv=s.invites.find(i=>i.id===h.inviteId);
     const path=h.mode==='invite'?'邀请新账号完整接替':h.mode==='existing'?'指定现有账号增量接替':h.mode==='later'?'各组长分别处理':'尚未选择接手路径';
     let body='<div class="scope-context">'+tag(exitStatus(h),terminalExit(h)?'outline':'orange')+'<strong>'+path+'</strong></div>';
-    if(h.mode==='unassigned')return body+'<p>尚未下发组待办。</p>';
+    if(h.mode==='unassigned')return body+(h.lastInviteFailure?notice('接替邀请未完成',esc(h.lastInviteFailure.reason)+'。等待组织管理者重新选择路径；账号仍停用。','warning'):'')+'<p>未派发本次组交接待办。</p>';
     if(inv&&manager)body+='<p>接替邀请：'+esc(inv.email)+' · '+esc(statusNames[inv.status])+'</p>';
     if(h.targetId&&manager)body+='<p>统一接收人：'+name(h.targetId)+'</p>';
     body+='<h3>'+(h.status==='CANCELLED'?'已撤销 · 不再推进':processed+' / '+tasks.length+' 组已处理')+'</h3>';
@@ -599,7 +599,7 @@
     if(editable&&h.status==='WAITING_FOR_PLAN')return arrangeExitForm(h.uid);
     const inv=s.invites.find(i=>i.id===h.inviteId);
     const controls=(editable?button('调整接手路径','arrangeExit',h.uid,''):'')+
-      (manager&&inv?.status==='PENDING'?button('模拟新同事接受邀请','acceptInvite',inv.id,''):'')+
+      (manager&&inv?.status==='PENDING'?button('查看接替邀请','jumpInvite',inv.id,''):'')+
       (editable&&E.canCancelOrganizationExit(s,ui.actor,id)?button('撤销组织清退','cancelOrganizationExit',id,'text'):'');
     const summary=manager?'<details class="group-help"><summary>移交范围及示意边界</summary>'+notice('全部业务对象均须接入','未删除组包括精选任务、TikTok Shop 私信项目，删除组保留原责任和资金历史。Demo 仅覆盖部分对象，真实全模块接入、分页和重试由研发验收。')+'</details>':'';
     dialog((manager?'组织清退 · ':'我的清退进度 · ')+name(h.uid),exitProgress(h,manager)+(controls?'<div class="actions">'+controls+'</div>':'')+summary);
@@ -648,7 +648,7 @@
     const mod=ui.page;
     const available=s.projects.filter(p=>p.module===mod&&p.groupId===ui.group&&p.status!=='DELETED'&&E.access(s,ui.actor,p.id).read);
     let p=available.find(x=>x.id===ui.project) || available[0];ui.project=p?.id || null;
-    return (mod==='payment'&&!group(ui.group)?.paymentEnabled?'<div id="payment-disabled-banner">'+notice('本组未开通支付 · 不新增、不正式提交草稿','禁止新建草稿或支付单；已有草稿仍按原权限编辑和保存，但不能正式提交或预约。已有正式单继续按原权限审核、放行及结算，组余额不会因关闭而自动改变。','warning')+(admin()?goto('funds','前往组织支付资金管理'):'')+'</div>':'')+(mod==='payment'?notice('逐单协作，草稿不向全组公开','协作直接绑定单条支付单或草稿，不设支付项目。正式单对本组有效成员只读；草稿仅负责人及有效协作者可见，含组织策略开启后的组长隐式协作。普通读写不等于支付执行权。'):mod==='email'?notice('协作权限不决定扣量账号','发送与邮箱解锁沿用各路径现有规则，不统一扣操作人或项目 Owner；这里只示意流程，不执行邮件扣量。'):'')+
+    return (mod==='payment'&&(!s.organization.paymentEntitled||group(ui.group)?.fundBalance===0)?'<div id="payment-balance-note">'+notice(!s.organization.paymentEntitled?'本组织无支付权益':'本组暂无可用资金','已开通组织权益的有效组可以创建和编辑草稿；正式或预约提交须有足够组余额。原已占用资金不受收回影响。','warning')+'</div>':'')+(mod==='payment'?notice('逐单协作，草稿不向全组公开','协作直接绑定单条支付单或草稿，不设支付项目。正式单对本组有效成员只读；草稿仅负责人及有效协作者可见，含组织策略开启后的组长隐式协作。普通读写不等于支付执行权。'):mod==='email'?notice('协作权限不决定扣量账号','发送与邮箱解锁沿用各路径现有规则，不统一扣操作人或项目 Owner；这里只示意流程，不执行邮件扣量。'):'')+
       (mod==='email'?notice('团队邮件数据 · 保留原模块','团队邮件数据只将账号候选限制当前业务组，其余指标、日期／邮件项目／账号筛选、账号展开任务、刷新及导出不变。该入口不采用管理 Dashboard 的组织／组选择替换原逻辑，服务端仍需校验请求账号不得越组。')+'<div class="actions">'+button('团队邮件数据说明与待核对','dashboardQuestions',null,'')+'</div>':'')+
       (mod==='resource'?notice('内容协作与整夹治理分开','私有、本组公开、指定成员三种模式作用于当前收藏夹。协作者可维护夹内达人；名称、说明、共享范围、指定名单、转交和整夹删除仅负责人可操作。私有模式仍受组织组长默认协作策略影响。')+'<div class="actions">'+button('现网逻辑参考','collectionFacts',null,'')+button('评审问题 · 3 项','collectionQuestions',null,'')+'</div>':'')+
       (mod==='monitor'?notice('保留监控业务，项目治理与内容操作分开','负责人维护项目名称、说明、协作名单和日常治理；协作者可维护内容、内容负责人、时长与自动追踪，仍守原状态和配额。组长隐式来源不附带项目治理，不提供管理协作者委派。')+'<div class="actions">'+button(icon('Settings2')+' 标签管理','monitorLabels',null,'')+button('流程与配额说明','monitorRules',p?.id,'')+button('研发核对 · 5 项','monitorQuestions',null,'')+'</div>':'')+
@@ -720,7 +720,7 @@
   function paymentContent(p,r) {
     const b=E.balances(s,p.groupId,p.ownerId), sensitive=r.write||s.policies.paymentSensitive;
     const recipient=p.recipientSnapshot||{name:'未填写',account:''};
-    const waiting=p.status==='WAITING_REVIEW',expired=p.status==='SCHEDULE_EXPIRED',canSubmit=r.execute&&group(p.groupId)?.paymentEnabled;
+    const waiting=p.status==='WAITING_REVIEW',expired=p.status==='SCHEDULE_EXPIRED',canSubmit=r.execute&&s.organization.paymentEntitled;
     const canAdvance=['FORMAL','SCHEDULED'].includes(p.status)||(waiting&&p.scheduled);
     return '<div class="content-sheet"><div class="section-heading"><h3>付款信息</h3>'+tag(statusNames[p.status],p.status==='DRAFT'||waiting||expired?'orange':'blue')+'</div><dl class="definition"><dt>支付金额</dt><dd class="num">CNY '+n(p.paymentAmount)+'</dd><dt>收款人</dt><dd>'+esc(recipient.name)+(sensitive?' / 示例账号 '+esc(recipient.account):' / 敏感信息已遮蔽')+'</dd><dt>资金承担人 / 组</dt><dd>'+name(p.fundingUid || p.ownerId)+' / '+gname(p.fundingGroupId || p.groupId)+(p.fundingCommitted?' · 已形成占用':'')+'</dd><dt>资金来源 · 只读</dt><dd>'+esc(p.fundingMode==='shared'?'历史组织资金来源':'组专用余额')+(p.fundingCommitted?' · 提交时资金快照':' · 提交时记录')+'</dd><dt>实际执行人</dt><dd>'+name(p.submitterId)+' · 不替代资金承担人</dd>'+(p.scheduledAt?'<dt>预约时点</dt><dd>'+esc(p.scheduledAt.replace('T',' '))+' · 示例</dd>':'')+'</dl>'+
       (p.status==='DRAFT'?'<div class="actions">'+button('填写草稿','savePayment',p.id,'',!r.write)+button('正式提交','submitPayment',p.id,'primary',!canSubmit)+button('预约提交','schedulePayment',p.id,'',!canSubmit)+button('删除草稿','deleteDraft',p.id,'danger',!r.delete)+'</div>':'')+
@@ -737,7 +737,7 @@
     const channels=[...new Map(records.map(r=>[r.channelId,{id:r.channelId,name:r.channelName}])).values()];
     const selected=channels.some(c=>c.id===ui.recipientChannel)?ui.recipientChannel:'all';
     const visible=records.filter(r=>selected==='all'||r.channelId===selected);
-    return section('频道收款信息快捷模板',notice('全组织共享，不是支付业务记录','有效业务成员可管理组织共享模板；同频道可保留不同收款信息，重复记录拦截。改删模板不回写已保存支付单，也不开放来源订单。关闭组支付只限制新建和草稿正式/预约提交，不撤销已有草稿的填充与模板维护入口。')+
+    return section('频道收款信息快捷模板',notice('全组织共享，不是支付业务记录','有效业务成员可管理组织共享模板；同频道可保留不同收款信息，重复记录拦截。改删模板不回写已保存支付单，也不开放来源订单。组资金不足不限制有权成员填写草稿。')+
       '<div class="filterbar"><label>频道 <select id="recipient-channel" aria-label="筛选收款模板频道"><option value="all">全部频道</option>'+options(channels,selected)+'</select></label>'+button(icon('Plus')+' 新增收款记录','saveRecipient',null,'primary',!ui.group)+'</div>'+
       (visible.length?table(['频道','收款人','示例账号','操作'],visible.map(r=>'<tr data-recipient-row="'+esc(r.id)+'"><td>'+esc(r.channelName)+'<small>'+esc(r.channelId)+'</small></td><td>'+esc(r.name)+'</td><td>'+esc(r.account)+'</td><td><div class="actions">'+button(icon('Pencil'),'saveRecipient',r.id,'text',!ui.group,'编辑收款记录')+button(icon('Trash2'),'deleteRecipient',r.id,'text',!ui.group,'删除快捷模板，不删除支付记录')+'</div></td></tr>')):empty('没有符合条件的收款模板。'))+
       '<p class="form-hint">仅用虚构字段演示同频道去重；真实银行、币种等去重键留待 Spec，不建设版本审批或停用恢复系统。</p>'+button('预览共享模板','recipient',null,'',!ui.group));
@@ -839,7 +839,7 @@
       table(['创作者','平台','联系 / 合作来源','操作'],[{name:'Mia Chen',platform:'YouTube',uid:'u-member',cooperated:true},{name:'Alex Rivers',platform:'TikTok',uid:'u-editor',cooperated:false},{name:'Leah Park',platform:'Instagram',uid:'u-member',cooperated:true}].filter(r=>(!['mine','mineCooperate'].includes(scope)||r.uid===ui.actor)&&(!['cooperate','mineCooperate'].includes(scope)||r.cooperated)).map(r=>'<tr class="creator-row" data-query="'+r.name.toLowerCase()+'"><td>'+r.name+'</td><td>'+r.platform+'</td><td>'+name(r.uid)+' · 历史对接人</td><td>'+button('联系 / 获取邮箱','contactCreator',r.name,'text',!ui.group)+'</td></tr>'))+
       notice('频道搜索钻石权益标记 · 本期不改','高等级套餐专用筛选沿用现有套餐鉴权，本次不新增锁定提示、升级表单或申请通知；不影响本页联系/合作范围和消息标签来源筛选。');
   }
-  const actionNames={invite:'邀请成员',acceptInvite:'接受邀请',cancelInvite:'撤销邀请',addGroup:'创建业务组',renameGroup:'业务组改名',setRole:'修改组身份',setOrgRole:'修改组织身份',transferOrgOwner:'转让组织所有权',setPolicy:'修改组织策略',setGroupPolicy:'修改组策略',applyCreatorLabels:'应用本组达人标签',applyMonitorLabels:'应用本组监控标签',setQuota:'设置配额',batchIncreaseQuota:'批量增加配额',consume:'业务消耗',addMembership:'加入业务组',removeMembership:'发起退出',cancelRemoval:'撤销退组',completeRemoval:'完成移交',archiveGroup:'逻辑删除组',addCollaborator:'添加协作者',removeCollaborator:'移除协作者',setLeaderCollaboration:'调整对象组长默认协作',setCapability:'调整附加能力',transferOwner:'项目负责人转交',assignCRM:'指派 CRM 对接人',saveCRMRecord:'保存本组 CRM 记录',setCRMWritePermissions:'设置 CRM 四项写权限',setGroupPaymentAccess:'变更组支付开通状态',allocateFunds:'分配组余额',returnFunds:'收回组余额',rechargeFunds:'模拟线下到账',refundPayment:'模拟退款到账',setPaymentLimit:'设置个人支付上限',savePayment:'保存支付草稿',submitPayment:'正式提交支付',cancelPayment:'取消支付',deleteDraft:'删除草稿',releasePayment:'支付者放行',reviewPayment:'组长审核',createProject:'新建项目',addLabel:'创建标签',renameLabel:'标签改名',deleteLabel:'删除标签',renameProject:'修改项目名称',deleteProject:'删除项目'};
+  const actionNames={invite:'邀请成员',acceptInvite:'接受邀请',simulateInviteOutcome:'接替邀请失效',cancelInvite:'撤销邀请',addGroup:'创建业务组',renameGroup:'业务组改名',setRole:'修改组身份',setOrgRole:'修改组织身份',transferOrgOwner:'转让组织所有权',setPolicy:'修改组织策略',setGroupPolicy:'修改组策略',applyCreatorLabels:'应用本组达人标签',applyMonitorLabels:'应用本组监控标签',setQuota:'设置配额',batchIncreaseQuota:'批量增加配额',consume:'业务消耗',addMembership:'加入业务组',removeMembership:'发起退出',cancelRemoval:'撤销退组',completeRemoval:'完成移交',archiveGroup:'逻辑删除组',addCollaborator:'添加协作者',removeCollaborator:'移除协作者',setLeaderCollaboration:'调整对象组长默认协作',setCapability:'调整附加能力',transferOwner:'项目负责人转交',assignCRM:'指派 CRM 对接人',saveCRMRecord:'保存本组 CRM 记录',setCRMWritePermissions:'设置 CRM 四项写权限',recordReleasedHold:'模拟外部释放占用回执',allocateFunds:'分配组余额',returnFunds:'收回组余额',rechargeFunds:'模拟线下到账',refundPayment:'模拟退款到账',setPaymentLimit:'设置个人支付上限',savePayment:'保存支付草稿',submitPayment:'正式提交支付',cancelPayment:'取消支付',deleteDraft:'删除草稿',releasePayment:'支付者放行',reviewPayment:'组长审核',createProject:'新建项目',addLabel:'创建标签',renameLabel:'标签改名',deleteLabel:'删除标签',renameProject:'修改项目名称',deleteProject:'删除项目'};
   Object.assign(actionNames,{startOrganizationExit:'组织清退 / 交接安排',cancelOrganizationExit:'撤销组织清退',completeHandoff:'整体接替',completeGroupHandoff:'本组业务交接'});
   Object.assign(actionNames,{setCollectionMode:'收藏夹共享范围与说明',addCollectionItem:'添加收藏夹样例达人',editCollectionItem:'修改收藏备注',removeCollectionItem:'移除收藏夹样例达人'});
   Object.assign(actionNames,{saveRecipient:'保存频道收款模板',deleteRecipient:'删除收款快捷模板'});
@@ -902,7 +902,7 @@
       ...(scope==='all'?[amount('待分配变动','unallocatedDelta')]:[]),
       amount('组可用变动','groupDelta'),amount('占用变动','pendingDelta'),
       ...(scope==='all'?[amount('组织总额变动','walletDelta')]:[]),
-      text('摘要','reason'),text('关联流水','relatedEventId')
+      text('摘要','reason'),text('关联流水','relatedEventId'),text('外部回执','sourceEventId')
     ];
   }
   function ledgerContents() {
@@ -910,7 +910,7 @@
     if(!E.canReadFundLedger(s,ui.actor,groupId))return notice('无法查看账目','当前身份无权查看此范围的账目。','warning');
     const result=E.fundLedger(s,ui.actor,{...filters,groupId}),columns=ledgerColumns(scope);
     const cell=(e,key)=>{const c=columns.find(x=>x.key===key);const value=c.read(e);return esc(c.numeric?(key==='amount'?n(value):value?(value>0?'+':'')+n(value):'0'):value||'—');};
-    const rows=result.rows.slice().reverse().map(e=>'<tr data-ledger-event="'+esc(e.id)+'"><td><strong>'+cell(e,'type')+'</strong><small>'+cell(e,'id')+'</small></td><td>'+cell(e,'date')+'<small>'+cell(e,'actorId')+'</small></td><td>'+cell(e,'groupId')+(e.projectId?'<small>'+cell(e,'projectId')+'</small>':'')+'</td>'+columns.filter(c=>c.numeric).map(c=>'<td class="num">'+cell(e,c.key)+'</td>').join('')+'<td>'+cell(e,'reason')+(e.relatedEventId?'<small>关联 '+cell(e,'relatedEventId')+'</small>':'')+'</td></tr>');
+    const rows=result.rows.slice().reverse().map(e=>'<tr data-ledger-event="'+esc(e.id)+'"><td><strong>'+cell(e,'type')+'</strong><small>'+cell(e,'id')+'</small></td><td>'+cell(e,'date')+'<small>'+cell(e,'actorId')+'</small></td><td>'+cell(e,'groupId')+(e.projectId?'<small>'+cell(e,'projectId')+'</small>':'')+'</td>'+columns.filter(c=>c.numeric).map(c=>'<td class="num">'+cell(e,c.key)+'</td>').join('')+'<td>'+cell(e,'reason')+(e.relatedEventId?'<small>关联 '+cell(e,'relatedEventId')+'</small>':'')+(e.sourceEventId?'<small>回执 '+cell(e,'sourceEventId')+'</small>':'')+'</td></tr>');
     const headers=['记录','日期 / 操作者','业务组 / 单号',...columns.filter(c=>c.numeric).map(c=>c.title),'摘要'];
     return '<div data-fund-ledger data-ledger-scope="'+esc(scope)+'">'+notice(scope==='all'?'全组织资金账目':gname(scope)+' · 本组对账','当前范围固定，按相同筛选和字段导出。组账不包含组织待分配和钱包变动；查账不授予调拨、改账或单据详情权限。')+'<div class="filterbar ledger-filters"><label>开始日期 <input type="date" data-ledger-filter="startDate" value="'+esc(filters.startDate||'')+'"></label><label>结束日期 <input type="date" data-ledger-filter="endDate" value="'+esc(filters.endDate||'')+'"></label><label>账目类型 <select data-ledger-filter="type"><option value="">全部类型</option>'+Object.entries(ledgerTypes).map(([id,label])=>'<option value="'+id+'" '+(filters.type===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+button(icon('Download')+' 导出当前账目','exportLedger',null,'',!result.ok)+'</div><p class="form-hint">'+rows.length+' 笔记录 · 日期按北京时间 · 正负分别表示增加和减少。</p>'+(!result.ok?notice('日期范围无效',esc(result.reason),'warning'):rows.length?table(headers,rows):empty('此范围暂无资金变动。'))+'</div>';
   }
@@ -935,10 +935,6 @@
     const reason=()=>field('原因',inp('reason','','text','required maxlength="120"'));
     if(action==='groupLedger'||action==='organizationLedger')return ledgerDialog(action==='organizationLedger'?'all':id);
     if(action==='exportLedger')return exportLedger();
-    if(action==='enablePayment'){
-      return dialog('开通支付 · '+gname(id),notice('只使用组余额','保留原组余额与资金周期。组织待分配可用 '+n(b.unallocated)+' CNY。填 0 仅开通；也可单独在资金页分配或收回组余额。')+amount('本次追加分配金额（CNY）',0,b.unallocated,0)+reason(),v=>perform('setGroupPaymentAccess',{groupId:id,enabled:true,amount:Number(v.amount),reason:v.reason},true),'确认开通');
-    }
-    if(action==='disablePayment')return dialog('关闭支付 · '+gname(id),notice('禁止新增与草稿正式提交，余额不变','已有草稿可按原权限编辑保存，但不能正式或预约提交。已有正式单继续按原权限推进。本组可用 '+n(g.fundBalance)+' CNY、占用 '+n(g.fundPending)+' CNY 均保留，不自动回收，不重置周期。资金增减由组织管理者另行操作。','warning')+reason(),v=>perform('setGroupPaymentAccess',{groupId:id,enabled:false,reason:v.reason},true),'确认关闭');
     if(action==='dismissRecharge'){
       ui.dismissedTopups ||= {};
       (ui.dismissedTopups[ui.actor] ||= []).push(id);
@@ -954,15 +950,20 @@
       return dialog(receipt?'分配到组':'分配组余额 · '+gname(id),notice('组织待分配余额 '+n(b.unallocated)+' CNY',note+'确认后仅新增一笔内部划拨，不改变组织总余额。')+'<div class="formgrid">'+target+amount('金额（CNY）',0.01,b.unallocated,receipt?Math.min(receipt.amount,b.unallocated):'')+reason()+'</div>',v=>perform('allocateFunds',{groupId:receipt?v.groupId:id,amount:Number(v.amount),reason:v.reason,relatedEventId:receipt?.id},true),'确认分配');
     }
     if(action==='returnFunds'){
-      return dialog('收回组余额 · '+gname(id),notice('本组专用可用 → 组织未分配','本次最多 '+n(g.fundBalance)+' CNY；逐笔记账，不改历史记录或已占用金额。')+'<div class="formgrid">'+amount('金额（CNY）',0.01,g.fundBalance)+reason()+'</div>',v=>perform('returnFunds',{groupId:id,amount:Number(v.amount),reason:v.reason},true),'确认收回');
+      return dialog('收回组余额 · '+gname(id),notice('本组专用可用 → 组织未分配','本次最多 '+n(g.fundBalance)+' CNY。默认收回全部可用，可改为部分金额。不改已消耗、在途占用或草稿；有效组后续到账可再使用。')+'<div class="formgrid">'+amount('金额（CNY）',0.01,g.fundBalance,g.fundBalance)+reason()+'</div>',v=>perform('returnFunds',{groupId:id,amount:Number(v.amount),reason:v.reason},true),'确认收回');
     }
     if(action==='rechargeFunds')return dialog('模拟线下到账',notice('仅演示财务已入账的结果','资金全部进入组织待分配余额，不发起真实充值，也不自动分配给组。')+amount('到账金额（CNY）',0.01),v=>{
       const result=perform('rechargeFunds',{amount:Number(v.amount)},true);
       if(result.ok)$('#recharge-notice')?.scrollIntoView({block:'nearest'});
     },'记录模拟到账');
+    const receiptField=()=>field('外部回执编号',inp('sourceEventId','demo-'+Date.now(),'text','required'));
+    if(action==='recordReleasedHold'){
+      const held=s.projects.filter(p=>p.fundingCommitted&&group(p.fundingGroupId)?.status==='ARCHIVED');
+      return dialog('模拟外部释放占用回执',notice('仅记录原单后台结果，不执行归档组业务','原组先记释放占用，再记等额自动收回；重复回执不重复处理。')+field('原在途单',select('projectId',options(held.map(p=>({id:p.id,name:p.id+' · '+gname(p.fundingGroupId)})),held[0]?.id)))+receiptField(),v=>perform('recordReleasedHold',{projectId:v.projectId,sourceEventId:v.sourceEventId},true),'记录模拟回执');
+    }
     const paid=s.projects.filter(p=>p.module==='payment'&&p.status==='PAID'&&p.paymentAmount>(p.refundedAmount||0));
     const orderOptions=paid.map(p=>({id:p.id,name:p.id+' · '+(group(p.fundingGroupId)?.name||'原资金组')+' · 可退 '+n(p.paymentAmount-(p.refundedAmount||0))+' CNY'}));
-    return dialog('模拟退款到账',notice('资金和个人可用均按原责任回补','原组及资金周期仍有效时回原组，关闭或重新开通支付不改变此归属；原组已删除或历史组织资金来源则回组织待分配余额。按原 fundingUid + fundingGroupId 恢复个人可用，不提高配置上限，不把额度改记给退款操作人或当前 Owner，也不恢复已失效成员身份。')+'<div class="formgrid">'+field('原支付单',select('projectId',options(orderOptions,paid[0]?.id)))+amount('到账金额（CNY）',0.01)+'</div>'+notice('仅记录已确认到账的结果','不发起真实退款；币种与手续费沿现有账务，异常冲正转线下人工。'),v=>perform('refundPayment',{projectId:v.projectId,amount:Number(v.amount)},true),'记录模拟到账');
+    return dialog('模拟退款到账',notice('资金和个人可用均按原责任回补','原组专用资金先回原组。原组已删除时，系统再记一笔关联的等额收回，归入组织待分配；不自动垫款。历史组织资金仍按原来源回补。按原 fundingUid + fundingGroupId 恢复个人可用，不提高配置上限，不把额度改记给退款操作人或当前 Owner，也不恢复已失效成员身份。')+'<div class="formgrid">'+field('原支付单',select('projectId',options(orderOptions,paid[0]?.id)))+amount('到账金额（CNY）',0.01)+receiptField()+'</div>'+notice('仅记录已确认到账的结果','不发起真实退款；币种与手续费沿现有账务，异常冲正转线下人工。'),v=>perform('refundPayment',{projectId:v.projectId,amount:Number(v.amount),sourceEventId:v.sourceEventId},true),'记录模拟到账');
   }
   function quotaForm(uid,gid) {
     const g=group(gid),m=member(uid,gid);
@@ -1010,8 +1011,8 @@
   }
   function membershipsDialog(uid,gid) {
     const u=user(uid);if(!u)return;
-    const rows=u.memberships.filter(m=>m.status!=='REMOVED').map(m=>'<tr><td>'+gname(m.groupId)+'</td><td>'+tag(m.role)+'</td><td>'+tag(statusNames[m.status],m.status==='ACTIVE'?'green':'orange')+'</td><td><div class="actions">'+button(m.role==='T2'?'设为 T3':'设为 T2','setRole',uid+'|'+m.groupId+'|'+(m.role==='T2'?'T3':'T2'),'text',!admin()||m.status!=='ACTIVE')+(group(m.groupId)?.isDefault?tag('全员固定','outline'):button('移出该组','removeMembership',uid+'|'+m.groupId,'text',!canRemoveMembers()||m.status!=='ACTIVE','Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'))+'</div></td></tr>');
-    dialog(name(uid)+' · 组关系',notice('每条组关系独立','默认组随组织成员关系保留，不能单独移除；其他组可独立加入或退出。改为 T2 可能因组织策略动态获得项目协作权限。')+table(['业务组','身份','状态','操作'],rows)+'<hr><div class="formgrid">'+field('加入目标组',select('groupId',options(s.groups.filter(g=>g.status==='ACTIVE'&&!member(uid,g.id)),gid)))+field('组内身份',select('role','<option value="T3">T3 · 组成员</option><option value="T2">T2 · 组长</option>'))+'</div><p class="form-hint">新增组关系默认不追加个人上限。加入目标组时，原被禁用且未删除的 ACL 将恢复。</p>',admin()?v=>perform('addMembership',{uid,groupId:v.groupId,role:v.role},true):null,'加入业务组');
+    const rows=u.memberships.filter(m=>m.status!=='REMOVED').map(m=>'<tr><td>'+gname(m.groupId)+'</td><td>'+tag(m.role)+'</td><td>'+tag(statusNames[m.status],m.status==='ACTIVE'?'green':'orange')+'</td><td><div class="actions">'+button(m.role==='T2'?'设为 T3':'设为 T2','setRole',uid+'|'+m.groupId+'|'+(m.role==='T2'?'T3':'T2'),'text',!E.canEditGroupIdentity(s,ui.actor,uid)||m.status!=='ACTIVE')+(group(m.groupId)?.isDefault?tag('全员固定','outline'):button('移出该组','removeMembership',uid+'|'+m.groupId,'text',!E.canRemoveMember(s,ui.actor,uid,m.groupId)||m.status!=='ACTIVE','Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'))+'</div></td></tr>');
+    dialog(name(uid)+' · 组关系',notice('每条组关系独立','默认组随组织成员关系保留，不能单独移除；其他组可独立加入或退出。改为 T2 可能因组织策略动态获得项目协作权限。')+table(['业务组','身份','状态','操作'],rows)+'<hr><div class="formgrid">'+field('加入目标组',select('groupId',options(s.groups.filter(g=>g.status==='ACTIVE'&&!member(uid,g.id)),gid)))+field('组内身份',select('role','<option value="T3">T3 · 组成员</option><option value="T2">T2 · 组长</option>'))+'</div><p class="form-hint">新增组关系默认不追加个人上限。加入目标组时，原被禁用且未删除的 ACL 将恢复。</p>',E.canEditGroupIdentity(s,ui.actor,uid)?v=>perform('addMembership',{uid,groupId:v.groupId,role:v.role},true):null,'加入业务组');
   }
   function batchQuotaForm(gid) {
     const scope=selectedQuotaScope();
@@ -1029,7 +1030,7 @@
     const u=user(uid),h=openExit(uid);
     if(!u||!canArrangeExit(uid)||!h||u.status!=='REMOVING')return toast('此组织清退无法安排交接，请重新查看任务状态',false);
     const openedMode=h.mode,waiting=h.status==='WAITING_FOR_PLAN',inv=s.invites.find(i=>i.id===h.inviteId);
-    dialog((waiting?'安排交接 · ':'调整接手路径 · ')+name(uid),notice('组织清退已生效',waiting?'尚未选择接手路径，组长未收到待办。可先关闭，之后继续安排。':'此处只调整尚未完成的交接安排，不改变已经完成的组交接。')+field('移交安排',select('handoffMode','<option value="" disabled '+(waiting?'selected':'')+'>请选择接手路径</option>'+['later','existing','invite'].map((mode,i)=>'<option value="'+mode+'" '+(h.mode===mode?'selected':'')+'>'+['各组长分别处理','指定现有账号增量接替','邀请新账号完整接替'][i]+'</option>').join('')),true)+'<div id="handoff-existing" class="formgrid">'+field('组织内现有接收人',select('targetId','<option value="">请选择接收人</option>'+options(s.users.filter(x=>x.status==='ACTIVE'&&x.id!==uid),h?.targetId||'')),true)+'</div><div id="handoff-invite" class="formgrid">'+field('新同事邮箱',inp('email',inv?.email||'','email','placeholder="new@example.com"'))+field('姓名',inp('name',inv?.name||'','text','placeholder="可选"'))+'</div><div id="handoff-memberships" data-uid="'+uid+'"></div><p class="form-hint">整体接替覆盖示例对象的 Owner、CRM Assignee 与有效显式协作，不给操作者日常业务明细或逐项改派权。不继承组长、组织身份或个人配额；历史创建者、用量和既有资金承担不变。真实模块覆盖、分页和重试另验。</p>'+(E.canCancelOrganizationExit(s,ui.actor,h.id)?button('撤销组织清退','cancelOrganizationExit',h.id,'text'):'')+(!waiting?button('返回进度','exitDrawer',h.id,'text'):''),v=>{const r=perform('startOrganizationExit',{uid,handoffId:h.id,expectedMode:openedMode,mode:v.handoffMode,targetId:v.targetId,email:v.email,name:v.name},true);if(r.ok)exitDrawer(h.id);},'确认交接安排');
+    dialog((waiting?'安排交接 · ':'调整接手路径 · ')+name(uid),notice('组织清退已生效',waiting?'尚未选择接手路径，组长未收到待办。可先关闭，之后继续安排。':'此处只调整尚未完成的交接安排，不改变已经完成的组交接。')+(h.lastInviteFailure?notice('接替邀请未完成',esc(h.lastInviteFailure.reason)+'。原邀请已失效，原席位保留一次；请选择新的接手路径。账号仍停用，不能撤销整单。','warning'):'')+field('移交安排',select('handoffMode','<option value="" disabled '+(waiting?'selected':'')+'>请选择接手路径</option>'+['later','existing','invite'].map((mode,i)=>'<option value="'+mode+'" '+(h.mode===mode?'selected':'')+'>'+['各组长分别处理','指定现有账号增量接替','邀请新账号完整接替'][i]+'</option>').join('')),true)+'<div id="handoff-existing" class="formgrid">'+field('组织内现有接收人',select('targetId','<option value="">请选择接收人</option>'+options(s.users.filter(x=>x.status==='ACTIVE'&&x.id!==uid),h?.targetId||'')),true)+'</div><div id="handoff-invite" class="formgrid">'+field('新同事邮箱',inp('email',inv?.email||'','email','placeholder="new@example.com"'))+field('姓名',inp('name',inv?.name||'','text','placeholder="可选"'))+'</div><div id="handoff-memberships" data-uid="'+uid+'"></div><p class="form-hint">整体接替覆盖示例对象的 Owner、CRM Assignee 与有效显式协作，不给操作者日常业务明细或逐项改派权。不继承组长、组织身份或个人配额；历史创建者、用量和既有资金承担不变。真实模块覆盖、分页和重试另验。</p>'+(E.canCancelOrganizationExit(s,ui.actor,h.id)?button('撤销组织清退','cancelOrganizationExit',h.id,'text'):'')+(!waiting?button('返回进度','exitDrawer',h.id,'text'):''),v=>{const r=perform('startOrganizationExit',{uid,handoffId:h.id,expectedMode:openedMode,mode:v.handoffMode,targetId:v.targetId,email:v.email,name:v.name},true);if(r.ok)exitDrawer(h.id);},'确认交接安排');
     markExitDrawer(h);
     updateHandoffPreview();
   }
@@ -1043,12 +1044,12 @@
     const u=user(box.dataset.uid),mode=form.elements.namedItem('handoffMode').value,targetId=form.elements.namedItem('targetId').value;
     for(const [id,enabled] of [['handoff-existing',mode==='existing'],['handoff-invite',mode==='invite']]){const area=$('#'+id);area.hidden=!enabled;area.querySelectorAll('input,select').forEach(el=>{el.disabled=!enabled;el.required=enabled&&el.name!=='name';});}
     const submit=form.querySelector('button[type=submit]');submit.disabled=!mode;
-    if(!mode){box.innerHTML=notice('待安排交接','尚未通知任何组长，也未指定接收人或转移资产。当前原席位保留，有权管理者可整单撤销。');return;}
+    if(!mode){box.innerHTML=notice('待安排交接',openExit(u.id)?.choseUnified?'可重新选择三条路径之一；原席位保留，不恢复撤销整单的资格。':'尚未通知任何组长，也未指定接收人或转移资产。当前原席位保留，有权管理者可整单撤销。');return;}
     const ms=u.memberships.filter(m=>['ACTIVE','REMOVING'].includes(m.status));
     const missing=ms.filter(m=>group(m.groupId)?.status==='ACTIVE'&&(mode==='invite'||mode==='existing'&&targetId&&!active(targetId,m.groupId)));
     const rows=ms.map(m=>{const old=mode==='existing'&&targetId?member(targetId,m.groupId):null,needs=missing.includes(m),archived=group(m.groupId)?.status==='ARCHIVED';return '<tr><td>'+gname(m.groupId)+'</td><td>'+s.projects.filter(p=>p.groupId===m.groupId&&(p.ownerId===u.id||p.assigneeId===u.id||p.collaborators.some(c=>c.uid===u.id&&!c.disabled))).length+' 个关联对象</td><td>'+(archived?tag('删除免交接')+'<small>原责任留历史，不新增接收人组关系</small>':mode==='later'?'由本组组长安排':old?tag(statusNames[old.status]+' · '+(old.role==='T2'?'组长':'组员'))+'<small>'+(old.status==='ACTIVE'?'已有逐项上限、用量及占用保留':'未完结组关系不能自动恢复')+'</small>':needs?tag('新增组员关系')+'<small>普通可分配项 inherit；个人支付不追加上限</small>':'请选择接收人')+'</td></tr>';});
     const plan=openExit(u.id);
-    const cancelHint=mode==='later'?(plan?.mode!=='unassigned'&&plan&&E.organizationExitCancelReason(s,ui.actor,plan.id)||'首位组长完成交接前，组织 Owner 或获权 Admin 可在此抽屉中撤销整次清退；仅打开待办或填写表单不会关闭窗口。'):(mode==='invite'?'提交后不能撤销组织清退。新账号未接受邀请，也不属于撤销窗口。':'提交后不能撤销组织清退，系统自动执行接替。');
+    const cancelHint=mode==='later'?(plan&&E.organizationExitCancelReason(s,ui.actor,plan.id)||'首位组长完成交接前，组织 Owner 或获权 Admin 可在此抽屉中撤销整次清退；仅打开待办或填写表单不会关闭窗口。'):(mode==='invite'?'提交后不能撤销组织清退。新账号未接受邀请，也不属于撤销窗口。':'提交后不能撤销组织清退，系统自动执行接替。');
     box.innerHTML=notice('本路径的撤销边界',cancelHint,mode==='later'?'info':'warning')+table(['受影响组','移交范围','接收身份 / 配额'],rows)+(mode!=='later'?notice('配额不继承、不相加','已有关系沿用接收人自己的逐项配置及用量占用；新增关系默认不追加个人上限，仍受组织和组约束，可能比离职者原 capped 更宽。需要个人限制时由获委派组长另行配置。离职者失去使用资格，不返还历史消费或释放支付占用。','warning'):'')+(mode==='invite'?notice('等待接受一次组织邀请','任务显示 WAITING_FOR_TARGET；组织清退释放的一个席位为接替邀请保留。接受邀请是组织准入，不是移交审批；接受后系统自动处理示例对象。'):'')+(ms.some(m=>m.role==='T2'&&!s.users.some(x=>x.id!==u.id&&active(x.id,m.groupId)&&member(x.id,m.groupId)?.role==='T2'))?notice('原成员是部分组最后一名组长',mode==='later'?'分组处理存在人工业务时，组织管理者须另行任命真实业务负责人；未任命前任务等待。':'整体接替不要求组长审批，也不自动任命新组长。后续需要组长管理业务或个人额度时再按既有流程任命。','warning'):'');
     submit.textContent=mode==='existing'?'确认并自动接替':mode==='invite'?'发送接替邀请':'分派给各组长';
   }
@@ -1195,11 +1196,13 @@
     if(action==='timeQuestions'){if($('#dialog').open)$('#dialog').close();navigate('review');$('#dashboard-time-engineering-questions').scrollIntoView({block:'start'});return;}
     if(action==='conversationQuestions'){if($('#dialog').open)$('#dialog').close();navigate('review');$('#mail-conversation-engineering-questions').scrollIntoView({block:'start'});return;}
     if(action==='invite')return dialog('邀请组织成员',notice('仅组织 Owner/Admin 邀请','接受邀请后自动成为默认组组员；可额外加入一个业务组，仍只占一个组织席位。两组分别按各自配置计量，不搬项目或资金。新增关系默认 inherit、个人支付上限默认不追加；后续由获委派的组长在本组逐项配置。')+'<div class="formgrid">'+field('成员昵称',inp('name','','text','required placeholder="例如：陆遥"'))+field('邀请邮箱',inp('email','','email','required placeholder="lu@example.com"'))+field('额外业务组（可选）',select('groupId',options(s.groups.filter(g=>g.status==='ACTIVE'),s.groups.find(g=>g.isDefault)?.id,g=>g.isDefault?'不另选业务组（仅默认组）':g.name)))+field('初始组身份',inp('fixedRole','T3 · 组成员','text','disabled'))+'</div><p class="form-hint">待接受邀请计入席位；不能修改目标组或身份，如需调整请撤销重邀。接受时再次检查组和席位，不发送真实邮件。</p>',v=>perform('invite',v,true),'发送模拟邀请');
+    if(action==='jumpInvite'){$('#dialog').close();navigate('members');const row=$('[data-invite-id="'+CSS.escape(id)+'"]');row?.scrollIntoView({block:'center'});row?.querySelector('button')?.focus({preventScroll:true});return;}
+    if(action==='inviteOutcome')return dialog('模拟接替邀请失效',field('邀请结果',select('outcome','<option value="EXPIRED">超过有效期</option><option value="FAILED">受邀账号未通过组织准入校验</option>'))+notice('此操作只模拟邀请结果','旧邀请失效并留档；原清退单保留一个席位，需重新安排交接，不恢复原账号。'),v=>perform('simulateInviteOutcome',{inviteId:id,outcome:v.outcome},true),'模拟结果');
     if(action==='acceptInvite'||action==='cancelInvite'){const d=$('#dialog'),hid=d.open&&d.classList.contains('exit-drawer')?d.dataset.exitPlan:null;const r=perform(action,{inviteId:id});if(r.ok&&hid)exitDrawer(hid);return;}
-    if(action==='addGroup')return dialog('创建业务组',field('组名称',inp('name','','text','required maxlength="30"'),true)+'<label class="inline-check"><input type="checkbox" name="paymentEnabled">同时开通跨境支付 · 使用组专用余额</label>'+notice('允许先建空组，资金另行分配','无需提前指定组长。支付默认不开通；勾选后以零专用余额开通，再由组织管理者在组织资金页分配，不自动取得资金。'),v=>{const r=perform('addGroup',{name:v.name,paymentEnabled:v.paymentEnabled==='on'},true);if(r.ok){ui.managedGroup=s.groups[s.groups.length-1].id;ui.orgGroupTab='members';render();}},'创建空组');
+    if(action==='addGroup')return dialog('创建业务组',field('组名称',inp('name','','text','required maxlength="30"'),true)+notice('允许先建空组，资金另行分配','无需提前指定组长。新组可用余额为零，不自动分配；具备组织支付权益时可先保存草稿。'),v=>{const r=perform('addGroup',{name:v.name},true);if(r.ok){ui.managedGroup=s.groups[s.groups.length-1].id;ui.orgGroupTab='members';render();}},'创建空组');
     if(action==='renameGroup')return dialog('业务组改名',field('组名称',inp('name',group(id).name,'text','required maxlength="30"'),true),v=>perform('renameGroup',{groupId:id,name:v.name},true));
     if(action==='groupMembers'&&group(id)?.isDefault)return toast('默认组随组织准入自动加入',false);
-    if(action==='groupMembers')return dialog('添加组织成员至 '+gname(id),'<div class="formgrid">'+field('组织内已有成员',select('uid',options(s.users.filter(u=>u.status==='ACTIVE'&&!member(u.id,id)),'')))+field('组内身份',select('role','<option value="T3">组员</option><option value="T2">组长</option>'))+'</div>'+notice('仅建立此组关系','不改变组织身份或其他组关系；新关系个人额度默认不追加上限，由获委派的组长后续设置。'),v=>perform('addMembership',{groupId:id,...v},true),'加入该组');
+    if(action==='groupMembers')return dialog('添加组织成员至 '+gname(id),'<div class="formgrid">'+field('组织内已有成员',select('uid',options(s.users.filter(u=>E.canEditGroupIdentity(s,ui.actor,u.id)&&u.status==='ACTIVE'&&!member(u.id,id)),'')))+field('组内身份',select('role','<option value="T3">组员</option><option value="T2">组长</option>'))+'</div>'+notice('仅建立此组关系','不改变组织身份或其他组关系；新关系个人额度默认不追加上限，由获委派的组长后续设置。'),v=>perform('addMembership',{groupId:id,...v},true),'加入该组');
     if(action==='membership')return membershipsDialog(uid);
     if(action==='setRole'){const r=perform('setRole',{uid,groupId:gid,role});if(r.ok)membershipsDialog(uid);return;}
     if(action==='memberQuota')return quotaForm(uid,gid || ui.quotaGroup || (member(uid,ui.group)?ui.group:user(uid)?.memberships.find(m=>m.status==='ACTIVE')?.groupId));
@@ -1227,9 +1230,9 @@
     if(action==='editMonitorItem'){
       const p=E.project(s,uid),item=p?.items?.find(x=>x.id===gid);
       if(!p||p.module!=='monitor'||!item||!E.access(s,ui.actor,p.id).write)return toast('需要当前监控内容的有效写权限',false);
-      const choices=s.users.filter(u=>active(u.id,p.groupId));
-      return dialog('编辑监控内容 · '+esc(item.name),notice('内容负责人不是项目负责人','这里只改虚构备注和内容负责人，不改变项目Owner、项目组或24核算主体；不修改系统指标、时长或配额。')+
-        field('内容负责人',select('responsibleUid',options(choices,item.responsibleUid,u=>u.name+' · '+u.email)),true)+
+      const choices=s.users.filter(u=>E.access(s,u.id,p.id).write);
+      return dialog('编辑监控内容 · '+esc(item.name),notice('内容负责人不是项目负责人','只能指派当前有权的项目负责人或协作者。这里只改备注和内容负责人，不改变项目Owner、项目组或24核算主体；不修改系统指标、时长或配额。')+
+        field('内容负责人',select('responsibleUid',(choices.some(u=>u.id===item.responsibleUid)?'':'<option value="" selected>原负责人已不在候选中，请重新选择</option>')+options(choices,item.responsibleUid,u=>u.name+' · '+u.email)),true)+
         field('备注','<textarea name="note" rows="4" maxlength="500">'+esc(item.note||'')+'</textarea>',true)+
         '<div class="actions">'+button('时长、追踪与删除流程','monitorRules',p.id,'')+'</div>',
         v=>perform('editMonitorItem',{projectId:p.id,itemId:item.id,note:v.note,responsibleUid:v.responsibleUid},true),'保存内容设置');
@@ -1256,7 +1259,7 @@
         v=>perform('editCollectionItem',{projectId:p.id,itemId:item.id,note:v.note},true),'保存备注');
     }
     if(action==='consume'){const scope=selectedQuotaScope();if(scope.id==='email')return mailQuotaDialog();return dialog('模拟消耗 · '+scope.name,notice(name(ui.actor)+' / '+gname(id),'仅验证此项三级额度链，不执行业务；不用于邮件发送或邮箱解锁。')+field('模拟消耗量（'+scope.unit+'）',inp('amount',50,'number','min="1" required'),true),v=>perform('consume',{groupId:id,scopeId:scope.id,amount:Number(v.amount)},true),'模拟消耗');}
-    if(['enablePayment','disablePayment','allocate','allocateFromRecharge','dismissRecharge','returnFunds','rechargeFunds','refundPayment','groupLedger','organizationLedger','exportLedger'].includes(action))return fundAction(action,id);
+    if(['recordReleasedHold','allocate','allocateFromRecharge','dismissRecharge','returnFunds','rechargeFunds','refundPayment','groupLedger','organizationLedger','exportLedger'].includes(action))return fundAction(action,id);
     if(action==='accountFunds'){if(!canSetMemberQuota(id))return toast('仅获委派的本组组长可配置成员支付上限',false);return dialog(gname(id)+' · 账号支付上限',table(['账号','个人上限','已用 / 占用','操作'],s.users.filter(u=>active(u.id,id)).map(u=>{const m=member(u.id,id);return '<tr><td>'+name(u.id)+'</td><td>'+n(m.paymentLimit)+'</td><td>'+n(m.paymentUsed)+' / '+n(m.paymentPending)+'</td><td>'+button('设置','setPaymentLimit',u.id+'|'+id,'text')+'</td></tr>';})));}
     if(action==='setPaymentLimit'){if(!canSetMemberQuota(gid))return toast('组织管理身份不能越级配置个人支付上限',false);return dialog('个人支付上限 · '+name(uid),notice('组长配置 · '+gname(gid),'仅设置此成员在此组的支付金额上限；资金仍算支付 Owner，不算执行人。')+field('限制方式',select('mode','<option value="inherit">不追加个人上限</option><option value="capped">设置个人上限</option>'),true)+field('个人累计上限 CNY',inp('limit',member(uid,gid).paymentLimit || 0,'number','min="0" required'),true),v=>perform('setPaymentLimit',{uid,groupId:gid,limit:v.mode==='inherit'?null:Number(v.limit)},true));}
     if(action==='removeMembership')return removeMemberForm(uid,gid);

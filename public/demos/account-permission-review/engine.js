@@ -29,7 +29,7 @@
         {id:'legacy-growth',members:['u-admin','u-lead','u-member','u-editor','u-view'],leaders:['u-admin','u-lead']},
         {id:'legacy-brand',members:['u-admin','u-brand'],leaders:['u-admin','u-brand']}
       ],
-      organization: { name: '星野品牌 · 示例组织', quotaLimit: 10000, used: 1680, quotas:extraQuotas(5000,1000,1000,150), walletBalance: 50000, walletPending: 1200, seatLimit: 12 },
+      organization: { name: '星野品牌 · 示例组织', quotaLimit: 10000, used: 1680, quotas:extraQuotas(5000,1000,1000,150), paymentEntitled: true, walletBalance: 50000, walletPending: 1200, seatLimit: 12 },
       users: [
         { id: 'u-owner', name: '林知夏', email: 'lin@xingye.example', orgRole: 'owner', status: 'ACTIVE', memberships: [member('g-growth'), member('g-default', 'T2')] },
         { id: 'u-admin', name: '陈予安', email: 'chen@xingye.example', orgRole: 'admin', status: 'ACTIVE', memberships: [member('g-growth', 'T2', 110), member('g-brand', 'T2', 80)] },
@@ -40,10 +40,10 @@
         { id: 'u-view', name: '方禾', email: 'fang@xingye.example', orgRole: 'member', status: 'ACTIVE', memberships: [member('g-growth', 'T3', 0)] }
       ],
       groups: [
-        { id: 'g-default', name: '默认组', status: 'ACTIVE', isDefault: true, quotaLimit: 10000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: true, paymentMode: 'dedicated', fundBalance: 33000, fundCycle: 1, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults },
-        { id: 'g-growth', name: '增长团队', status: 'ACTIVE', isDefault: false, quotaLimit: 6000, used: 1400, quotas:extraQuotas(3000,900,600,120), paymentEnabled: true, fundBalance: 8600, fundCycle: 1, fundUsed: 2200, fundPending: 1200, ...groupPolicyDefaults },
-        { id: 'g-brand', name: '品牌团队', status: 'ACTIVE', isDefault: false, quotaLimit: 4000, used: 280, quotas:extraQuotas(2000,100,400,30), paymentEnabled: true, fundBalance: 7200, fundCycle: 1, fundUsed: 800, fundPending: 0, ...groupPolicyDefaults },
-        { id: 'g-empty', name: '新市场团队', status: 'ACTIVE', isDefault: false, quotaLimit: 3000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentEnabled: false, fundBalance: 0, fundCycle: 0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }
+        { id: 'g-default', name: '默认组', status: 'ACTIVE', isDefault: true, quotaLimit: 10000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), paymentMode: 'dedicated', fundBalance: 33000, fundCycle: 1, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults },
+        { id: 'g-growth', name: '增长团队', status: 'ACTIVE', isDefault: false, quotaLimit: 6000, used: 1400, quotas:extraQuotas(3000,900,600,120), fundBalance: 8600, fundCycle: 1, fundUsed: 2200, fundPending: 1200, ...groupPolicyDefaults },
+        { id: 'g-brand', name: '品牌团队', status: 'ACTIVE', isDefault: false, quotaLimit: 4000, used: 280, quotas:extraQuotas(2000,100,400,30), fundBalance: 7200, fundCycle: 1, fundUsed: 800, fundPending: 0, ...groupPolicyDefaults },
+        { id: 'g-empty', name: '新市场团队', status: 'ACTIVE', isDefault: false, quotaLimit: 3000, used: 0, quotas:extraQuotas(5000,0,1000,0,'inherit'), fundBalance: 0, fundCycle: 0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }
       ],
       projects: [
         { id:'campaign1', module:'campaign', name:'秋季新品智能营销计划', groupId:'g-growth', ownerId:'u-owner', creatorId:'u-owner', assigneeId:null, status:'ACTIVE', collaborators:[{uid:'u-lead',disabled:false,canManage:false,canExecute:false}] },
@@ -65,7 +65,7 @@
       senderConfigs: [
         ['u-owner','林知夏','lin'],['u-admin','陈予安','chen'],['u-lead','周明','zhou'],['u-member','许念','xu'],['u-editor','孙可','sun'],['u-brand','乔南','qiao'],['u-view','方禾','fang']
       ].map(([uid,sendName,address])=>({id:'sender-'+uid,uid,sendName,address:address+'@xingye.example'})),
-      policies: { adminRemoveMembers: false, adminArchiveGroups: false, t2Collaborator: false, t2CollaboratorLocked: false, t2Quota: false, paymentSensitive: false },
+      policies: { adminRemoveMembers: false, adminArchiveGroups: false, t2Collaborator: false, t2CollaboratorLocked: false, t2Quota: true, paymentSensitive: false },
       invites: [{ id: 'invite-seed-pending', name: '陆遥', email: 'lu@xingye.example', groupId: 'g-growth', role: 'T3', quotaMode: 'inherit', status: 'PENDING' }],
       tasks: [], handoffs: [], audit: [], notifications: [],
       fundEvents: [
@@ -119,8 +119,9 @@
   const active = (s, uid, gid) => user(s, uid)?.status === 'ACTIVE' && membership(s, uid, gid)?.status === 'ACTIVE' && group(s, gid)?.status === 'ACTIVE';
   const canManageOrganization = (s, uid) => user(s, uid)?.status === 'ACTIVE' && ['owner', 'admin'].includes(user(s, uid)?.orgRole);
   const isLead = (s, uid, gid) => active(s, uid, gid) && membership(s, uid, gid).role === 'T2';
-  const canRemoveMember = (s, actorId, uid, gid, asGroupLead=false) => !asGroupLead&&canManageOrganization(s,actorId)&&(user(s,actorId).orgRole==='owner'||s.policies.adminRemoveMembers===true);
-  const canManageExitTarget = (s,actorId,uid) => canRemoveMember(s,actorId) && user(s,uid) && user(s,uid).orgRole!=='owner' && (user(s,uid).orgRole!=='admin'||user(s,actorId).orgRole==='owner');
+  const canEditGroupIdentity = (s,actorId,uid) => canManageOrganization(s,actorId) && !!user(s,uid) && (user(s,actorId).orgRole==='owner' || user(s,uid).orgRole!=='admin' || uid===actorId);
+  const canRemoveMember = (s, actorId, uid, gid, asGroupLead=false) => !asGroupLead&&canEditGroupIdentity(s,actorId,uid)&&(user(s,actorId).orgRole==='owner'||s.policies.adminRemoveMembers===true);
+  const canManageExitTarget = (s,actorId,uid) => canRemoveMember(s,actorId,uid) && user(s,uid) && user(s,uid).orgRole!=='owner' && (user(s,uid).orgRole!=='admin'||user(s,actorId).orgRole==='owner');
   function windowClosed(s,h) {
     if(!h||user(s,h.uid)?.status!=='REMOVING'||!['WAITING_FOR_PLAN','PENDING_ASSIGNMENT','PARTIAL','WAITING_FOR_TARGET','READY'].includes(h.status))return '组织清退已结束或不存在';
     if(!['unassigned','later'].includes(h.mode)||!h.undoBaseline||h.choseUnified)return '统一接替路径不提供撤销';
@@ -133,7 +134,14 @@
     return windowClosed(s,h);
   }
   const canCancelOrganizationExit=(s,actorId,handoffId)=>!organizationExitCancelReason(s,actorId,handoffId);
-  const reservedExitSeats=(s,excludeUid)=>s.handoffs.filter(h=>h.uid!==excludeUid&&!windowClosed(s,h)).length;
+  const reservedExitSeats=(s,excludeUid)=>s.handoffs.filter(h=>h.uid!==excludeUid&&(!windowClosed(s,h)||h.status==='WAITING_FOR_PLAN'&&!!h.lastInviteFailure)).length;
+  function finishInvitation(s,inv,status,reason) {
+    Object.assign(inv,{status,reason});
+    const h=s.handoffs.find(x=>x.id===inv.handoffId&&x.inviteId===inv.id&&x.status==='WAITING_FOR_TARGET');
+    if(!h)return '邀请已结束，释放邀请占用的席位';
+    Object.assign(h,{mode:'unassigned',status:'WAITING_FOR_PLAN',targetId:null,inviteId:null,lastInviteFailure:{inviteId:inv.id,reason}});
+    return reason+'；原清退单已回到待安排交接，保留原席位，不恢复账号或撤销窗口';
+  }
   const canArchiveGroup = (s, actorId, gid) => canManageOrganization(s,actorId)&&group(s,gid)?.status==='ACTIVE'&&!group(s,gid).isDefault&&(user(s,actorId).orgRole==='owner'||s.policies.adminArchiveGroups===true);
   const removalObjects = (s, task) => s.projects.filter(p=>p.groupId===task.groupId&&(p.ownerId===task.uid||p.assigneeId===task.uid||p.module!=='crm'&&p.collaborators.some(c=>c.uid===task.uid)));
   const canHandleRemoval = (s, actorId, task) => {
@@ -335,15 +343,22 @@
     const memberRemaining = m ? m.paymentLimit === null ? Infinity : Math.max(0, roundMoney(m.paymentLimit - (m.paymentUsed || 0) - (m.paymentPending || 0))) : 0;
     return { orgAvailable, unallocated, groupRemaining, memberRemaining, available: Math.min(orgAvailable, groupRemaining, memberRemaining) };
   }
-  function recordFunds(s, actorId, type, amount, { group: g, project: p, reason, relatedEventId, walletDelta = 0, groupDelta = 0, pendingDelta = 0 }) {
+  function recordFunds(s, actorId, type, amount, { group: g, project: p, reason, relatedEventId, sourceEventId, walletDelta = 0, groupDelta = 0, pendingDelta = 0 }) {
     s.organization.walletBalance = roundMoney(s.organization.walletBalance + walletDelta);
     s.organization.walletPending = roundMoney(s.organization.walletPending + pendingDelta);
     if (g) { g.fundBalance = roundMoney(g.fundBalance + groupDelta); g.fundPending = roundMoney(g.fundPending + pendingDelta); }
-    const event = { id: id('fund'), type, groupId: g?.id || null, projectId: p?.id || null, fundingMode:p?.fundingMode||(g?'dedicated':null), amount, reason, actorId, at: new Date().toISOString(), walletDelta, unallocatedDelta: roundMoney(walletDelta - pendingDelta - groupDelta), groupDelta, pendingDelta, ...(relatedEventId ? {relatedEventId} : {}) };
+    const event = { id: id('fund'), type, groupId: g?.id || null, projectId: p?.id || null, fundingMode:p?.fundingMode||(g?'dedicated':null), amount, reason, actorId, at: new Date().toISOString(), walletDelta, unallocatedDelta: roundMoney(walletDelta - pendingDelta - groupDelta), groupDelta, pendingDelta, ...(relatedEventId ? {relatedEventId} : {}), ...(sourceEventId ? {sourceEventId} : {}) };
     s.fundEvents.push(event);
     return event.id;
   }
-  const acceptsFundingReturn = (g, p) => p.fundingMode!=='shared'&&g?.status === 'ACTIVE' && g.fundCycle === p.fundingCycle;
+  function recordFundingReturn(s, actorId, p, type, amount, sourceEventId) {
+    const g = group(s, p.fundingGroupId), dedicated = !!g && p.fundingMode !== 'shared';
+    const refund = type === 'refund';
+    const eventId = recordFunds(s, actorId, type, amount, {group:g, project:p, sourceEventId, reason:refund?'确认退款到账':'原单释放占用',
+      walletDelta:refund?amount:0, pendingDelta:refund?0:-amount, groupDelta:dedicated?amount:0});
+    if (dedicated && g.status === 'ARCHIVED') recordFunds(s, 'system', 'return', amount, {group:g, project:p, relatedEventId:eventId, groupDelta:-amount, reason:'已删除组正向回流，自动收回组织待分配'});
+    return eventId;
+  }
   function canReadFundLedger(s,actorId,groupId) {
     if(!groupId)return canManageOrganization(s,actorId);
     const g=group(s,groupId);
@@ -360,7 +375,7 @@
     };
     const valid=value=>!value||/^\d{4}-\d{2}-\d{2}$/.test(value)&&day(value+'T00:00:00+08:00')===value;
     if(!valid(opts.startDate)||!valid(opts.endDate)||opts.startDate&&opts.endDate&&opts.startDate>opts.endDate)return deny('账目日期范围无效');
-    const rows=s.fundEvents.filter(e=>(!opts.groupId||e.groupId===opts.groupId)&&(!opts.type||opts.type==='all'||e.type===opts.type)&&(!opts.startDate||day(e.at)>=opts.startDate)&&(!opts.endDate||day(e.at)<=opts.endDate)).map(e=>({id:e.id,type:e.type,groupId:e.groupId,projectId:e.projectId,amount:e.amount,reason:e.reason,actorId:e.actorId,at:e.at,date:day(e.at),fundingMode:e.fundingMode||null,relatedEventId:e.relatedEventId||null,...Object.fromEntries(deltas.map(key=>[key,e[key]]))}));
+    const rows=s.fundEvents.filter(e=>(!opts.groupId||e.groupId===opts.groupId)&&(!opts.type||opts.type==='all'||e.type===opts.type)&&(!opts.startDate||day(e.at)>=opts.startDate)&&(!opts.endDate||day(e.at)<=opts.endDate)).map(e=>({id:e.id,type:e.type,groupId:e.groupId,projectId:e.projectId,amount:e.amount,reason:e.reason,actorId:e.actorId,at:e.at,date:day(e.at),fundingMode:e.fundingMode||null,relatedEventId:e.relatedEventId||null,sourceEventId:e.sourceEventId||null,...Object.fromEntries(deltas.map(key=>[key,e[key]]))}));
     const summary={count:rows.length,...Object.fromEntries(deltas.map(key=>[key,0]))};
     for(const row of rows)for(const key of deltas)summary[key]=roundMoney(summary[key]+row[key]);
     return {ok:true,scope:opts.groupId||'all',rows,summary};
@@ -384,7 +399,7 @@
       else if(p.status==='WAITING_REVIEW')p.status=p.scheduled?'SCHEDULED':'FORMAL';
     });
   }
-  function settlePayment(s, actorId, p, paid) {
+  function settlePayment(s, actorId, p, paid, sourceEventId) {
     const g = group(s, p.fundingGroupId), amount = p.paymentAmount;
     // A removed or subsequently re-added member must settle against the original relationship.
     const m = fundingMembership(s,p);
@@ -395,7 +410,8 @@
     if (paid) g.fundUsed = roundMoney(g.fundUsed + amount);
     p.fundingCommitted = false;
     p.status = paid ? 'PAID' : 'CANCELLED';
-    return recordFunds(s, actorId, paid ? 'payment' : 'release', amount, { group: g, project: p, reason: paid ? '支付成功' : '支付作废，释放原占用', walletDelta: paid ? -amount : 0, groupDelta: !paid && acceptsFundingReturn(g, p) ? amount : 0, pendingDelta: -amount });
+    if (!paid) return recordFundingReturn(s, actorId, p, 'release', amount, sourceEventId);
+    return recordFunds(s, actorId, 'payment', amount, {group:g, project:p, reason:'支付成功',walletDelta:-amount,pendingDelta:-amount});
   }
   function validHandoffTasks(s,h) {
     return h&&user(s,h.uid)?.status==='REMOVING'&&h.taskIds.some(tid=>s.tasks.some(t=>t.id===tid&&t.status==='REMOVING'))&&h.taskIds.every(tid=>{
@@ -450,7 +466,7 @@
     const u = payload.uid ? user(s, payload.uid) : null;
     const m = payload.uid && payload.groupId ? membership(s, payload.uid, payload.groupId) : null;
     const rights = p ? access(s, actorId, p.id) : null;
-    const adminActions = ['invite', 'acceptInvite', 'addGroup', 'renameGroup', 'setRole', 'setOrgRole', 'transferOrgOwner', 'addMembership', 'startOrganizationExit', 'completeHandoff', 'archiveGroup', 'setGroupPaymentAccess', 'allocateFunds', 'returnFunds', 'rechargeFunds', 'refundPayment'];
+    const adminActions = ['invite', 'acceptInvite', 'addGroup', 'renameGroup', 'setRole', 'setOrgRole', 'transferOrgOwner', 'addMembership', 'startOrganizationExit', 'completeHandoff', 'archiveGroup', 'allocateFunds', 'returnFunds', 'rechargeFunds', 'refundPayment', 'recordReleasedHold'];
     if (adminActions.includes(type) && !canManageOrganization(s, actorId)) return fail('只有组织 Owner/Admin 可以执行此组织管理动作；T2 身份不授予该动作');
     let message = '操作已完成', extra = {};
     switch (type) {
@@ -466,24 +482,30 @@
         const inv = { id: id('invite'), name: String(payload.name || email.split('@')[0]), email, groupId: targetGroup.id, groupIds:[...new Set([targetGroup.id,defaultGroup.id])], role: 'T3', quotaMode: 'inherit', status: 'PENDING' };
         s.invites.push(inv); extra.inviteId = inv.id; message = '邀请已发送（模拟）；接受前不创建有效组身份'; break;
       }
+      case 'simulateInviteOutcome':
       case 'cancelInvite': {
         if (!canManageOrganization(s, actorId)) return fail('需要组织管理权限');
         const inv = s.invites.find(x => x.id === payload.inviteId);
         if (!inv || inv.status !== 'PENDING') return fail('邀请已处理');
-        inv.status = 'CANCELLED'; message = '邀请已撤销，释放占用席位'; break;
+        const simulated=type==='simulateInviteOutcome';
+        if(simulated&&(!inv.handoffId||!['EXPIRED','FAILED'].includes(payload.outcome)))return fail('仅可模拟待接受接替邀请的到期或准入失败');
+        const outcome=simulated?payload.outcome:'CANCELLED';
+        message=finishInvitation(s,inv,outcome,{EXPIRED:'接替邀请已过期',FAILED:'受邀账号未通过组织准入校验',CANCELLED:'邀请已撤销'}[outcome]); break;
       }
       case 'acceptInvite': {
         const inv = s.invites.find(x => x.id === payload.inviteId);
         if (!inv || inv.status !== 'PENDING') return fail('邀请已处理或不存在');
-        const targetGroup = group(s, inv.groupId);
-        if (!targetGroup || targetGroup.status !== 'ACTIVE') return fail('目标组已删除，邀请配置失效');
-        const defaultGroup=s.groups.find(x=>x.isDefault&&x.status==='ACTIVE');
-        if(!defaultGroup)return fail('默认组不可用，暂不能接受邀请');
-        const groupIds=[...new Set([...(inv.groupIds||[inv.groupId]),defaultGroup.id])];
-        if(groupIds.some(gid=>group(s,gid)?.status!=='ACTIVE'))return fail('接替涉及的组已删除，暂不接受；请由组织管理者处理任务');
-        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) >= s.organization.seatLimit) return fail('接受时组织席位已满，请先释放席位');
         const h=s.handoffs.find(h=>h.inviteId===inv.id);
-        if(inv.handoffId&&(!h||h.status!=='WAITING_FOR_TARGET'||!validHandoffTasks(s,h)))return fail('接替任务资格已变化，请先处理原清退任务');
+        if(inv.handoffId&&(!h||h.status!=='WAITING_FOR_TARGET'))return fail('旧接替邀请已失效');
+        if(h&&s.users.some(x=>x.email.toLowerCase()===inv.email&&x.status!=='REMOVED')){message=finishInvitation(s,inv,'FAILED','受邀邮箱已是本组织成员');break;}
+        const targetGroup = group(s, inv.groupId);
+        if (!targetGroup || targetGroup.status !== 'ACTIVE') return fail(h?'接替目标组已删除；待清退任务重算有效组后可重试，或从邀请记录撤邀并重选路径':'目标组已删除，邀请配置失效');
+        const defaultGroup=s.groups.find(x=>x.isDefault&&x.status==='ACTIVE');
+        if(!defaultGroup)return fail(h?'默认组暂不可用；修复后可重试，或从邀请记录撤邀并重选路径':'默认组不可用，暂不能接受邀请');
+        const groupIds=[...new Set([...(inv.groupIds||[inv.groupId]),defaultGroup.id])];
+        if(groupIds.some(gid=>group(s,gid)?.status!=='ACTIVE'))return fail(h?'涉及组已删除，待任务重算后可重试，或从邀请记录撤邀并重选路径':'邀请涉及的组已删除，暂不能接受');
+        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) >= s.organization.seatLimit) return fail(h?'组织席位暂不足；释放席位后可重试，或从邀请记录撤邀并重选路径':'接受时组织席位已满，请先释放席位');
+        if(h&&!validHandoffTasks(s,h))return fail('业务移交条件暂未就绪，请核对任务后重试；不撤销接替邀请或重选路径');
         const uid = id('u'); s.users.push({ id: uid, name: inv.name, email: inv.email, orgRole: 'member', status: 'ACTIVE', memberships: groupIds.map(gid=>member(gid,inv.roles?.[gid]||'T3')) });
         inv.status='ACCEPTED';
         if(h){h.targetId=uid;executeUnifiedHandoff(s,h);}
@@ -493,15 +515,14 @@
         const name = String(payload.name || '').trim();
         if (!name) return fail('请填写组名');
         if (s.groups.some(x => x.name === name && x.status === 'ACTIVE')) return fail('该组名已存在');
-        if(payload.paymentEnabled!==undefined&&typeof payload.paymentEnabled!=='boolean')return fail('支付开通状态须为明确开关值');
-        const enabled=payload.paymentEnabled===true;
-        const gid = id('g'); s.groups.push({ id: gid, name, status: 'ACTIVE', isDefault: false, quotaLimit: s.organization.quotaLimit, used: 0, quotas:extraQuotas(s.organization.quotas.search.quotaLimit,0,s.organization.quotas.channelUnlock.quotaLimit,0,'inherit'), paymentEnabled: enabled, paymentMode:'dedicated', fundBalance: 0, fundCycle: enabled?1:0, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }); extra.groupId = gid; message = '空组已创建，允许 0 名成员和 0 名 T2；支付按建组选择，开通后另行分配专用余额'; break;
+        const gid = id('g'); s.groups.push({ id: gid, name, status: 'ACTIVE', isDefault: false, quotaLimit: s.organization.quotaLimit, used: 0, quotas:extraQuotas(s.organization.quotas.search.quotaLimit,0,s.organization.quotas.channelUnlock.quotaLimit,0,'inherit'), paymentMode:'dedicated', fundBalance: 0, fundCycle: 1, fundUsed: 0, fundPending: 0, ...groupPolicyDefaults }); extra.groupId = gid; message = '空组已创建，允许 0 名成员和 0 名 T2；专用余额为零，可保存草稿；资金另行分配'; break;
       }
       case 'renameGroup': {
         if (!g || !String(payload.name || '').trim()) return fail('组和名称不能为空');
         g.name = String(payload.name).trim(); break;
       }
       case 'setRole': {
+        if(!canEditGroupIdentity(s,actorId,payload.uid))return fail('只有组织 Owner 可调整其他 Admin 的组身份');
         if (!m || m.status !== 'ACTIVE' || !['T2', 'T3'].includes(payload.role)) return fail('请选择有效组成员和 T2/T3 身份');
         m.role = payload.role; message = '组内身份已修改；同组允许多名 T2，其他组身份不变'; break;
       }
@@ -573,6 +594,7 @@
         mm.used += amount; q.group.used += amount; q.organization.used += amount; message = '消费已通过组织 → 组 → 当前操作账号三级校验'; break;
       }
       case 'addMembership': {
+        if(!canEditGroupIdentity(s,actorId,payload.uid))return fail('只有组织 Owner 可调整其他 Admin 的组关系');
         if (!u || u.status !== 'ACTIVE' || !g || g.status !== 'ACTIVE') return fail('账号或目标组无效');
         if (m) return fail('该成员已经在组内或仍有待完成的退组任务');
         u.memberships.push(member(g.id, payload.role === 'T2' ? 'T2' : 'T3'));
@@ -639,6 +661,7 @@
           message='组织清退已生效，账号已停用；交接待安排，尚未派发组任务或邀请接替人';break;
         }
         if(mode!=='later')h.choseUnified=true;
+        delete h.lastInviteFailure;
         beginRemoval(s,actorId,u,memberships,true);
         if(oldInvite)oldInvite.status='CANCELLED';
         const tasks=s.tasks.filter(t=>t.uid===u.id&&t.status==='REMOVING');
@@ -690,7 +713,7 @@
       case 'cancelRemoval': {
         const task = s.tasks.find(t => t.id === payload.taskId);
         if (!task || task.status !== 'REMOVING') return fail('任务已结束');
-        if(!canRemoveMember(s,actorId))return fail('仅组织 Owner 或获开启成员移除策略的 Admin 可撤销单组移除；组长不能撤销人员关系变更');
+        if(!canRemoveMember(s,actorId,task.uid))return fail('仅组织 Owner 或获开启成员移除策略的 Admin 可撤销单组移除；组长不能撤销人员关系变更');
         if (task.organizationExit) return fail('组织清退不可逐组撤销；须由组织侧核验整单撤销窗口');
         if (group(s, task.groupId)?.status !== 'ACTIVE') return fail('组已删除，不能撤销为有效业务身份');
         membership(s, task.uid, task.groupId).status = 'ACTIVE'; task.status = 'CANCELLED'; message = '退组已撤销；尚无资产移交，无需逆向恢复'; break;
@@ -701,7 +724,7 @@
         if (!task || task.status !== 'REMOVING') return fail('任务已结束或不存在');
         if(!task.organizationExit&&group(s,task.groupId)?.isDefault)return fail('默认组关系不能通过单组交接结束');
         const businessAction=type==='completeGroupHandoff';
-        if(businessAction?!canHandleRemoval(s,actorId,task):!canRemoveMember(s,actorId))return fail('本组业务交接仅由本组有效组长处理；组织侧结束关系须具备成员移除权限，不能指派业务接收人');
+        if(businessAction?!canHandleRemoval(s,actorId,task):!canRemoveMember(s,actorId,task.uid))return fail('本组业务交接仅由本组有效组长处理；组织侧结束关系须具备成员移除权限，不能指派业务接收人');
         const h=s.handoffs.find(h=>h.id===task.handoffId),whole=!!h&&h.mode!=='later';
         if(whole)return fail('统一接替由系统按既定接收人自动处理，不通过单组操作改派');
         if(!businessAction&&((!task.archiveExempt&&removalObjects(s,task).length)||payload.targetId||payload.crmTargetId))return fail('存在业务对象时由本组组长交接；组织侧仅可确认无业务交接项或删除免交接后的关系结束');
@@ -742,7 +765,7 @@
         if(blocked.length)return fail('仍有 '+blocked.length+' 笔需人工推进的资金事项；请先处理或转既有人工渠道，不能直接删除');
         const owner = s.users.find(x => x.orgRole === 'owner');
         if (active(s, owner.id, g.id) && !owner.memberships.some(x => x.groupId !== g.id && x.status === 'ACTIVE' && group(s, x.groupId)?.status === 'ACTIVE')) return fail('组织 Owner 需要保留另一个有效业务组');
-        g.paymentEnabled = false; g.status = 'ARCHIVED';exemptArchivedRemovals(s,actorId);message = '组已逻辑删除；待交接业务免交接，按条件结束关系；未改变资金，历史与既有承诺保留'; break;
+        g.status = 'ARCHIVED';exemptArchivedRemovals(s,actorId);message = '组已逻辑删除；待交接业务免交接，按条件结束关系；未改变资金，历史与既有承诺保留'; break;
       }
       case 'addCollaborator': {
         if (!p || !rights.manage) return fail('仅对象 Owner/Assignee 或被授予管理协作者能力的人可操作');
@@ -864,7 +887,7 @@
         if (!item) return fail('监控样例内容不存在');
         const note = String(payload.note ?? item.note ?? '').trim();
         const responsibleUid = payload.responsibleUid ?? item.responsibleUid;
-        if (note.length > 500 || !responsibleUid || !active(s,responsibleUid,p.groupId)) return fail('备注最多500字，内容负责人须为项目所属组有效成员');
+        if (note.length > 500 || !responsibleUid || !access(s,responsibleUid,p.id).write) return fail('备注最多500字；监控项负责人须为当前有效的项目负责人或协作者');
         item.note = note; item.responsibleUid = responsibleUid;
         message = '样例内容备注和负责人已更新；未转交项目 Owner、扩展访问权或改变监控配额'; break;
       }
@@ -896,27 +919,10 @@
       case 'moveProjects': {
         return fail('本期不支持项目迁组，历史动作已取消；加入新组不迁移项目或标签');
       }
-      case 'setGroupPaymentAccess': {
-        if (!g || g.status !== 'ACTIVE' || typeof payload.enabled !== 'boolean') return fail('请选择有效组及明确的支付开通状态');
-        if (g.paymentEnabled === payload.enabled) return fail('组支付状态没有变化');
-        const reason = String(payload.reason || '').trim();
-        if (payload.enabled) {
-          const amount = Number(payload.amount ?? 0);
-          if (!validMoney(amount) || amount > balances(s, g.id).unallocated) return fail('首次分配须为非负金额（最多两位小数），且不得超过组织未分配余额');
-          if (amount > 0 && !reason) return fail('首次分配必须填写原因');
-          g.paymentEnabled = true; if(!g.fundCycle)g.fundCycle=1;
-          if (amount > 0) extra.fundEventId = recordFunds(s, actorId, 'allocate', amount, { group: g, reason, groupDelta: amount });
-          message = '组支付新建与草稿提交已开通；仅使用本组获分配的可用余额';
-        } else {
-          g.paymentEnabled = false;
-          message = '已关闭新建与草稿提交；余额和周期不变，已正式提交的单据继续按原规则处理';
-        }
-        break;
-      }
       case 'allocateFunds':
       case 'returnFunds': {
         const amount = Number(payload.amount);
-        if (!g || g.status !== 'ACTIVE' || !validMoney(amount) || amount <= 0) return fail('请选择有效组，调整金额须大于 0 且最多两位小数；关闭新建支付不锁住资金管理');
+        if (!g || g.status !== 'ACTIVE' || !validMoney(amount) || amount <= 0) return fail('请选择有效组，调整金额须大于 0 且最多两位小数');
         const reason = String(payload.reason || '').trim(), allocating = type === 'allocateFunds';
         if (!reason) return fail('资金调整必须填写原因');
         if (allocating && amount > balances(s, g.id).unallocated) return fail('组织未分配余额不足，不能超额分配');
@@ -958,6 +964,7 @@
         r.status='DELETED';message='收款模板已从快捷选择中移除；已有支付单及草稿的收款信息保持不变';break;
       }
       case 'savePayment': {
+        if (!s.organization.paymentEntitled) return fail('本组织无支付权益');
         const amount = Number(payload.amount);
         if (!p || p.module !== 'payment' || !rights.write || p.status !== 'DRAFT') return fail('只有有效 Owner/Collaborator 可修改草稿');
         if (!validMoney(amount) || amount <= 0) return fail('金额必须大于 0 且最多两位小数');
@@ -968,7 +975,7 @@
       }
       case 'submitPayment': {
         if (!p || p.module !== 'payment' || !rights.execute || p.status !== 'DRAFT') return fail('正式提交需要 Owner 或显式 can_execute_payment，且对象必须是草稿');
-        if (!group(s, p.groupId)?.paymentEnabled) return fail('本组已关闭新建与草稿提交，已有草稿可保存但不能正式或预约提交');
+        if (!s.organization.paymentEntitled) return fail('本组织无支付权益');
         if (!active(s, p.ownerId, p.groupId)) return fail('Owner 不是同组有效成员，需先完成移交');
         const money = balances(s, p.groupId, p.ownerId), amount = p.paymentAmount;
         if (money.orgAvailable < amount) return fail('组织钱包可用余额不足');
@@ -990,15 +997,26 @@
         extra.fundEventId = settlePayment(s, actorId, p, false);
         message = '支付单已作废；按原组与资金周期释放占用，不改写历史'; break;
       }
+      case 'recordReleasedHold':
       case 'refundPayment': {
+        const refund = type === 'refundPayment', sourceEventId = String(payload.sourceEventId || '').trim();
+        if (!sourceEventId) return fail('请填写唯一外部回执编号');
+        const previous = s.fundEvents.find(e=>e.sourceEventId===sourceEventId);
+        if (previous) return previous.projectId===p?.id && previous.type===(refund?'refund':'release') && (!refund || previous.amount===Number(payload.amount))
+          ? {ok:true, message:'同一回执已记账，不重复入账', fundEventId:previous.id} : fail('回执编号与原入账内容不一致');
+        if (!refund) {
+          if(!p || p.module!=='payment' || !p.fundingCommitted || group(s,p.fundingGroupId)?.status!=='ARCHIVED') return fail('仅模拟已删除组原单仍在途的外部释放回执');
+          extra.fundEventId = settlePayment(s, 'system', p, false, sourceEventId);
+          message = '原单释放占用已记账；原组入账后等额自动收回组织待分配'; break;
+        }
         const amount = Number(payload.amount), totalRefunded = roundMoney((p?.refundedAmount || 0) + amount);
         if (!p || p.module !== 'payment' || p.status !== 'PAID' || !validMoney(amount) || amount <= 0 || totalRefunded > p.paymentAmount) return fail('只确认已支付单实际到账的退款，累计不得超过原支付金额');
-        const gg = group(s, p.fundingGroupId), toGroup = acceptsFundingReturn(gg, p);
+        const gg = group(s, p.fundingGroupId);
         p.refundedAmount = totalRefunded;
         const original=fundingMembership(s,p);
         if(original)original.paymentUsed=Math.max(0,roundMoney((original.paymentUsed||0)-amount));
-        extra.fundEventId = recordFunds(s, actorId, 'refund', amount, { group: gg, project: p, reason: '模拟确认退款到账', walletDelta: amount, groupDelta: toGroup ? amount : 0 });
-        message = (toGroup ? '退款已回到原组专用余额' : '退款已回到组织共享未分配余额')+'；原承担人对应个人已用已冲回，不提高配置上限或恢复失效身份'; break;
+        extra.fundEventId = recordFundingReturn(s, 'system', p, 'refund', amount, sourceEventId);
+        message = (p.fundingMode==='shared'?'历史组织资金按原来源回补':gg?.status==='ARCHIVED'?'退款已计入原组并等额自动收回组织待分配':'退款已回到原组专用余额')+'；原承担人对应个人已用已冲回，不提高配置上限或恢复失效身份'; break;
       }
       case 'deleteDraft': {
         if (!p || p.module !== 'payment' || !rights.delete) return fail('只有 Owner/有效 Collaborator 可删除草稿；正式支付单不能删除');
@@ -1034,7 +1052,7 @@
         if(profile&&s.projects.some(x=>x.module==='crm'&&x.groupId===g.id&&x.creatorProfileId===profile.id&&x.status!=='DELETED'))return fail('该达人在当前组已有 CRM 记录，不能重复创建；其他组可独立建档');
         const name=String(payload.name|| (profile?profile.name+' · 合作记录':'')).trim();
         if(!name)return fail('需要填写对象名称');
-        if (payload.module === 'payment' && !g.paymentEnabled) return fail('本组尚未开通支付，不能新建支付草稿');
+        if (payload.module === 'payment' && !s.organization.paymentEntitled) return fail('本组织无支付权益');
         const item = { id: id('project'), name, module: payload.module, groupId: g.id, ownerId: payload.module === 'crm' ? null : actorId, assigneeId: payload.module === 'crm' ? actorId : null, creatorId: actorId, collaborators: [], status: payload.module === 'payment' ? 'DRAFT' : 'ACTIVE', paymentAmount: 500 };
         if(profile)Object.assign(item,{creatorProfileId:profile.id,cooperationStatus:'待跟进',note:''});
         if (payload.module === 'resource') Object.assign(item,{sharingMode:'private',description:'',items:[]});
@@ -1120,5 +1138,5 @@
     if(!g||(uid&&!m))return null;
     return {organization:scopeId==='email'?s.organization:s.organization.quotas[scopeId],group:scopeId==='email'?g:g.quotas[scopeId],member:m?(scopeId==='email'?m:m.quotas[scopeId]):null};
   }
-return { createState, user, group, project, recipient, membership, active, canManageOrganization, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, leaderCollaboration, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
+return { createState, user, group, project, recipient, membership, active, canManageOrganization, canEditGroupIdentity, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, leaderCollaboration, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
 });

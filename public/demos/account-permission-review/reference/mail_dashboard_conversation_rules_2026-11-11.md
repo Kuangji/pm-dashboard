@@ -1,8 +1,8 @@
 # Dashboard 邮件趋势与对话沟通｜已确认规则
 
-> 更新：2026-11-11。承接 [当前 Input §6.7、§6.9](./phase2_input_v0.md) 及 [S31–S33](../../../documents/02-project-documents/account_permission_collaboration/use_case_stories_v0.md#S31)。这是新增 Dashboard 表达与指标，不改原邮件、消息业务或配额核算，也不将本地示意写成真实服务已交付。
-> 原团队邮件数据抽屉仍只收窄当前业务组账号候选；原 11 项、账号/任务八项和旧导出契约保持，已核事实见 [邮件看板证据](./email_dashboard_evidence_2026-11-11.md)。
-> 2026-11-12最新范围：本稿邮件11项/对话效果仅适用于合法组织/组整体统计，取消个人、单人下钻、成员排行、actor及个人资源统计与导出，不新增单人埋点。组长项目仅模块内合法组筛选，Admin不凭组织身份看项目整体；[当前Input§6](./phase2_input_v0.md)为准，原线上事实不改写。
+> 更新：2026-11-11。承接 [当前 Input §6.7、§6.9](phase2_input_v0.md) 及 [S31–S33](../../../documents/02-project-documents/account_permission_collaboration/use_case_stories_v0.md#S31)。这是新增 Dashboard 表达与指标，不改原邮件、消息业务或配额核算，也不将本地示意写成真实服务已交付。
+> 原团队邮件数据抽屉仍只收窄当前业务组账号候选；原 11 项、账号/任务八项和旧导出契约保持，已核事实见 [邮件看板证据](email_dashboard_evidence_2026-11-11.md)。
+> 2026-11-12最新范围：本稿邮件11项/对话效果仅适用于合法组织/组整体统计，取消个人、单人下钻、成员排行、actor及个人资源统计与导出，不新增单人埋点。组长项目仅模块内合法组筛选，Admin不凭组织身份看项目整体；[当前Input§6](phase2_input_v0.md)为准，原线上事实不改写。
 
 ## 1. 邮件四线趋势（不重复展示漏斗）
 
@@ -37,7 +37,7 @@
 
 同一达人在不同来源任务或不同组的独立对话分别计数；不得按“组织 + 达人”全局合并，不将来源任务下的多条消息分别计为多个对话。组织/组汇总按精确对话去重，不能把成员明细直接相加造成重复。
 
-已核 [消息中心静态事实§4、§5](./email_message_permission_evidence_2026-11-10.md) 中，`message_center` 达人卡片按 `uid + channelId + platform` 聚合，不含项目/组，`message_center_task` 才包含源业务项目；不能直接把卡片数或达人数当本次精确对话数。Owner交接或对话转交不应仅因换人就把同一对话重新算新增沟通，稳定标识与迁移留 `RQ-CONV-01/03`。
+已核 [消息中心静态事实§4、§5](email_message_permission_evidence_2026-11-10.md) 中，`message_center` 达人卡片按 `uid + channelId + platform` 聚合，不含项目/组，`message_center_task` 才包含源业务项目；不能直接把卡片数或达人数当本次精确对话数。Owner交接或对话转交不应仅因换人就把同一对话重新算新增沟通，稳定标识与迁移留 `RQ-CONV-01/03`。
 
 ### 2.3 范围与授权沿看板两视角
 

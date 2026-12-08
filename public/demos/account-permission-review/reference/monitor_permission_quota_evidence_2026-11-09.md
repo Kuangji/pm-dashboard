@@ -2,7 +2,7 @@
 
 > 2026-11-11最新目标覆盖：monitor与creator两域按业务组隔离，各有独立默认关闭的组策略，非全局监控标签开关。定义先验目标组ACTIVE身份，限制后同组有效组长和该组有效Owner/Admin保留，不跨组；应用仍原项目ACL/CRM写。新组空字典，默认组承接原字典及关系无需重打标但一期须验。本期取消项目迁组，无迁组复制/重绑链；组内内容移动/责任交接和默认组初始化保留。旧parent组织共享仅原静态事实，不改写为新方案已上线。
 
-> 核查日期：2026-11-09；产品确认：2026-11-10。对应 [当前统一 Input](./phase2_input_v0.md)。已确认保留内容监控现有配额口径和各项设置权限，不新增管理协作者委派，仅增量适配业务组边界与既定组长隐式协作；同步 Input、story 和示意 Demo，不推进 Spec、不修改生产代码。
+> 核查日期：2026-11-09；产品确认：2026-11-10。对应 [当前统一 Input](phase2_input_v0.md)。已确认保留内容监控现有配额口径和各项设置权限，不新增管理协作者委派，仅增量适配业务组边界与既定组长隐式协作；同步 Input、story 和示意 Demo，不推进 Spec、不修改生产代码。
 > 原则：保留既有常规业务、计量单位、承担主体及生命周期语义；新业务组边界和已确认组长策略按增量适配处理。代码中的鉴权缺口、入口不一致不能当作必须保留的合法业务规则。
 
 ## 1. 核查范围与证据边界
@@ -110,7 +110,7 @@ Demo按本轮确认收回协作者改项目名和名单管理委派；Owner设�
 | E4 56计量 | `KOLServer/ServiceInternal/src/main/resources/com/nox/kol/mapper/VideoMonitorProjectStarsMapper.xml:221–240、337`；`Entity/src/main/java/com/nox/kol/entity/VideoMonitorProjectStars.java:51`；`ServiceInternal/src/main/java/com/nox/kol/service/monitor/video/VideoMonitorAutoTrackService.java:301–320、1300–1342、1638–1684` |
 | E5 自动追踪 | 同自动追踪服务 `:148–166、623–700、753–772、1261–1342、1638–1684` |
 | E6 INS日限 | `KOLServer/ServiceInternal/src/main/java/com/nox/kol/service/monitor/video/InstagramVideoMonitorDailyLimitService.java:63`；`ServiceInternal/src/main/resources/com/nox/kol/mapper/VideoMonitorTaskIndepentMapper.xml:2244` |
-| E7 能力资格 | `KOLServer/WebService/src/main/java/com/nox/kol/ws/monitor/MonitorIndependentModularityController.java:500–516、574–584`；监控主服务 `:2943–2951、3513–3530、7956–7967`；研发附件 [Scope规则](./scope_quota_product_rules.md) |
+| E7 能力资格 | `KOLServer/WebService/src/main/java/com/nox/kol/ws/monitor/MonitorIndependentModularityController.java:500–516、574–584`；监控主服务 `:2943–2951、3513–3530、7956–7967`；研发附件 [Scope规则](scope_quota_product_rules.md) |
 | E8 删除/续期 | 监控主服务 `:1350–1512、7421–7525`；同目录 `VideoMonitorQuotaAdjustmentCalculator.java:22` |
 | E9 协作身份 | `KOLServer/Entity/src/main/java/com/nox/kol/entity/VmpimMembers.java:12–32`；监控主服务 `:5416–5423、8062–8070`；`ServiceInternal/src/main/resources/com/nox/kol/mapper/VideoMonitorProjectIndependentModularityMapper.xml:667–673` |
 | E10 内容与责任 | 监控主服务 `:1001–1055、1597–1607、5887–5892、7186–7224`；`KOLServer/Entity/src/main/java/com/nox/kol/entity/VideoMonitorTask.java:478`；`kol-next/components/videoMonitor/monitor/monitorDetailDrawer.vue:175–219、950–958` |

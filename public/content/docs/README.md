@@ -10,7 +10,7 @@
 - [NoxInfluencer 全站公共上下文](./noxinfluencer_site_common_context_v1.md) - 进入 Nox 站级认知前先读
 
 - [爆款视频识别交付包](./02-project-documents/viral_video_identification/README.md) - 需求清单、计算规则、榜单及其他模块改造 SPEC、数据组交接说明
-- [账号权限统一版本](./02-project-documents/account_permission_collaboration/README.md) - 当前 Input、业务故事、11-12 评审收口、资金账目与监控项分工核对
+- [账号权限统一版本](./02-project-documents/account_permission_collaboration/README.md) · [本期 PRD](./02-project-documents/account_permission_collaboration/prd_v0.md) · [本期 Input](./02-project-documents/account_permission_collaboration/phase2_input_v0.md) · [业务故事](./02-project-documents/account_permission_collaboration/use_case_stories_v0.md) · [审阅 Demo](../demos/account-permission-review/index.html)。专题参考与历史归档从项目首页进入。
 - [v7.5.3 品牌商品展现优化](./02-project-documents/brand_product_display_753/README.md) - 第二轮 Spec、研发评审清单和静态 Demo v0.20
 
 - [v7.5.4 主子品牌视图化查询](./02-project-documents/brand_monitor_portfolio/README.md) · [范围基线 Input v2](./02-project-documents/brand_monitor_portfolio/input_v2.md) · [非正式评审稿](./02-project-documents/brand_monitor_portfolio/README.md#非正式评审稿与-demo) · [独立 Demo](../demos/brand-monitor-portfolio-754/index.html#report) · [品牌监控竞研](./03-research/2026-11-13-brand-monitor-hierarchy/README.md)

@@ -1,8 +1,10 @@
 # Dashboard 实际动作与整体统计｜历史方案和静态可行性
 
-> **2026-11-12 已撤出本期：** 管理汇总只做组织/组统计。2026-12-07 新增的本人当前组在手进展不是个人工作量报表；仍不做管理者单人下钻、成员排行、actor报表、个人资源及相关导出，不新增单人动作埋点义务。以下11-11讨论和代码事实仅保留历史，不再作为“当前生效规则”、研发待实现项或验收要求。当前看[Input §6](./phase2_input_v0.md)和[评审收口R13](../../../documents/02-project-documents/account_permission_collaboration/评审意见收口_2026-11-12.md)。原邮件抽屉的账号→任务明细与必要额度配置不因本次取消而删除。
+> 历史材料，仅用于追溯，不作为本期需求、验收或开发依据。当前范围见[统一 Input](phase2_input_v0.md)。
 
-> 更新：2026-11-11。本轮用户确认覆盖此前“个人看获准项目整体、管理单人按责任UID归属”的看板目标。以 [当前Input §6](./phase2_input_v0.md) 为准；历史已验收记录和静态代码事实保留，不改写为新目标已上线。
+> **2026-11-12 已撤出本期：** 管理汇总只做组织/组统计。2026-12-07 新增的本人当前组在手进展不是个人工作量报表；仍不做管理者单人下钻、成员排行、actor报表、个人资源及相关导出，不新增单人动作埋点义务。以下11-11讨论和代码事实仅保留历史，不再作为“当前生效规则”、研发待实现项或验收要求。当前看[Input §6](phase2_input_v0.md)和[评审收口R13](../../../documents/02-project-documents/account_permission_collaboration/评审意见收口_2026-11-12.md)。原邮件抽屉的账号→任务明细与必要额度配置不因本次取消而删除。
+
+> 更新：2026-11-11。本轮用户确认覆盖此前“个人看获准项目整体、管理单人按责任UID归属”的看板目标。以 [当前Input §6](phase2_input_v0.md) 为准；历史已验收记录和静态代码事实保留，不改写为新目标已上线。
 > 本稿不是绩效归因或生产实现方案，不推进Spec/Design。Demo使用独立、显式的操作事件样例，不从Owner、Assignee或旧统计UID改名生成actor。
 
 ## 1. 先分实际动作、整体结果和资源核算
@@ -56,7 +58,7 @@
 | 聊天发送快照 | [SnapshotService:35](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/upgrade/service/message/PrivateMessageSenderSnapshotService.java:35)，[MessageService:1095](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/service/MessageService.java:1095)、[1310](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/service/MessageService.java:1310)、[1485](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/service/MessageService.java:1485)有operator快照 | 失败/skip也可能写快照且异常吞掉，须核成功状态、缺失与覆盖，不能快照行数直接当成功发送 |
 | CRM人工日志 | [CRMUtil:117](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/upgrade/service/crm/CRMUtilService.java:117)区分新增uid与ownerUser；[475](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/upgrade/service/crm/CRMUtilService.java:475)、[573](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/upgrade/service/crm/CRMUtilService.java:573)记录人工修改/状态 | 可作局部动作来源；[Async:638](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/aop/AsyncEmailService.java:638)的sendEmail日志uid是资源账号，不能混为人工actor |
 | 监控身份 | [Task实体构造:478](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/Entity/src/main/java/com/nox/kol/entity/VideoMonitorTask.java:478)写当前uid进nickName、responsibleUid独立；[项目移交Mapper:621](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/resources/com/nox/kol/mapper/VideoMonitorProjectIndependentModularityMapper.xml:621)会改creator；[自动追踪:316](/Users/yukuangji/Work/NoxInfluencer/pm-workspace/KOLServer/ServiceInternal/src/main/java/com/nox/kol/service/monitor/video/VideoMonitorAutoTrackService.java:316)creatorUid是配置者 | 仅字段/构造局部事实，不证明全部入口历史；当前creator/责任人不等于不可变动作人，自动配置者不能认领每条人工量，保存/日志覆盖继续核验 |
-| 新服team-data | [已核远程ref与Mapper证据](./email_dashboard_evidence_2026-11-11.md)仍按task.uid等统计业务归属 | 旧汇总/账号数据不是actor统计现成接口，不能将UID字段换个名字宣称适配完成 |
+| 新服team-data | [已核远程ref与Mapper证据](email_dashboard_evidence_2026-11-11.md)仍按task.uid等统计业务归属 | 旧汇总/账号数据不是actor统计现成接口，不能将UID字段换个名字宣称适配完成 |
 
 ## 6. 独立研发核验
 

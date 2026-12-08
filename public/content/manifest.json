@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-07T11:41:49.133Z",
+  "updatedAt": "2026-12-08T07:24:19.510Z",
   "navigation": {
     "docs": [
       {
@@ -42,15 +42,6 @@
             "children": [
               {
                 "type": "file",
-                "name": "(【CSM】反馈池)权限账号反馈池.xlsx",
-                "path": "02-project-documents/account_permission_collaboration/(【CSM】反馈池)权限账号反馈池.xlsx",
-                "slug": "02-project-documents/account_permission_collaboration/(【CSM】反馈池)权限账号反馈池.xlsx",
-                "fileType": "table",
-                "isText": false,
-                "isImage": false
-              },
-              {
-                "type": "file",
                 "name": "README.md",
                 "path": "02-project-documents/account_permission_collaboration/README.md",
                 "slug": "02-project-documents/account_permission_collaboration/README.md",
@@ -71,175 +62,6 @@
               },
               {
                 "type": "file",
-                "name": "collection_permission_quota_evidence_2026-11-09.md",
-                "path": "02-project-documents/account_permission_collaboration/collection_permission_quota_evidence_2026-11-09.md",
-                "slug": "02-project-documents/account_permission_collaboration/collection_permission_quota_evidence_2026-11-09.md",
-                "title": "收藏夹权限与配额｜现状证据及评审问题 | collection_permission_quota_evidence_2026-11-09.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "crm_label_code_evidence_2026-11-10.md",
-                "path": "02-project-documents/account_permission_collaboration/crm_label_code_evidence_2026-11-10.md",
-                "slug": "02-project-documents/account_permission_collaboration/crm_label_code_evidence_2026-11-10.md",
-                "title": "CRM 与标签权限｜代码事实及待讨论边界 | crm_label_code_evidence_2026-11-10.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "crm_write_permissions_online.png",
-                "path": "02-project-documents/account_permission_collaboration/crm_write_permissions_online.png",
-                "slug": "02-project-documents/account_permission_collaboration/crm_write_permissions_online.png",
-                "fileType": "image",
-                "isText": false,
-                "isImage": true
-              },
-              {
-                "type": "file",
-                "name": "dashboard_actor_workload_rules_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/dashboard_actor_workload_rules_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/dashboard_actor_workload_rules_2026-11-11.md",
-                "title": "Dashboard 实际动作与整体统计｜历史方案和静态可行性 | dashboard_actor_workload_rules_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "dashboard_review_2026-11-12.md",
-                "path": "02-project-documents/account_permission_collaboration/dashboard_review_2026-11-12.md",
-                "slug": "02-project-documents/account_permission_collaboration/dashboard_review_2026-11-12.md",
-                "title": "Dashboard 数据、体验与现网覆盖审阅 | dashboard_review_2026-11-12.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "dashboard_time_rules_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/dashboard_time_rules_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/dashboard_time_rules_2026-11-11.md",
-                "title": "Dashboard 非邮件时间规则｜已确认口径与研发核验 | dashboard_time_rules_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "email_dashboard_evidence_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/email_dashboard_evidence_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/email_dashboard_evidence_2026-11-11.md",
-                "title": "团队邮件数据与 Dashboard 邮件指标｜现状证据及适配边界 | email_dashboard_evidence_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "email_message_permission_evidence_2026-11-10.md",
-                "path": "02-project-documents/account_permission_collaboration/email_message_permission_evidence_2026-11-10.md",
-                "slug": "02-project-documents/account_permission_collaboration/email_message_permission_evidence_2026-11-10.md",
-                "title": "邮件项目与消息对话｜权限、转交及组隔离核查 | email_message_permission_evidence_2026-11-10.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "email_quota_code_evidence_2026-11-09.md",
-                "path": "02-project-documents/account_permission_collaboration/email_quota_code_evidence_2026-11-09.md",
-                "slug": "02-project-documents/account_permission_collaboration/email_quota_code_evidence_2026-11-09.md",
-                "title": "邮件发送与邮箱解锁｜扣量主体代码核对 | email_quota_code_evidence_2026-11-09.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "email_real_page_mapping_review_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/email_real_page_mapping_review_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/email_real_page_mapping_review_2026-11-11.md",
-                "title": "真实页面映射审阅｜邮件项目 | email_real_page_mapping_review_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "fact_check_v0.md",
-                "path": "02-project-documents/account_permission_collaboration/fact_check_v0.md",
-                "slug": "02-project-documents/account_permission_collaboration/fact_check_v0.md",
-                "title": "账号权限、协作和配额管理实现事实核验 v0 | fact_check_v0.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "finance_ledger_mapping_review_2026-11-12.md",
-                "path": "02-project-documents/account_permission_collaboration/finance_ledger_mapping_review_2026-11-12.md",
-                "slug": "02-project-documents/account_permission_collaboration/finance_ledger_mapping_review_2026-11-12.md",
-                "title": "组织与组账目映射核查 | finance_ledger_mapping_review_2026-11-12.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "input_v0.md",
-                "path": "02-project-documents/account_permission_collaboration/input_v0.md",
-                "slug": "02-project-documents/account_permission_collaboration/input_v0.md",
-                "title": "账号权限、协作和配额管理 Input v0 | input_v0.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "mail_dashboard_conversation_rules_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/mail_dashboard_conversation_rules_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/mail_dashboard_conversation_rules_2026-11-11.md",
-                "title": "Dashboard 邮件趋势与对话沟通｜已确认规则 | mail_dashboard_conversation_rules_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "monitor_item_responsibility_review_2026-11-12.md",
-                "path": "02-project-documents/account_permission_collaboration/monitor_item_responsibility_review_2026-11-12.md",
-                "slug": "02-project-documents/account_permission_collaboration/monitor_item_responsibility_review_2026-11-12.md",
-                "title": "监控项负责人 responsibleUid 核查 | monitor_item_responsibility_review_2026-11-12.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "monitor_permission_quota_evidence_2026-11-09.md",
-                "path": "02-project-documents/account_permission_collaboration/monitor_permission_quota_evidence_2026-11-09.md",
-                "slug": "02-project-documents/account_permission_collaboration/monitor_permission_quota_evidence_2026-11-09.md",
-                "title": "内容监控权限与配额｜现状证据及适配差异 | monitor_permission_quota_evidence_2026-11-09.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "payment_funding_backup.md",
-                "path": "02-project-documents/account_permission_collaboration/payment_funding_backup.md",
-                "slug": "02-project-documents/account_permission_collaboration/payment_funding_backup.md",
-                "title": "支付资金双模式备份（历史候选，不实施） | payment_funding_backup.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
                 "name": "phase2_input_v0.md",
                 "path": "02-project-documents/account_permission_collaboration/phase2_input_v0.md",
                 "slug": "02-project-documents/account_permission_collaboration/phase2_input_v0.md",
@@ -250,70 +72,10 @@
               },
               {
                 "type": "file",
-                "name": "pm_confirmation_code_evidence_2026-08-18.md",
-                "path": "02-project-documents/account_permission_collaboration/pm_confirmation_code_evidence_2026-08-18.md",
-                "slug": "02-project-documents/account_permission_collaboration/pm_confirmation_code_evidence_2026-08-18.md",
-                "title": "PM 研发确认问题包：当前代码证据 | pm_confirmation_code_evidence_2026-08-18.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "quota_inventory_live_2026-11-03.md",
-                "path": "02-project-documents/account_permission_collaboration/quota_inventory_live_2026-11-03.md",
-                "slug": "02-project-documents/account_permission_collaboration/quota_inventory_live_2026-11-03.md",
-                "title": "线上配额项盘点 | quota_inventory_live_2026-11-03.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "quota_inventory_live_2026-11-11.md",
-                "path": "02-project-documents/account_permission_collaboration/quota_inventory_live_2026-11-11.md",
-                "slug": "02-project-documents/account_permission_collaboration/quota_inventory_live_2026-11-11.md",
-                "title": "线上配额项盘点 | quota_inventory_live_2026-11-11.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "scope_quota_product_rules.md",
-                "path": "02-project-documents/account_permission_collaboration/scope_quota_product_rules.md",
-                "slug": "02-project-documents/account_permission_collaboration/scope_quota_product_rules.md",
-                "title": "Scope 配额产品口径 | scope_quota_product_rules.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "spec_v0.md",
-                "path": "02-project-documents/account_permission_collaboration/spec_v0.md",
-                "slug": "02-project-documents/account_permission_collaboration/spec_v0.md",
-                "title": "账号权限、协作和配额管理 Spec v0 | spec_v0.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "story_demo_equivalence_review_2026-10-29.md",
-                "path": "02-project-documents/account_permission_collaboration/story_demo_equivalence_review_2026-10-29.md",
-                "slug": "02-project-documents/account_permission_collaboration/story_demo_equivalence_review_2026-10-29.md",
-                "title": "Story 与功能审阅 Demo 等价性检查 | story_demo_equivalence_review_2026-10-29.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "story_demo_review_2026-11-02.md",
-                "path": "02-project-documents/account_permission_collaboration/story_demo_review_2026-11-02.md",
-                "slug": "02-project-documents/account_permission_collaboration/story_demo_review_2026-11-02.md",
-                "title": "Story 与 Demo｜功能审阅标准修订 | story_demo_review_2026-11-02.md",
+                "name": "prd_v0.md",
+                "path": "02-project-documents/account_permission_collaboration/prd_v0.md",
+                "slug": "02-project-documents/account_permission_collaboration/prd_v0.md",
+                "title": "聚星账号、业务组与权限协作｜产品需求文档 v0 | prd_v0.md",
                 "fileType": "markdown",
                 "isText": true,
                 "isImage": false
@@ -324,16 +86,6 @@
                 "path": "02-project-documents/account_permission_collaboration/use_case_stories_v0.md",
                 "slug": "02-project-documents/account_permission_collaboration/use_case_stories_v0.md",
                 "title": "聚星账号权限｜业务故事审阅稿 v0 | use_case_stories_v0.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "研发评审大纲与讲解路径_2026-11-12.md",
-                "path": "02-project-documents/account_permission_collaboration/研发评审大纲与讲解路径_2026-11-12.md",
-                "slug": "02-project-documents/account_permission_collaboration/研发评审大纲与讲解路径_2026-11-12.md",
-                "title": "聚星账号权限统一版本｜研发评审大纲与讲解路径 | 研发评审大纲与讲解路径_2026-11-12.md",
                 "fileType": "markdown",
                 "isText": true,
                 "isImage": false
@@ -369,51 +121,442 @@
                 "isImage": false
               },
               {
-                "type": "file",
-                "name": "账号权限协作配额_Pre-Spec覆盖度.xmind",
-                "path": "02-project-documents/account_permission_collaboration/账号权限协作配额_Pre-Spec覆盖度.xmind",
-                "slug": "02-project-documents/account_permission_collaboration/账号权限协作配额_Pre-Spec覆盖度.xmind",
-                "fileType": "binary",
-                "isText": false,
-                "isImage": false
+                "type": "directory",
+                "name": "archive",
+                "path": "02-project-documents/account_permission_collaboration/archive",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "README.md",
+                    "path": "02-project-documents/account_permission_collaboration/archive/README.md",
+                    "slug": "02-project-documents/account_permission_collaboration/archive/README.md",
+                    "title": "历史归档（不作为本期开发依据） | README.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "proposals",
+                    "path": "02-project-documents/account_permission_collaboration/archive/proposals",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "dashboard_actor_workload_rules_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/proposals/dashboard_actor_workload_rules_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/proposals/dashboard_actor_workload_rules_2026-11-11.md",
+                        "title": "Dashboard 实际动作与整体统计｜历史方案和静态可行性 | dashboard_actor_workload_rules_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "input_v0.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/proposals/input_v0.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/proposals/input_v0.md",
+                        "title": "账号权限、协作和配额管理 Input v0 | input_v0.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "payment_funding_backup.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/proposals/payment_funding_backup.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/proposals/payment_funding_backup.md",
+                        "title": "支付资金来源备选（本期不实施） | payment_funding_backup.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "spec_v0.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/proposals/spec_v0.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/proposals/spec_v0.md",
+                        "title": "账号权限、协作和配额管理 Spec v0 | spec_v0.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "directory",
+                    "name": "snapshots",
+                    "path": "02-project-documents/account_permission_collaboration/archive/snapshots",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "dashboard_review_2026-11-12.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/dashboard_review_2026-11-12.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/dashboard_review_2026-11-12.md",
+                        "title": "Dashboard 数据、体验与现网覆盖审阅 | dashboard_review_2026-11-12.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "quota_inventory_live_2026-11-03.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/quota_inventory_live_2026-11-03.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/quota_inventory_live_2026-11-03.md",
+                        "title": "线上配额项盘点 | quota_inventory_live_2026-11-03.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "story_demo_equivalence_review_2026-10-29.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/story_demo_equivalence_review_2026-10-29.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/story_demo_equivalence_review_2026-10-29.md",
+                        "title": "Story 与功能审阅 Demo 等价性检查 | story_demo_equivalence_review_2026-10-29.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "回流日志_2026-11及以前.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/回流日志_2026-11及以前.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/回流日志_2026-11及以前.md",
+                        "title": "历史回流日志（2026 年 11 月及以前） | 回流日志_2026-11及以前.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "整理前项目首页_2026-12-07.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/整理前项目首页_2026-12-07.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/整理前项目首页_2026-12-07.md",
+                        "title": "聚星账号权限、协作与配额管理 | 整理前项目首页_2026-12-07.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "账号权限协作配额_团队视觉简报_v0.md",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.md",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.md",
+                        "title": "账号权限、协作与配额：团队视觉简报讲稿与事实索引 | 账号权限协作配额_团队视觉简报_v0.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "账号权限协作配额_团队视觉简报_v0.pptx",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.pptx",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.pptx",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
+                        "path": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
+                        "slug": "02-project-documents/account_permission_collaboration/archive/snapshots/账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "file",
-                "name": "账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
-                "path": "02-project-documents/account_permission_collaboration/账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
-                "slug": "02-project-documents/account_permission_collaboration/账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
-                "title": "聚星账号权限协作配额｜Pre-Spec 覆盖总览 | 账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
+                "type": "directory",
+                "name": "references",
+                "path": "02-project-documents/account_permission_collaboration/references",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "README.md",
+                    "path": "02-project-documents/account_permission_collaboration/references/README.md",
+                    "slug": "02-project-documents/account_permission_collaboration/references/README.md",
+                    "title": "参考资料：反馈、证据与统计口径 | README.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "dashboard",
+                    "path": "02-project-documents/account_permission_collaboration/references/dashboard",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "dashboard_time_rules_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/dashboard/dashboard_time_rules_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/dashboard/dashboard_time_rules_2026-11-11.md",
+                        "title": "Dashboard 非邮件时间规则｜已确认口径与研发核验 | dashboard_time_rules_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "email_dashboard_evidence_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/dashboard/email_dashboard_evidence_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/dashboard/email_dashboard_evidence_2026-11-11.md",
+                        "title": "团队邮件数据与 Dashboard 邮件指标｜现状证据及适配边界 | email_dashboard_evidence_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "mail_dashboard_conversation_rules_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/dashboard/mail_dashboard_conversation_rules_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/dashboard/mail_dashboard_conversation_rules_2026-11-11.md",
+                        "title": "Dashboard 邮件趋势与对话沟通｜已确认规则 | mail_dashboard_conversation_rules_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "directory",
+                    "name": "modules",
+                    "path": "02-project-documents/account_permission_collaboration/references/modules",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "collection_permission_quota_evidence_2026-11-09.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/collection_permission_quota_evidence_2026-11-09.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/collection_permission_quota_evidence_2026-11-09.md",
+                        "title": "收藏夹权限与配额｜现状证据及评审问题 | collection_permission_quota_evidence_2026-11-09.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "crm_label_code_evidence_2026-11-10.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/crm_label_code_evidence_2026-11-10.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/crm_label_code_evidence_2026-11-10.md",
+                        "title": "CRM 与标签权限｜代码事实及待讨论边界 | crm_label_code_evidence_2026-11-10.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "crm_write_permissions_online.png",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/crm_write_permissions_online.png",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/crm_write_permissions_online.png",
+                        "fileType": "image",
+                        "isText": false,
+                        "isImage": true
+                      },
+                      {
+                        "type": "file",
+                        "name": "email_message_permission_evidence_2026-11-10.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/email_message_permission_evidence_2026-11-10.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/email_message_permission_evidence_2026-11-10.md",
+                        "title": "邮件项目与消息对话｜权限、转交及组隔离核查 | email_message_permission_evidence_2026-11-10.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "email_quota_code_evidence_2026-11-09.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/email_quota_code_evidence_2026-11-09.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/email_quota_code_evidence_2026-11-09.md",
+                        "title": "邮件发送与邮箱解锁｜扣量主体代码核对 | email_quota_code_evidence_2026-11-09.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "email_real_page_mapping_review_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/email_real_page_mapping_review_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/email_real_page_mapping_review_2026-11-11.md",
+                        "title": "真实页面映射审阅｜邮件项目 | email_real_page_mapping_review_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "finance_ledger_mapping_review_2026-11-12.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/finance_ledger_mapping_review_2026-11-12.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/finance_ledger_mapping_review_2026-11-12.md",
+                        "title": "组织与组账目映射核查 | finance_ledger_mapping_review_2026-11-12.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "group_funding_model_tradeoffs_2026-12-08.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/group_funding_model_tradeoffs_2026-12-08.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/group_funding_model_tradeoffs_2026-12-08.md",
+                        "title": "组资金：专用余额与上限的实现比较 | group_funding_model_tradeoffs_2026-12-08.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "monitor_item_responsibility_review_2026-11-12.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/monitor_item_responsibility_review_2026-11-12.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/monitor_item_responsibility_review_2026-11-12.md",
+                        "title": "监控项负责人 responsibleUid 核查 | monitor_item_responsibility_review_2026-11-12.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "monitor_permission_quota_evidence_2026-11-09.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/modules/monitor_permission_quota_evidence_2026-11-09.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/modules/monitor_permission_quota_evidence_2026-11-09.md",
+                        "title": "内容监控权限与配额｜现状证据及适配差异 | monitor_permission_quota_evidence_2026-11-09.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "directory",
+                    "name": "quota",
+                    "path": "02-project-documents/account_permission_collaboration/references/quota",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "quota_inventory_live_2026-11-11.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/quota/quota_inventory_live_2026-11-11.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/quota/quota_inventory_live_2026-11-11.md",
+                        "title": "线上配额项盘点 | quota_inventory_live_2026-11-11.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "scope_quota_product_rules.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/quota/scope_quota_product_rules.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/quota/scope_quota_product_rules.md",
+                        "title": "Scope 配额产品口径 | scope_quota_product_rules.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "directory",
+                    "name": "sources",
+                    "path": "02-project-documents/account_permission_collaboration/references/sources",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "(【CSM】反馈池)权限账号反馈池.xlsx",
+                        "path": "02-project-documents/account_permission_collaboration/references/sources/(【CSM】反馈池)权限账号反馈池.xlsx",
+                        "slug": "02-project-documents/account_permission_collaboration/references/sources/(【CSM】反馈池)权限账号反馈池.xlsx",
+                        "fileType": "table",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "fact_check_v0.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/sources/fact_check_v0.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/sources/fact_check_v0.md",
+                        "title": "账号权限、协作和配额管理实现事实核验 v0 | fact_check_v0.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "pm_confirmation_code_evidence_2026-08-18.md",
+                        "path": "02-project-documents/account_permission_collaboration/references/sources/pm_confirmation_code_evidence_2026-08-18.md",
+                        "slug": "02-project-documents/account_permission_collaboration/references/sources/pm_confirmation_code_evidence_2026-08-18.md",
+                        "title": "PM 研发确认问题包：当前代码证据 | pm_confirmation_code_evidence_2026-08-18.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "file",
-                "name": "账号权限协作配额_团队视觉简报_v0.md",
-                "path": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.md",
-                "slug": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.md",
-                "title": "账号权限、协作与配额：团队视觉简报讲稿与事实索引 | 账号权限协作配额_团队视觉简报_v0.md",
-                "fileType": "markdown",
-                "isText": true,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "账号权限协作配额_团队视觉简报_v0.pptx",
-                "path": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.pptx",
-                "slug": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.pptx",
-                "fileType": "binary",
-                "isText": false,
-                "isImage": false
-              },
-              {
-                "type": "file",
-                "name": "账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
-                "path": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
-                "slug": "02-project-documents/account_permission_collaboration/账号权限协作配额_团队视觉简报_v0.pptx.inspect.ndjson",
-                "fileType": "binary",
-                "isText": false,
-                "isImage": false
+                "type": "directory",
+                "name": "review",
+                "path": "02-project-documents/account_permission_collaboration/review",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "Input闭环审查_2026-12-08.md",
+                    "path": "02-project-documents/account_permission_collaboration/review/Input闭环审查_2026-12-08.md",
+                    "slug": "02-project-documents/account_permission_collaboration/review/Input闭环审查_2026-12-08.md",
+                    "title": "一期后统一版本：进入 SPEC 前的 Input 审查 | Input闭环审查_2026-12-08.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "README.md",
+                    "path": "02-project-documents/account_permission_collaboration/review/README.md",
+                    "slug": "02-project-documents/account_permission_collaboration/review/README.md",
+                    "title": "评审材料 | README.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "story_demo_review_2026-11-02.md",
+                    "path": "02-project-documents/account_permission_collaboration/review/story_demo_review_2026-11-02.md",
+                    "slug": "02-project-documents/account_permission_collaboration/review/story_demo_review_2026-11-02.md",
+                    "title": "Story 与 Demo｜功能审阅标准修订 | story_demo_review_2026-11-02.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "研发评审大纲与讲解路径_2026-11-12.md",
+                    "path": "02-project-documents/account_permission_collaboration/review/研发评审大纲与讲解路径_2026-11-12.md",
+                    "slug": "02-project-documents/account_permission_collaboration/review/研发评审大纲与讲解路径_2026-11-12.md",
+                    "title": "聚星账号权限统一版本｜研发评审大纲与讲解路径 | 研发评审大纲与讲解路径_2026-11-12.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "账号权限协作配额_Pre-Spec覆盖度.xmind",
+                    "path": "02-project-documents/account_permission_collaboration/review/账号权限协作配额_Pre-Spec覆盖度.xmind",
+                    "slug": "02-project-documents/account_permission_collaboration/review/账号权限协作配额_Pre-Spec覆盖度.xmind",
+                    "fileType": "binary",
+                    "isText": false,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
+                    "path": "02-project-documents/account_permission_collaboration/review/账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
+                    "slug": "02-project-documents/account_permission_collaboration/review/账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
+                    "title": "聚星账号权限协作配额｜Pre-Spec 覆盖总览 | 账号权限协作配额_Pre-Spec覆盖度思维导图源.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
               }
             ]
           },

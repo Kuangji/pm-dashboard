@@ -1,8 +1,8 @@
 # 团队邮件数据与 Dashboard 邮件指标｜现状证据及适配边界
 
-> 核查日期：2026-11-11。对应 [当前 Input §5.10、§6](./phase2_input_v0.md) 与 [S15、S31–S33](../../../documents/02-project-documents/account_permission_collaboration/use_case_stories_v0.md#S31)。本轮区分已登录只读观察、指定分支静态实现、已确认产品适配及研发待核，不推进 Spec/Design。
+> 核查日期：2026-11-11。对应 [当前 Input §5.10、§6](phase2_input_v0.md) 与 [S15、S31–S33](../../../documents/02-project-documents/account_permission_collaboration/use_case_stories_v0.md#S31)。本轮区分已登录只读观察、指定分支静态实现、已确认产品适配及研发待核，不推进 Spec/Design。
 > 不保存客户账号、邮件内容或实际指标值；未点击线上强制刷新或导出，未执行真实发送、配额消费、数据库查询或生产修改。已有接口返回成功不证明新业务组过滤、所有部署 SQL 或历史归因已通过。
-> 2026-12-07 范围：管理统计仅组织／组；新增登录者自己当前组在手工作进展入口，不提供管理员选单人、排行、actor 及个人资源统计与导出，不新增单人埋点，见[当前Input§6](./phase2_input_v0.md)。本稿原抽屉、旧UID及底层Mapper观察仍是历史静态事实；旧个人目标和后续actor候选均不再是本期需求。原抽屉只收账号候选范围，账号→任务明细与原导出不改。
+> 2026-12-07 范围：管理统计仅组织／组；新增登录者自己当前组在手工作进展入口，不提供管理员选单人、排行、actor 及个人资源统计与导出，不新增单人埋点，见[当前Input§6](phase2_input_v0.md)。本稿原抽屉、旧UID及底层Mapper观察仍是历史静态事实；旧个人目标和后续actor候选均不再是本期需求。原抽屉只收账号候选范围，账号→任务明细与原导出不改。
 
 ## 1. 核查基线
 
