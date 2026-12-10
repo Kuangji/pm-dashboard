@@ -265,6 +265,52 @@
     });
     return result;
   }
+  function logisticsSummary(s,actorId,opts={}){
+    const personal=opts.view==='personal',c=personal?null:context(s,actorId,opts),range=dateRange(opts);
+    const empty={newTracking:null,inTransit:null,delivered:null,exception:null};
+    if(personal?(!E.active(s,actorId,opts.groupId)||(opts.userId&&opts.userId!==actorId)):(!c.ok||c.view==='group'&&!E.isLead(s,actorId,c.groupId)&&!E.canManageOrganization(s,actorId)))return {ok:false,metrics:empty};
+    if(['error','forbidden'].includes(opts.health))return {ok:false,metrics:empty};
+    const gids=new Set(personal?[opts.groupId]:selectedGroups(c).map(g=>g.id));
+    const rows=(opts.health==='empty'?[]:s.logistics??[]).filter(p=>gids.has(p.groupId)&&(!personal||p.creatorId===actorId));
+    const covered=range.ok&&range.startDate>='2026-09-01'&&range.endDate<=(opts.health==='delayed'?'2026-11-09':'2026-11-11');
+    const inRange=date=>date>=range.startDate&&date<=range.endDate;
+    const count=match=>new Set(rows.filter(match).map(p=>p.id)).size;
+    const metrics={...empty,inTransit:count(p=>p.status==='inTransit'&&!p.deleted)};
+    if(covered){
+      metrics.newTracking=count(p=>inRange(p.created));
+      for(const type of ['delivered','exception'])metrics[type]=count(p=>p.events.some(e=>e.type===type&&inRange(e.date)));
+    }
+    return {ok:true,metrics,covered,rows:personal?rows.filter(p=>!p.deleted):[]};
+  }
+  function logisticsNotices(s,actorId){
+    const notices=(s.logistics??[]).filter(p=>p.creatorId===actorId&&!p.deleted&&E.active(s,actorId,p.groupId))
+      .flatMap(p=>p.events.filter(e=>['delivered','exception'].includes(e.type)&&!s.dismissedLogisticsNotices?.includes(e.id))
+        .map(e=>({id:e.id,type:e.type,date:e.date,shipment:p})));
+    return [...new Map(notices.map(n=>[n.id,n])).values()].sort((a,b)=>b.date.localeCompare(a.date));
+  }
+  function dismissLogisticsNotice(s,actorId,noticeId){
+    if(!logisticsNotices(s,actorId).some(n=>n.id===noticeId))return false;
+    (s.dismissedLogisticsNotices??=[]).push(noticeId);
+    return true;
+  }
+  function personalQuotas(s,actorId,groupId){
+    if(!E.active(s,actorId,groupId))return {ok:false,rows:[]};
+    const finite=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+    const constraint=(q,canInherit)=>canInherit&&q?.quotaMode==='inherit'?'inherit':finite(q?.quotaLimit)!==null?'capped':'unknown';
+    const rows=E.quotaScopes.map(scope=>{
+      const q=E.quota(s,groupId,scope.id,actorId);
+      const remaining=(part,mode)=>{
+        if(mode==='inherit')return Infinity;
+        const used=finite(part?.used);
+        return mode==='unknown'||used===null?null:Math.max(0,part.quotaLimit-used);
+      };
+      const mode=constraint(q?.member,true),used=finite(q?.member?.used);
+      const remainingByLevel=[remaining(q?.organization,constraint(q?.organization,false)),remaining(q?.group,constraint(q?.group,true)),remaining(q?.member,mode)];
+      const available=remainingByLevel.every(v=>v!==null)?Math.min(...remainingByLevel):null;
+      return {id:scope.id,name:scope.name,unit:scope.unit,mode,used,limit:mode==='capped'?q.member.quotaLimit:null,available};
+    });
+    return {ok:true,rows};
+  }
   // This is a self-only projection of accessible objects, not a user dimension of the management reports.
   function personalProgress(s, actorId, groupId, opts = {}) {
     const rows={email:[],campaign:[],message:[],resource:[],monitor:[],crm:[],payment:[]};
@@ -302,5 +348,5 @@
     }
     return {ok:true,groupId,range,rows};
   }
-  return {context,query,workload,projectReport,reportCapabilities,overview,bucketSeries,quotaRows,dateRange,personalProgress};
+  return {context,query,workload,projectReport,reportCapabilities,overview,bucketSeries,quotaRows,dateRange,personalProgress,personalQuotas,logisticsSummary,logisticsNotices,dismissLogisticsNotice};
 });

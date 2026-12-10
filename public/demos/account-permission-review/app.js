@@ -12,7 +12,7 @@
     {label:'总览',items:[['dashboard','LayoutDashboard','使用情况']]},
     {label:'组织管理',adminOnly:true,items:[['members','Users','组织成员'],['groups','Layers','业务组'],['policies','Settings2','全局策略'],['funds','Wallet','组织资金']]},
     {label:'当前业务组',items:[['team','Users','本组管理']]},
-    {label:'业务模块',items:[['email','Mail','邮件项目'],['resource','Folder','收藏夹'],['monitor','Video','内容监控'],['crm','Contact','CRM'],['payment','CreditCard','跨境支付'],['message','MessagesSquare','消息中心'],['search','Search','创作者搜索']]},
+    {label:'业务模块',items:[['email','Mail','邮件项目'],['resource','Folder','收藏夹'],['monitor','Video','内容监控'],['crm','Contact','CRM'],['payment','CreditCard','跨境支付'],['message','MessagesSquare','消息中心'],['search','Search','创作者搜索'],['logistics','ArrowRightLeft','物流追踪']]},
     {label:'记录与审阅',items:[['history','History','通知与记录'],['stories','ClipboardCheck','业务故事'],['review','ClipboardCheck','覆盖与待确认']]}
   ];
   const $ = q => document.querySelector(q);
@@ -44,7 +44,7 @@
   const canSetMemberQuota = gid => lead(gid) && s.policies.t2Quota;
   const openExit = uid => s.handoffs.find(h=>h.uid===uid&&!['COMPLETED','CANCELLED'].includes(h.status));
   const canArrangeExit = uid => canRemoveMembers() && user(uid)?.orgRole!=='owner' && (user(uid)?.orgRole!=='admin'||actor().orgRole==='owner');
-  const canSeeDashboard = () => active(ui.actor,ui.group) || admin() || s.groups.some(g=>lead(g.id)) || !!openExit(ui.actor) || E.removalQueue(s,ui.actor).some(t=>t.self);
+  const canSeeDashboard = () => active(ui.actor,ui.group) || admin();
   const navItemAllowed = item => item[0]==='team'?lead():item[0]==='dashboard'?canSeeDashboard():true;
   const selectedQuotaScope = () => E.quotaScopes.find(x=>x.id===ui.quotaScope)||E.quotaScopes[0];
   const tag = (label,color) => '<span class="tag '+(color || '')+'">'+esc(label)+'</span>';
@@ -93,7 +93,7 @@
     const a=actor(),m=member(ui.actor);
     $('#app').innerHTML=
       '<div class="review-strip"><div class="left">'+icon('ClipboardCheck')+'<strong>功能审阅 Demo</strong><span>独立模拟 · 所有数值为示例 · 修改仅在本次页面内生效</span></div><div class="inline">'+button('审阅清单','review',null,'')+button(icon('RotateCcw')+' 重置','reset',null,'')+'</div></div>'+
-      '<header class="product-header"><div class="brand"><span class="brand-mark">N</span>聚星<small>星野品牌 · 示例组织</small></div><div class="identity-controls"><div class="identity-field"><label for="actor-select">体验账号</label><select id="actor-select" aria-label="体验账号">'+options(s.users,ui.actor,u=>u.name+' · '+orgNames[u.orgRole]+(u.status!=='ACTIVE'?' · '+statusNames[u.status]:''))+'</select></div><div class="identity-field"><label for="group-select">业务组</label><select id="group-select" aria-label="当前业务组" '+(ui.page==='dashboard'&&ui.usageView!=='personal'?'disabled title="看板统计范围由页面内筛选决定，不使用业务当前组"':'')+'>'+(ui.group?options(s.groups.filter(g=>active(ui.actor,g.id)),ui.group):'<option>暂无有效业务组</option>')+'</select></div><span class="avatar orange">'+esc(a.name.slice(-2))+'</span></div></header>'+
+      '<header class="product-header"><div class="brand"><span class="brand-mark">N</span>聚星<small>星野品牌 · 示例组织</small></div><div class="identity-controls"><div class="identity-field"><label for="actor-select">体验账号</label><select id="actor-select" aria-label="体验账号">'+options(s.users,ui.actor,u=>u.name+' · '+orgNames[u.orgRole]+(u.status!=='ACTIVE'?' · '+statusNames[u.status]:''))+'</select></div><div class="identity-field"><label for="group-select">业务组</label><select id="group-select" aria-label="当前业务组" '+(!ui.group?'disabled':'')+'>'+(ui.group?options(s.groups.filter(g=>active(ui.actor,g.id)),ui.group):'<option>暂无有效业务组</option>')+'</select></div><span class="avatar orange">'+esc(a.name.slice(-2))+'</span></div></header>'+
       '<div class="layout"><aside class="sidebar">'+nav.filter(sec=>(!sec.adminOnly||admin())&&sec.items.some(navItemAllowed)).map(sec=>'<div class="nav-section"><div class="nav-title">'+sec.label+'</div>'+sec.items.filter(navItemAllowed).map(item=>'<button class="nav-item '+(ui.page===item[0]?'active':'')+'" data-page="'+item[0]+'" '+(ui.page===item[0]?'aria-current="page"':'')+'>'+icon(item[1])+'<span>'+item[2]+'</span></button>').join('')+'</div>').join('')+'<div class="nav-note">一期后统一版本<br>Input 功能审阅 · 2026.11<br><span class="status-line">非线上 UI / 非定稿设计</span></div></aside>'+
       '<div class="workspace"><main class="main"><div class="breadcrumbs">'+icon(scope==='组织管理'?'Building2':'Layers')+scope+icon('ChevronRight')+title()+'</div><div class="page-header"><div><h1>'+title()+'</h1><p>'+pageSubtitle()+'</p></div><div class="page-actions">'+pageActions()+'</div></div>'+relatedStories()+pageContent()+'</main>'+rulePanel(m)+'</div></div>';
     localizeRoleCopy($('#app'));
@@ -122,7 +122,7 @@
       const archived=actor().memberships.some(m=>m.status==='ACTIVE'&&group(m.groupId)?.status==='ARCHIVED');
       return archived?notice('没有可开展业务的组','组逻辑删除后，有原对象权限的成员仍可查看历史，不可继续普通业务。本 Demo 未提供历史对象查看入口。','warning'):notice('没有有效业务组身份','删除组或退组后不能继续该组业务，请由组织管理者查看相关任务。','warning');
     }
-    const pages={dashboard:dashboard,members:membersPage,groups:groupsPage,team:teamPage,policies:policiesPage,quota:quotaPage,funds:fundsPage,history:historyPage,review:reviewPage,message:messagePage,search:searchPage};
+    const pages={dashboard:dashboard,members:membersPage,groups:groupsPage,team:teamPage,policies:policiesPage,quota:quotaPage,funds:fundsPage,history:historyPage,review:reviewPage,message:messagePage,search:searchPage,logistics:logisticsPage};
     return pages[ui.page]?pages[ui.page]():modulePage();
   }
   function rulePanel(m) {
@@ -198,34 +198,94 @@
     return '<div class="usage-freshness"><span data-usage-updated>数据截至：'+(['error','forbidden'].includes(ui.usageHealth)?'—':usageTime(data.asOf))+'</span><span data-usage-read-at>本次读取：'+usageTime(ui.usageRefreshedAt)+'</span><small>北京时间 · 虚构样例</small></div>';
   }
   function usageScopeName(c) { return c.groupId==='all'?'全组织':gname(c.groupId); }
-  function dashboardHandoffs() {
-    const tasks=E.removalQueue(s,ui.actor);
-    const waiting=s.handoffs.filter(h=>['WAITING_FOR_PLAN','WAITING_FOR_TARGET'].includes(h.status)&&(admin()||h.uid===ui.actor));
-    if(!tasks.length&&!waiting.length)return '';
-    const self=!admin()&&tasks.every(t=>t.self)&&waiting.every(h=>h.uid===ui.actor),heading=self?'我的移除交接进度':'待处理交接';
-    const selfNote=actor().status==='REMOVING'?'组织清退已生效，当前账号不能继续业务操作。这里只展示本人各组交接进度。':'对应组已进入移除交接，不能继续该组业务；其他有效组身份不受影响。这里只展示本人待交接进度。';
-    return '<section class="dashboard-handoffs" data-dashboard-handoffs><div class="section-heading"><h2>'+icon('ClipboardCheck')+' '+heading+'</h2>'+tag([waiting.length?waiting.length+' 个组织待办':'',tasks.length?tasks.length+' 个组任务':''].filter(Boolean).join(' · '),'orange')+'</div><p class="muted">'+(self?selfNote:'实时待办，独立于下方统计日期、组和视角筛选。组织侧安排清退交接；仅选择各组长分别处理后，组长才会收到相应组待办。')+'</p><div class="dashboard-handoff-list">'+waiting.map(h=>'<div class="dashboard-handoff-row" data-dashboard-exit-plan="'+esc(h.id)+'"><div><strong>'+name(h.uid)+' · '+exitStatus(h)+'</strong><p>组织业务权限已停用。</p></div>'+button(canArrangeExit(h.uid)&&h.status==='WAITING_FOR_PLAN'?'安排交接':'查看进度','exitDrawer',h.id,'text')+'</div>').join('')+tasks.map(t=>{
-      const g=group(t.groupId),hasLead=s.users.some(u=>E.isLead(s,u.id,t.groupId));
-      const status=t.archiveExempt?'删除免交接 · 待满足关系结束条件':hasLead?'待组长交接':'待安排业务组长';
-      return '<div class="dashboard-handoff-row" data-dashboard-handoff="'+esc(t.taskId)+'"><div><strong>'+name(t.uid)+' · '+gname(t.groupId)+'</strong><p>'+esc(status)+' · '+(t.organizationExit?'组织清退':'单组移除')+' · '+t.completedGroups+' / '+t.totalGroups+' 组已处理</p></div><div class="actions">'+(t.canHandle?button(icon('ArrowRight')+' 处理本组交接','handoffContext',t.taskId,'text'):'')+(t.canTrack?button(t.organizationExit?'查看组织进度':'查看退组进度','organizationHandoffContext',t.taskId,'text'):'')+(self?(t.organizationExit?button('查看我的进度','exitDrawer',s.tasks.find(x=>x.id===t.taskId).handoffId,'text'):button('查看我的进度','selfGroupProgress',t.taskId,'text')):'')+'</div></div>';
-    }).join('')+'</div></section>';
+  const dashboardNoticeRow = (attribute,id,label,detail,action) =>
+    '<div class="dashboard-handoff-row" '+attribute+'="'+esc(id)+'"><div><strong>'+label+'</strong><p>'+detail+'</p></div><div class="actions">'+action+'</div></div>';
+  const pendingPersonalPayments = () => s.projects.filter(p=>p.module==='payment'&&p.groupId===ui.group&&p.status==='FORMAL'&&
+    p.demoAwaitingManualRelease&&p.fundingCommitted&&E.access(s,ui.actor,p.id).execute);
+  const pendingCuration = () => s.curationSamples.filter(task=>task.uid===ui.actor&&task.groupId===ui.group&&
+    task.status==='COMPLETED'&&!task.handled&&active(ui.actor,ui.group));
+  function dashboardNoticeSections(view) {
+    const sections=[];
+    const add=(title,countLabel,rows)=>{if(rows.length)sections.push({title,countLabel,rows});};
+    const tasks=E.removalQueue(s,ui.actor).filter(t=>t.groupId===ui.group);
+    if(view==='organization'&&admin()){
+      const pending=[],progress=[];
+      s.handoffs.filter(h=>!['COMPLETED','CANCELLED'].includes(h.status)).forEach(h=>{
+        const groups=s.tasks.filter(t=>h.taskIds.includes(t.id)),done=groups.filter(t=>t.status==='COMPLETED'||t.archiveExempt).length;
+        const arrange=canArrangeExit(h.uid)&&h.status==='WAITING_FOR_PLAN';
+        const needsLead=h.mode==='later'&&groups.some(t=>t.status==='REMOVING'&&!t.archiveExempt&&t.objectCount>0&&!s.users.some(u=>E.isLead(s,u.id,t.groupId)));
+        (arrange||needsLead?pending:progress).push(dashboardNoticeRow('data-dashboard-exit-plan',h.id,name(h.uid)+' '+tag('组织清退','orange'),
+          esc(exitStatus(h))+(groups.length?' · '+done+' / '+groups.length+' 组已处理':'')+(needsLead?' · 待任命组长':''),
+          button(arrange?'安排交接':'查看进度','exitDrawer',h.id,'text')));
+      });
+      tasks.filter(t=>t.canTrack&&!t.organizationExit).forEach(t=>{
+        const source=s.tasks.find(x=>x.id===t.taskId),hasLead=s.users.some(u=>E.isLead(s,u.id,t.groupId));
+        const status=t.archiveExempt?'删除免交接':!source?.objectCount?'待确认无业务项':hasLead?'待组长交接':'待任命组长';
+        (canArrangeExit(t.uid)&&(!hasLead||!source?.objectCount)?pending:progress).push(dashboardNoticeRow('data-dashboard-handoff',t.taskId,name(t.uid),'单组移除 · '+status,button('查看退组进度','organizationHandoffContext',t.taskId,'text')));
+      });
+      add('待处理','项待处理',pending);
+      add('进度跟踪','项进度跟踪',progress);
+    }
+    if(view==='group'){
+      const review=s.projects.filter(p=>p.groupId===ui.group&&E.canReviewPayment(s,ui.actor,p))
+        .sort((a,b)=>(a.scheduledAt||'9999').localeCompare(b.scheduledAt||'9999'));
+      add('支付审核','笔支付待审核',review.map(p=>dashboardNoticeRow('data-dashboard-payment-review',p.id,esc(p.name),
+        p.scheduled?'预约前预审核'+(p.scheduledAt?' · '+esc(p.scheduledAt.replace('T',' ')):''):'待组长审核放行',button('去审核','dashboardPaymentReview',p.id,'text'))));
+      add('业务交接','项待交接',tasks.filter(t=>t.canHandle).map(t=>dashboardNoticeRow('data-dashboard-handoff',t.taskId,name(t.uid),
+        t.organizationExit?'组织清退 · 本组交接':'单组移除 · 本组交接',button('处理本组交接','handoffContext',t.taskId,'text'))));
+    }
+    if(view==='personal'){
+      const shipments=U.logisticsNotices(s,ui.actor).filter(({shipment})=>shipment.groupId===ui.group);
+      const conversations=E.conversationsForGroup(s,ui.actor,ui.group,'chat').filter(c=>
+        c.unreadBy?.[ui.actor]>0&&E.conversationRecipients(s,c.id).includes(ui.actor));
+      const renderShipment=({id,type,date,shipment})=>dashboardNoticeRow('data-logistics-notice',id,esc(shipment.name),esc(date),
+        button('查看物流单','logisticsDetail',shipment.id,'text')+button(icon('X'),'dismissLogisticsNotice',id,'icon',false,'忽略此通知'));
+      add('待本人放行','笔支付待本人放行',pendingPersonalPayments().map(p=>dashboardNoticeRow('data-dashboard-personal-payment',p.id,
+        esc(p.name),'待支付者放行 · CNY '+n(p.paymentAmount),button('查看支付单','dashboardPersonalPayment',p.id,'text'))));
+      add('物流异常','条物流异常',shipments.filter(n=>n.type==='exception').map(renderShipment));
+      add('未读来信','个对话有未读来信',conversations.map(c=>dashboardNoticeRow('data-dashboard-conversation',c.id,esc(c.creatorName),
+        esc(E.project(s,c.projectId)?.name)+' · '+n(c.unreadBy[ui.actor])+' 条未读',button('查看会话','dashboardConversation',c.id,'text'))));
+      add('物流送达','条物流送达',shipments.filter(n=>n.type==='delivered').map(renderShipment));
+      add('智能精选完成','项精选待处理',pendingCuration().map(task=>dashboardNoticeRow('data-dashboard-curation',task.id,esc(task.name),
+        '已完成 · '+n(task.selectedCount)+' 位达人待查看',button('查看结果','dashboardCuration',task.id,'text'))));
+    }
+    return sections;
+  }
+  const dashboardNoticeTitle = view => ({organization:'组织待办',group:'本组待办',personal:'个人提醒'})[view];
+  function dashboardNoticeSummary(view){
+    const sections=dashboardNoticeSections(view);
+    if(!sections.length)return '';
+    return '<section class="dashboard-notice-summary" data-dashboard-notice-summary="'+view+'" aria-label="'+dashboardNoticeTitle(view)+'">'+icon('Bell')+
+      '<h2>'+dashboardNoticeTitle(view)+'</h2><p>'+sections.map(({rows,countLabel})=>rows.length+' '+countLabel).join(' · ')+'</p>'+
+      button('查看全部','dashboardNotices',null,'text')+'</section>';
+  }
+  function openDashboardNotices(){
+    if(ui.page!=='dashboard')return;
+    const view=syncUsageContext().view,sections=dashboardNoticeSections(view);
+    dialog(dashboardNoticeTitle(view)||'待处理通知','<div data-dashboard-handoffs="'+view+'">'+(sections.length?sections.map(({title,rows})=>
+      '<section class="dashboard-notice-section"><h3>'+title+' <span>'+rows.length+'</span></h3>'+rows.join('')+'</section>').join(''):'<p class="muted">暂无待处理通知。</p>')+'</div>');
+    $('#dialog').classList.add('dashboard-notice-drawer');
+    $('#dialog .dialog-head button').focus();
   }
   function dashboard() {
-    const c=syncUsageContext(),domain=usageDomains[ui.usageDomain],handoffs=dashboardHandoffs();
-    if(!c.ok)return handoffs+notice('当前无可用统计范围',actor().status==='REMOVING'?'当前账号已失去全部有效组身份，不能查看业务统计或继续业务操作；数据仍留在原组，等待各组完成交接。':esc(c.reason),'warning');
+    const c=syncUsageContext(),domain=usageDomains[ui.usageDomain],handoffs=c.ok?dashboardNoticeSummary(c.view):'';
+    if(!c.ok)return notice('当前无可用统计范围',actor().status==='REMOVING'?'当前账号已失去企业访问权限。':esc(c.reason),'warning');
     const views='<div class="usage-view-switch" role="group" aria-label="统计视角">'+c.views.map(v=>'<button type="button" data-usage-view="'+v+'" aria-pressed="'+(c.view===v)+'" class="'+(c.view===v?'active':'')+'">'+icon(v==='organization'?'Building2':'Users')+usageViews[v]+'</button>').join('')+'</div>';
     const groupFilter='<label>统计组 <select id="usage-group" aria-label="看板组范围">'+(c.view==='organization'?'<option value="all">全组织</option>':'')+options(c.groups||[],c.groupId)+'</select></label>';
     const fixedWindow=c.view!=='personal'&&ui.usagePanel==='resources'&&ui.resourcePeriod!=='range';
     const period='<div class="usage-date-range" role="group" aria-label="统计日期范围"><span>统计日期范围'+(fixedWindow?' · 当前窗口不适用':'')+'</span><div class="usage-date-inputs"><input type="date" id="usage-date-start" aria-label="开始日期" value="'+esc(ui.startDate)+'" '+(fixedWindow?'disabled':'')+'><span>至</span><input type="date" id="usage-date-end" aria-label="结束日期" value="'+esc(ui.endDate)+'" '+(fixedWindow?'disabled':'')+'></div>'+(fixedWindow?'<small>保留所选日期；当期 / 累计使用下方实际窗口。</small>':'')+'</div>';
-    if(c.view==='personal')return handoffs+'<div class="usage-dashboard" data-personal-work>'+views+personalWork(period)+'</div>';
+    if(c.view==='personal'){
+      const quota=ui.personalPanel==='quota';
+      const personalTabs='<div class="tabbar usage-panels" role="group" aria-label="个人看板视图">'+[['work','在手工作'],['quota','我的配额消耗']].map(([id,label])=>'<button type="button" data-personal-panel="'+id+'" class="'+(quota===(id==='quota')?'active':'')+'" aria-pressed="'+(quota===(id==='quota'))+'">'+label+'</button>').join('')+'</div>';
+      return handoffs+'<div class="usage-dashboard" data-personal-work>'+views+personalTabs+(quota?personalQuotaTable():personalWork(period))+'</div>';
+    }
     const context='<div id="usage-context" class="usage-context"><strong>'+usageViews[c.view]+' / '+usageScopeName(c)+'</strong><span>统计范围独立于顶部业务当前组</span></div>';
     const panels='<div class="tabbar usage-panels" role="group" aria-label="使用情况视图">'+[['business','业务概览'],['resources','资源使用']].map(([id,label])=>'<button data-usage-panel="'+id+'" class="'+(ui.usagePanel===id?'active':'')+'" aria-pressed="'+(ui.usagePanel===id)+'">'+label+'</button>').join('')+'</div>';
     const health='<div class="review-state-control usage-health"><label for="usage-health">审阅数据状态</label><select id="usage-health">'+[['normal','正常'],['empty','有效范围内无记录'],['delayed','数据延迟'],['error','来源异常'],['forbidden','无统计权限']].map(([id,label])=>'<option value="'+id+'" '+((ui.usageHealth||'normal')===id?'selected':'')+'>'+label+'</option>').join('')+'</select><span>固定虚构样本，不证明线上已有统计能力</span></div>';
-    const back=c.view==='organization'&&c.groupId!=='all'?'<div class="actions"><button class="btn text" data-usage-back>'+icon('ArrowLeft')+'返回全组织汇总</button></div>':'';
     let content;
     if(['error','forbidden'].includes(ui.usageHealth))content=notice(ui.usageHealth==='error'?'数据来源异常':'当前账号无统计权限','不把读取失败或无权限解释为零，不展示汇总、排行或导出数据。','warning');
     else content=ui.usagePanel==='resources'?usageResources(c):usageBusiness(c,domain);
-    return handoffs+'<div class="usage-dashboard">'+views+context+panels+'<div class="filterbar usage-filters">'+groupFilter+period+'</div>'+usageFreshness()+back+(ui.usageHealth==='delayed'?notice('数据延迟 · 上次有效结果','保留最近一次示例读取结果；来源数据截至时间不会因刷新读取而变新。真实更新频率与延迟 SLA 留待数据验收。','warning'):'')+content+health+'</div>';
+    return handoffs+'<div class="usage-dashboard" data-dashboard-view="'+c.view+'">'+views+context+'<div class="dashboard-report-toolbar">'+panels+'<div class="filterbar usage-filters">'+groupFilter+period+'</div></div>'+usageFreshness()+(ui.usageHealth==='delayed'?notice('数据延迟 · 上次有效结果','保留最近一次示例读取结果；来源数据截至时间不会因刷新读取而变新。真实更新频率与延迟 SLA 留待数据验收。','warning'):'')+content+health+'</div>';
   }
   const workModules={
     email:['邮件项目','期间按发送日期选取邮件，显示这些邮件截至更新时的结果；三率以发送数为分母。不是我的发送量。'],
@@ -235,16 +295,27 @@
     crm:['CRM','仅列我当前对接的本组记录。新增按记录创建日期判断；当前合作状态不是期间完成量。'],
     payment:['跨境支付','只列我负责或显式协作的单据及当前状态。组内可读、审核或承担资金不作为入选条件；不展示金额。'],
     campaign:['智能营销计划','显示当前负责或显式协作的计划。内部执行及营销效果不摊到个人，期间结果暂未接入。'],
+    logistics:['物流追踪','仅显示本人发起且可访问的追踪。新追踪、送达、异常按选期统计；在途为当前状态。'],
     other:['其他功能','']
   };
+  const workIcons={email:'Mail',message:'MessagesSquare',crm:'Contact',monitor:'Video',resource:'Folder',payment:'CreditCard',campaign:'Sparkles',logistics:'ArrowRightLeft'};
+  function personalQuotaTable(){
+    const {ok,rows}=U.personalQuotas(s,ui.actor,ui.group);
+    if(!ok)return notice('暂无可查看的个人配额','需要当前组有效成员身份。','warning');
+    const amount=(value,unit)=>value===null?'—':n(value)+' '+esc(unit);
+    return '<section class="section" data-personal-quotas><div class="section-heading"><h2>我的配额消耗</h2>'+tag('当前配额周期','outline')+'</div>'+
+      '<p class="muted">'+name(ui.actor)+' · '+gname(ui.group)+'</p>'+
+      table(['配额项','已用','个人上限','实际可用'],rows.map(row=>'<tr data-personal-quota-row="'+esc(row.id)+'"><td>'+esc(row.name)+'</td><td>'+amount(row.used,row.unit)+'</td><td>'+(row.mode==='inherit'?'不追加上限':amount(row.limit,row.unit))+'</td><td>'+amount(row.available,row.unit)+'</td></tr>'))+
+      '<p class="form-hint">仅展示本人在当前组的配额；实际可用仍受上级约束。周期独立于业务日期，未核实数值显示「—」。</p></section>';
+  }
   function personalWork(period){
     const data=U.personalProgress(s,ui.actor,ui.group,{startDate:ui.startDate,endDate:ui.endDate});
     if(!data.ok)return notice('无法查看个人工作进展','需要当前组有效成员身份。','warning');
     const mod=Object.hasOwn(workModules,ui.workModule)?ui.workModule:'email',[label,summary]=workModules[mod];
-    const selector='<label for="personal-work-module">业务模块 <select id="personal-work-module">'+Object.entries(workModules).map(([id,[name]])=>'<option value="'+id+'" '+(id===mod?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
-    const scope='<div id="usage-context" class="usage-context"><strong>'+name(ui.actor)+' / '+gname(ui.group)+'</strong><span>当前在手工作，不代表个人操作量</span></div>';
-    const filters='<div class="filterbar usage-filters">'+selector+period+'</div>';
-    if(mod==='other')return scope+filters+section('适用范围',table(['功能','个人进展口径'],[
+    const logistics=U.logisticsSummary(s,ui.actor,{view:'personal',groupId:ui.group,startDate:ui.startDate,endDate:ui.endDate});
+    const scope='<section class="personal-work-summary" aria-labelledby="personal-work-title"><div class="personal-work-heading"><div><h2 id="personal-work-title">我的在手工作</h2><span>'+name(ui.actor)+' · '+gname(ui.group)+'</span></div><button type="button" class="btn text" data-work-module="other" aria-pressed="'+(mod==='other')+'">查看其他模块</button></div><div class="personal-work-modules" role="group" aria-label="在手工作模块">'+Object.entries(workIcons).map(([key,glyph])=>'<button type="button" data-work-module="'+key+'" aria-pressed="'+(mod===key)+'"><span>'+icon(glyph)+esc(workModules[key][0])+'</span><strong>'+(key==='logistics'?(logistics.metrics.inTransit??'—')+' 在途':data.rows[key].length)+'</strong></button>').join('')+'</div></section>';
+    if(mod==='logistics')return scope+'<div class="personal-work-toolbar">'+period+'</div>'+dashboardLogisticsMetrics(logistics)+section('我的物流单',logistics.rows.length?table(['物流单','当前状态','追踪日期'],logistics.rows.map(p=>'<tr><td>'+button(esc(p.name),'logisticsDetail',p.id,'text')+'</td><td>'+logisticsStateNames[p.status]+'</td><td>'+p.created+'</td></tr>')):empty('当前组没有本人创建的有效追踪。'));
+    if(mod==='other')return scope+section('适用范围',table(['功能','个人进展口径'],[
       ['精选任务、TikTok Shop 私信项目','暂未接入：所属组、有效责任关系和可读范围待核；能移交不代表可统计。'],
       ['旧任务列表','沿用原有共享访问；未确认可归人的任务关系，暂不列个人工作。'],
       ['搜索、榜单、频道详情、数据导出','不适用：通用查询和操作没有在手对象，不生成个人操作量。'],
@@ -270,32 +341,72 @@
       const object=mod==='campaign'?esc(r.name):'<button class="btn text" type="button" data-work-open="'+esc(r.id)+'">'+esc(r.name)+icon('ArrowUpRight')+'</button>';
       return '<tr data-personal-object="'+esc(r.id)+'"><td>'+object+'</td><td>'+rel[r.relation]+'</td>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
     });
-    return scope+filters+(!data.range.ok?notice('日期范围无效','仍显示当前在手对象；期间结果不可用。','warning'):'')+
-      section(label+' · 当前在手 '+all.length,tabs+'<p class="muted">'+summary+'</p>'+(body.length?table(['对象','我的关系',...columns],body):empty('当前没有符合此关系的'+label+'。')));
+    const hasPeriod=['email','monitor','crm'].includes(mod);
+    const toolbar=tabs||hasPeriod?'<div class="personal-work-toolbar">'+tabs+(hasPeriod?period:'')+'</div>':'';
+    return scope+section(label+' · 当前在手 '+all.length,toolbar+
+      (hasPeriod&&!data.range.ok?notice('日期范围无效','仍显示当前在手对象；期间结果不可用。','warning'):'')+
+      (body.length?table(['对象','我的关系',...columns],body):empty('当前没有符合此关系的'+label+'。'))+
+      '<details class="usage-definition"><summary>指标口径</summary><p>'+summary+'</p></details>');
   }
   function usageBusiness(c,domain) {
     const data=U.query(s,ui.actor,usageOptions()),unknown=data.coverage==='uncovered';
-    const overview=usageOverview();
+    const organization=c.view==='organization',overview=organization?usageOverview():'';
     if(!data.ok)return overview+notice(data.coverage==='error'?'统计范围不可用':'当前无统计权限',esc(data.reason),'warning');
-    const tabs=overview+'<div class="usage-domains" role="group" aria-label="业务领域">'+Object.entries(usageDomains).map(([id,d])=>'<button data-usage-domain="'+id+'" class="'+(ui.usageDomain===id?'active':'')+'" aria-pressed="'+(ui.usageDomain===id)+'">'+icon(d.icon)+d.name+'</button>').join('')+'</div>';
     const reportControls=usageReportControls(c);
-    const projectFilter=reportControls;
+    const tabs='<div class="usage-domains" role="group" aria-label="业务领域">'+Object.entries(usageDomains).map(([id,d])=>'<button data-usage-domain="'+id+'" class="'+(ui.usageDomain===id?'active':'')+'" aria-pressed="'+(ui.usageDomain===id)+'">'+icon(d.icon)+d.name+'</button>').join('')+'</div>';
     const cards=usageMetricCards(data,domain,unknown);
     const explain='<details class="usage-definition"><summary>'+domain.name+' · 时间与统计口径</summary><p>'+domain.note+'</p>'+(ui.usageDomain!=='email'?'<p>虚构来源覆盖：2026-09-01 至 2026-11-11；不外推未覆盖日期。'+(ui.usageDomain==='monitor'?'日增长来源可用至 '+esc(data.availableUntil||'—')+'；本次实际观察截止 '+esc(data.growthCutoff||'—')+'。'+(data.growthPartial?'所选范围内超过数据截止日的部分尚未覆盖；只选未覆盖日时增长为 —。':''):'')+'</p><div class="actions">'+button('时间口径研发核对','timeQuestions',null,'')+'<a href="'+esc(window.ReviewPublication.timeRulesUrl||'#')+'" target="_blank" rel="noopener">已确认时间规则 '+icon('ArrowUpRight')+'</a></div>':'')+'</details>'+(data.coverage==='empty'?notice('当前范围内暂无记录','统计查询正常但当前日期内无记录；不表示成员已离开组织，不填入其他日期的数据。'):'');
-    if(unknown)return tabs+projectFilter+cards+(ui.usageDomain==='email'?usageConversationSummary(data):'')+notice('历史未覆盖',esc(data.reason)+'。不能解释为用量为零，不按当前成员身份或 Owner 回填历史。','warning');
+    const projectComparison=organization?'':usageProjectComparison(c);
+    const logistics=dashboardLogisticsMetrics(U.logisticsSummary(s,ui.actor,usageOptions()));
+    if(unknown)return overview+tabs+projectComparison+reportControls+cards+logistics+(ui.usageDomain==='email'?usageConversationSummary(data):'')+notice('历史未覆盖',esc(data.reason)+'。不能解释为用量为零，不按当前成员身份或 Owner 回填历史。','warning');
     let visual='';
     if(ui.usageDomain==='email')visual=usageEmailVisual(data);
     else if(ui.usageDomain==='crm')visual=section('期间新增记录 · 当前状态分布','<div class="usage-state-bars">'+[['crmOngoing','其中当前合作中'],['crmCompleted','其中当前已完成']].map(([key,label])=>'<div><span>'+label+'</span><progress max="'+Math.max(1,data.totals.crmTotal)+'" value="'+(data.totals[key]||0)+'" aria-label="'+label+'"></progress><strong>'+n(data.totals[key])+'</strong></div>').join('')+'</div><p class="form-hint">只看所选日期创建的记录，状态取当前，不推导期间完成事件；未分配对接人的记录计入组汇总，不归给某位组员。</p>');
     else visual=section('当前监控与累计结果','<div id="usage-monitor-current" class="stats usage-current-stats">'+domain.currentFields.map(([key,label,unit])=>'<div class="stat" data-usage-current-metric="'+key+'"><div class="label">'+label+'</div><div class="value num">'+usageValue(data.totals[key],key)+'</div><div class="sub">'+unit+' · 当前值，不随日期重置</div></div>').join('')+'</div><p class="form-hint">期间增长采用虚构日观察来源，完整覆盖从 2026-09-01 至 '+esc(data.availableUntil)+'；本次观察截止 '+esc(data.growthCutoff||'—')+'。累计结果包含更早历史，不能与所选日期增长相互替代。</p>');
-    const summary=cards+explain;
-    let detail='';
-    if(c.view==='organization'&&c.groupId==='all')detail=usageGroupResults(c,data,domain);
-    return tabs+projectFilter+summary+detail+visual;
+    if(organization&&c.groupId==='all'){
+      const mail=ui.usageDomain==='email'?data:U.query(s,ui.actor,{...usageOptions(),domain:'email',reportMode:'summary',projectId:'all'});
+      return overview+'<div class="dashboard-mail-pair">'+section('邮件数据',usageMetricCards(mail,usageDomains.email,mail.coverage==='uncovered'))+section('触达与沟通',dashContactMetrics(mail))+'</div>'+
+        logistics+usageEmailVisual(mail)+'<section class="section dashboard-group-results"><div class="section-heading"><h2>分组数据汇总</h2></div>'+tabs+usageGroupResults(c,data,domain)+'</section>';
+    }
+    return overview+tabs+projectComparison+reportControls+section(data.reportKind==='project'?'本组项目整体':c.view==='group'?'本组业务汇总':domain.name,cards)+logistics+explain+visual;
+  }
+  const logisticsStateNames={inTransit:'在途',delivered:'送达',exception:'异常'};
+  function dashboardLogisticsMetrics(data){
+    if(!data.ok)return '';
+    const items=[['newTracking','新追踪','所选期间'],['inTransit','在途','当前状态'],['delivered','送达','所选期间'],['exception','异常','所选期间']];
+    return '<section class="section" data-dashboard-logistics><div class="section-heading"><h2>物流追踪</h2></div><dl class="logistics-metrics">'+items.map(([key,title,window])=>'<div><dt>'+title+'</dt><dd data-logistics-metric="'+key+'">'+usageValue(data.metrics[key],key)+'</dd><small>'+window+'</small></div>').join('')+'</dl>'+(!data.covered?'<p class="form-hint">期间数据未覆盖或日期无效；当前在途仍可查看。</p>':'')+'</section>';
+  }
+  function logisticsPage(){
+    const {rows=[]}=U.logisticsSummary(s,ui.actor,{view:'personal',groupId:ui.group});
+    const selected=rows.find(p=>p.id===ui.project);
+    return (selected?section(esc(selected.name),'<div data-logistics-detail="'+esc(selected.id)+'">'+tag(logisticsStateNames[selected.status],'blue')+'<p class="muted">开始追踪：'+esc(selected.created)+'</p></div>'):'')+
+      section('我的物流单 · '+gname(ui.group),rows.length?table(['物流单','当前状态','开始追踪'],rows.map(p=>'<tr><td>'+button(esc(p.name),'logisticsDetail',p.id,'text')+'</td><td>'+logisticsStateNames[p.status]+'</td><td>'+esc(p.created)+'</td></tr>')):empty('当前组没有本人创建的有效追踪。'));
+  }
+  function dashContactMetrics(data){
+    const rows=[['邀约红人数',data.totals.invited],['建联红人数',data.totals.connected],['红人消息数',data.totals.influencerMessages],['跟进消息数',data.totals.followupMessages]];
+    return '<dl class="dashboard-contact-metrics">'+rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd class="num">'+usageValue(value,'count')+'</dd></div>').join('')+'</dl>';
+  }
+  function usageProjectComparison(c){
+    const domain=ui.usageDomain;
+    if(!['email','monitor'].includes(domain)||!lead(c.groupId))return '';
+    const projects=U.reportCapabilities(s,ui.actor,usageOptions()).projects.filter(p=>p.module===domain&&p.groupId===c.groupId);
+    const fields=domain==='email'?[['sent','期间发送'],['delivered','送达'],['opened','已读'],['replied','回复'],['replyRate','回复率']]:[['monitoredContent','当前监控条目'],['monitorItemsAdded','期间新增条目'],['viewGrowth','期间观看增长'],['interactionGrowth','期间互动增长']];
+    const rows=projects.map(p=>{
+      const report=U.projectReport(s,ui.actor,{...usageOptions(),projectId:p.id});
+      const values=report.ok?report.totals:{};
+      return '<tr data-usage-project-row="'+esc(p.id)+'"><td>'+esc(p.name)+'</td>'+usageCells(values,fields)+'<td><button type="button" class="btn text" data-usage-pick-project="'+esc(p.id)+'" aria-pressed="'+(ui.usageReportMode==='project'&&ui.usageReportProject===p.id)+'">筛此项目</button></td></tr>';
+    });
+    return '<section class="section dashboard-project-comparison" aria-labelledby="dashboard-project-comparison"><div class="section-heading"><h2 id="dashboard-project-comparison">'+(domain==='email'?'邮件项目对照':'内容监控项目对照')+'</h2></div>'+(rows.length?table(['项目',...fields.map(field=>field[1]),'项目筛选'],rows):empty('本组暂无可统计的'+(domain==='email'?'邮件项目':'内容监控项目')+'。'))+'</section>';
   }
   function usageReportControls(c) {
     const cap=U.reportCapabilities(s,ui.actor,usageOptions()),projects=cap.projects.filter(p=>p.module===ui.usageDomain&&p.groupId===c.groupId);
     if(!projects.length)return '';
     return '<div class="filterbar usage-report-controls"><label>项目筛选 <select id="usage-report-project"><option value="all">本组全部项目</option>'+options(projects,ui.usageReportMode==='project'?ui.usageReportProject:'all')+'</select></label><span>仅有效组长可筛本组项目整体结果；总览仍为组汇总，不授予项目正文权限</span></div>';
+  }
+  function setUsageProject(id){
+    const cap=U.reportCapabilities(s,ui.actor,usageOptions());
+    if(id!=='all'&&!cap.projects.some(p=>p.id===id&&p.groupId===ui.dashboardGroup&&p.module===ui.usageDomain))return toast('需要目标组有效组长的项目统计资格',false);
+    ui.usageReportMode=id==='all'?'summary':'project';ui.usageReportProject=id;return render();
   }
   function usageOverview() {
     const data=U.overview(s,ui.actor,usageOptions());
@@ -304,7 +415,7 @@
   }
   function usageMetricCards(data,domain,unknown) {
     const render=fields=>fields.map(([key,label,unit])=>'<div class="stat" data-usage-metric="'+key+'"><div class="label">'+label+icon(domain.icon)+'</div><div class="value num">'+(unknown?'—':usageValue(data.totals[key],key))+'</div><div class="sub">'+(unit==='%'?'占发送邮件数':unit)+'</div></div>').join('');
-    if(ui.usageDomain!=='email')return '<div class="stats usage-stats">'+render(domain.fields)+'</div>';
+    if(domain!==usageDomains.email)return '<div class="stats usage-stats">'+render(domain.fields)+'</div>';
     const stages=[['sent'],['delivered','deliveryRate','送达率'],['opened','openRate','已读率'],['replied','replyRate','回复率']],keys=stages.flatMap(([count,rate])=>rate?[count,rate]:[count]),more=domain.fields.filter(([key])=>!keys.includes(key));
     const core=stages.map(([key,rate,rateLabel])=>{
       const [,label,unit]=domain.fields.find(field=>field[0]===key);
@@ -331,10 +442,10 @@
   }
   function usageCells(row,fields) { return fields.map(([key])=>'<td class="num" data-usage-value="'+key+'">'+usageValue(row[key],key)+'</td>').join(''); }
   function usageGroupResults(c,data,domain) {
-    return section('分组汇总',table(['业务组',...domain.fields.map(x=>x[1]),''],c.groups.map(g=>{
+    return table(['业务组',...domain.fields.map(x=>x[1])],c.groups.map(g=>{
       const totals=ui.usageDomain==='email'?data.groupRows.find(r=>r.groupId===g.id):Object.fromEntries(domain.fields.map(([key])=>{const rows=data.rows.filter(r=>r.groupId===g.id);return [key,rows.some(r=>r[key]===null)?null:rows.reduce((v,r)=>v+(r[key]||0),0)];}));
-      return '<tr class="usage-group-row" data-group="'+esc(g.id)+'"><td>'+esc(g.name)+'</td>'+usageCells(totals,domain.fields)+'<td><button class="btn text" data-usage-drill-group="'+esc(g.id)+'">查看'+icon('ArrowRight')+'</button></td></tr>';
-    })));
+      return '<tr class="usage-group-row" data-group="'+esc(g.id)+'"><td>'+esc(g.name)+'</td>'+usageCells(totals,domain.fields)+'</tr>';
+    }));
   }
   function usageResources(c) {
     const result=R.query(s,ui.actor,usageOptions());
@@ -849,7 +960,7 @@
   let submitDialog=null;
   function dialog(title,body,onSubmit,label) {
     const d=$('#dialog');
-    d.classList.remove('quota-dialog','ledger-drawer','exit-drawer');delete d.dataset.exitPlan;delete d.dataset.backExit;
+    d.classList.remove('quota-dialog','ledger-drawer','exit-drawer','dashboard-notice-drawer');delete d.dataset.exitPlan;delete d.dataset.backExit;
     submitDialog=onSubmit || null;
     d.innerHTML='<form id="dialog-form"><div class="dialog-head"><h2 id="dialog-title">'+title+'</h2><button type="button" class="btn icon" data-action="close" aria-label="关闭弹窗" title="关闭">'+icon('X')+'</button></div><div class="dialog-body">'+body+'<p id="form-error" class="form-error" role="alert"></p></div><div class="dialog-foot"><button type="button" class="btn" data-action="close">'+(onSubmit?'取消':'关闭')+'</button>'+(onSubmit?'<button class="btn primary" type="submit">'+(label || '确认保存')+'</button>':'')+'</div></form>';
     d.querySelectorAll('.form-field').forEach((f,i)=>{const control=f.querySelector('input,select,textarea'),l=f.querySelector('label');if(control&&l){control.id='dialog-field-'+i;l.htmlFor=control.id;}});
@@ -1158,6 +1269,45 @@
     dialog(tag(id,confirmed?'green':'orange')+' '+esc(d.title),'<div class="audit-box"><h3>原规则 / 当前基线</h3><p>'+esc(d.baseline)+'</p><h3>'+(confirmed?'本版已确认':d.reviewStage==='spec'?'留待 Spec/研发评审':'待产品确认')+'</h3><p>'+esc(d.proposal)+'</p><h3>影响与保护边界</h3><p>'+esc(d.impact)+'</p></div><div class="formgrid">'+field('本次审阅意见','<textarea name="note" rows="4" placeholder="记录倾向、问题或约束">'+esc(ui.notes[id] || '')+'</textarea>',true)+'</div><p class="form-hint">只记录意见；不更改 Input 或将待定规则批准为产品方案。</p>',v=>{ui.notes[id]=v.note;$('#dialog').close();toast('已记录本次会话意见，可从审阅页导出');},'记录意见');
   }
   function actClick(action,id) {
+    if(action==='dashboardNotices')return openDashboardNotices();
+    if(action==='dashboardConversation'){
+      const c=E.conversationsForGroup(s,ui.actor,ui.group,'chat').find(c=>c.id===id);
+      if(!c||!E.conversationRecipients(s,id).includes(ui.actor))return toast('当前无法查看该会话',false);
+      $('#dialog').close();
+      ui.conversationId=id;ui.conversationFilter='chat';
+      return navigate('message');
+    }
+    if(action==='dashboardPersonalPayment'){
+      if(!pendingPersonalPayments().some(p=>p.id===id))return toast('该支付单已不再等待你放行',false);
+      $('#dialog').close();
+      Object.assign(ui,{page:'payment',tab:'objects',project:id});
+      render();window.scrollTo(0,0);return;
+    }
+    if(action==='dashboardCuration'){
+      const task=pendingCuration().find(task=>task.id===id);
+      if(!task)return toast('该精选结果已处理或当前无法查看',false);
+      return dialog('智能精选结果', '<div data-curation-result>'+notice(esc(task.name),'已完成 · 精选 '+n(task.selectedCount)+' 位达人（示例结果）')+'</div>',()=>{
+        if(!pendingCuration().includes(task))return toast('该精选结果已处理或当前无法查看',false);
+        task.handled=true;
+        render();
+        openDashboardNotices();
+      },'标为已处理');
+    }
+    if(action==='dismissLogisticsNotice'){
+      if(!U.dismissLogisticsNotice(s,ui.actor,id))return toast('无权处理该通知或通知已忽略',false);
+      render();
+      if($('#dialog').classList.contains('dashboard-notice-drawer')&&$('#dialog').open)return openDashboardNotices();
+    }
+    if(action==='logisticsDetail'){
+      const p=s.logistics.find(p=>p.id===id&&p.creatorId===ui.actor&&!p.deleted);
+      const open=()=>{
+        if(!p||!active(ui.actor,p.groupId)||p.creatorId!==ui.actor)return toast('当前无法查看这条物流追踪',false);
+        if($('#dialog').open)$('#dialog').close();
+        ui.group=p.groupId;ui.page='logistics';ui.project=p.id;render();window.scrollTo(0,0);
+      };
+      if(!p||!active(ui.actor,p.groupId))return toast('当前无法查看这条物流追踪',false);
+      return p.groupId===ui.group?open():dialog('切换到物流单所属组',notice('目标组：'+gname(p.groupId),'切换后打开该物流单。'),open,'切换并查看');
+    }
     const [uid,gid,role]=(id || '').split('|');
     if(action==='close'){const d=$('#dialog');if(d.dataset.backExit)return exitDrawer(d.dataset.backExit);return d.close();}
     if(action==='closeStory'){ui.storyId=null;return render();}
@@ -1170,7 +1320,7 @@
     if(action==='teamPolicies'){if(!lead())return toast('仅本组有效组长可进入本组策略',false);ui.teamTab='policies';return navigate('team');}
     if(action==='review')return navigate('review');
     if(action==='objects'){ui.tab='objects';return render();}
-    if(action==='reset')return dialog('重置全部模拟数据',notice('本次操作和审阅意见将清空','可先从功能审阅页导出意见；重置不会影响任何真实系统。','warning'),()=>{s=E.createState({pendingRemoval:true});Object.assign(ui,{actor:'u-owner',group:'g-growth',project:null,tab:'objects',conversationFilter:'chat',conversationId:null,reviews:{},notes:{},lastResult:null,probe:null,quotaGroup:null,workModule:'email',workRole:null,dashboardUser:'all',dashboardGroup:'all',startDate:'2026-10-01',endDate:'2026-10-31',usageProject:'all',usageExpanded:[],usageRefreshedAt:null,usageReportMode:'summary',usageReportProject:null,usageTrendPoint:null,resourceQuery:'',resourceCategory:'all',resourceFocus:'all',metric:'sent',usageView:null,usagePanel:'business',usageDomain:'email',usageRank:'sent',resourcePeriod:'current',resourceBreakdown:'groups',usageHealth:'normal',reviewFilter:'all',showArchived:false,labelScopes:{},contactScope:'team',dismissedTopups:{},fundLedgerScope:'all'});$('#dialog').close();render();toast('模拟数据已重置');},'重置');
+    if(action==='reset')return dialog('重置全部模拟数据',notice('本次操作和审阅意见将清空','可先从功能审阅页导出意见；重置不会影响任何真实系统。','warning'),()=>{s=E.createState({pendingRemoval:true});Object.assign(ui,{actor:'u-owner',group:'g-growth',project:null,tab:'objects',conversationFilter:'chat',conversationId:null,reviews:{},notes:{},lastResult:null,probe:null,quotaGroup:null,personalPanel:'work',workModule:'email',workRole:null,dashboardUser:'all',dashboardGroup:'all',startDate:'2026-10-01',endDate:'2026-10-31',usageProject:'all',usageExpanded:[],usageRefreshedAt:null,usageReportMode:'summary',usageReportProject:null,usageTrendPoint:null,resourceQuery:'',resourceCategory:'all',resourceFocus:'all',metric:'sent',usageView:null,usagePanel:'business',usageDomain:'email',usageRank:'sent',resourcePeriod:'current',resourceBreakdown:'groups',usageHealth:'normal',reviewFilter:'all',showArchived:false,labelScopes:{},contactScope:'team',dismissedTopups:{},fundLedgerScope:'all'});$('#dialog').close();render();toast('模拟数据已重置');},'重置');
     if(action==='selectConversation'){ui.conversationId=id;return render();}
     if(action==='conversationAssignments')return conversationAssignmentsDialog(id);
     if(action==='clearConversationAssignments')return confirmAction('移除全部转交跟进人',notice('恢复未来 Owner 提醒','不改变邮件项目 Owner 或协作名单，不回补历史未读；原转交人若无其他有效来源，将失去本会话访问。'),'setConversationAssignments',{conversationId:id,uids:[]},'确认移除全部');
@@ -1290,6 +1440,18 @@
       ui.managedGroup=source.groupId;ui.orgGroupTab='members';if(group(source.groupId)?.status==='ARCHIVED')ui.showArchived=true;navigate('groups');
       $('[data-removal-task="'+CSS.escape(id)+'"] [data-action="groupRemovalProgress"]')?.focus();return groupRemovalProgress(id);
     }
+    if(action==='dashboardPaymentReview'){
+      const open=()=>{
+        const p=E.project(s,id);
+        if(!E.canReviewPayment(s,ui.actor,p))return toast('该支付单已不再等待你审核',false);
+        if($('#dialog').open)$('#dialog').close();
+        ui.group=p.groupId;ui.page='payment';ui.project=null;ui.tab='waiting';render();
+        const review=$('main [data-action="reviewPayment"][data-id="'+CSS.escape(id)+'"]');review?.scrollIntoView({block:'center'});review?.focus();
+      };
+      const p=E.project(s,id);
+      if(!E.canReviewPayment(s,ui.actor,p))return toast('该支付单已不再等待你审核',false);
+      return p.groupId===ui.group?open():dialog('切换到支付单所属组',notice('目标组：'+gname(p.groupId),'切换后查看待审核支付单，不会自动放行。'),open,'切换并查看');
+    }
     if(action==='handoffContext'){
       const t=s.tasks.find(t=>t.id===id);if(!E.canHandleRemoval(s,ui.actor,t))return toast('该待办已结束、改为统一接替，或当前已无目标组组长资格',false);
       const open=()=>{if(!E.canHandleRemoval(s,ui.actor,t))return toast('任务或组长资格已变化，请重新查看通知',false);if($('#dialog').open)$('#dialog').close();ui.group=t.groupId;ui.teamTab='tasks';navigate('team');const row=$('[data-removal-task="'+CSS.escape(t.id)+'"]');row?.scrollIntoView({block:'center'});row?.querySelector('[data-action=completeGroupHandoff]')?.focus();};
@@ -1387,7 +1549,9 @@
     if(el.dataset.page){if($('#dialog').open)$('#dialog').close();return navigate(el.dataset.page);}
     if(el.dataset.teamTab){ui.teamTab=el.dataset.teamTab;return render();}
     if(el.dataset.orgGroupTab){ui.orgGroupTab=el.dataset.orgGroupTab;return render();}
+    if(el.dataset.workModule&&Object.hasOwn(workModules,el.dataset.workModule)){ui.workModule=el.dataset.workModule;ui.workRole=null;return render();}
     if(el.dataset.workRole){ui.workRole=el.dataset.workRole;return render();}
+    if(el.dataset.personalPanel&&['work','quota'].includes(el.dataset.personalPanel)){ui.personalPanel=el.dataset.personalPanel;return render();}
     if(el.dataset.workOpen){
       const mod=ui.workModule||'email',item=U.personalProgress(s,ui.actor,ui.group).rows[mod]?.find(x=>x.id===el.dataset.workOpen);
       if(!item||(!moduleNames[mod]&&mod!=='message'))return;
@@ -1398,10 +1562,9 @@
     if(el.dataset.usageView){ui.usageReportMode='summary';ui.usageView=el.dataset.usageView;ui.dashboardGroup=undefined;ui.dashboardUser='all';ui.usageProject='all';ui.usageExpanded=[];return render();}
     if(el.dataset.usagePanel){ui.usagePanel=el.dataset.usagePanel;return render();}
     if(el.dataset.resourcePeriod){ui.resourcePeriod=el.dataset.resourcePeriod;return render();}
+    if(el.dataset.usagePickProject)return setUsageProject(el.dataset.usagePickProject);
     if(el.dataset.usageDomain){ui.usageReportMode='summary';ui.usageReportProject=null;ui.usageDomain=el.dataset.usageDomain;return render();}
     if(el.dataset.overviewDomain){ui.usageReportMode='summary';ui.usageReportProject=null;ui.usageDomain=el.dataset.overviewDomain;render();$(el.dataset.overviewFocus==='communication'?'#usage-conversations':'.usage-domains')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
-    if(el.dataset.usageDrillGroup){ui.usageReportMode='summary';ui.dashboardGroup=el.dataset.usageDrillGroup;ui.dashboardUser='all';ui.usageReportProject=null;return render();}
-    if(el.hasAttribute('data-usage-back')){if(ui.dashboardUser==='all'&&ui.usageView==='organization')ui.dashboardGroup='all';ui.dashboardUser='all';return render();}
     if(el.dataset.scenario){const key=el.dataset.scenario;ui.actor=key==='invite'||key==='removal'?'u-owner':'u-member';ui.group='g-growth';if(key==='removal')ui.memberStatus='removing';return navigate(key==='invite'?'members':key==='removal'?'members':key==='payment'?'payment':'email');}
     if(el.dataset.metric){ui.metric=el.dataset.metric;return render();}
     if(el.dataset.tab){ui.tab=el.dataset.tab;return render();}
@@ -1415,11 +1578,7 @@
   document.addEventListener('change',e=>{
     const el=e.target;
     if(['actor-select','usage-group'].includes(el.id)){ui.usageReportMode='summary';ui.usageReportProject=null;}
-    if(el.id==='usage-report-project'){
-      const cap=U.reportCapabilities(s,ui.actor,usageOptions());
-      if(el.value!=='all'&&!cap.projects.some(p=>p.id===el.value&&p.groupId===ui.dashboardGroup&&p.module===ui.usageDomain))return toast('需要目标组有效组长的项目统计资格',false);
-      ui.usageReportMode=el.value==='all'?'summary':'project';ui.usageReportProject=el.value;return render();
-    }
+    if(el.id==='usage-report-project')return setUsageProject(el.value);
     if(el.hasAttribute('data-collection-mode'))return updateCollectionModeWarning();
     if(el.name==='mailPath'){$('#mail-quota-path-detail').innerHTML=mailQuotaPathDetail(el.value);return;}
     if(el.name==='monitorPath'){$('#monitor-rule-path-detail').innerHTML=monitorRulePathDetail(el.value);return;}
@@ -1427,8 +1586,7 @@
     if((el.name==='handoffMode'||el.name==='targetId')&&$('#handoff-memberships'))return updateHandoffPreview();
     if(el.hasAttribute('data-quota-field'))return updateGroupQuotaPreview();
     if(el.id==='story-chapter'){ui.storyChapter=el.value;return render();}
-    if(el.id==='actor-select'){ui.actor=el.value;ui.workModule='email';ui.workRole=null;ui.memberStatus='all';ui.project=null;ui.probe=null;ui.usageView=null;ui.usagePanel='business';ui.usageDomain='email';ui.usageRank='sent';ui.resourcePeriod='current';ui.resourceBreakdown='groups';ui.resourceQuery='';ui.resourceCategory='all';ui.resourceFocus='all';ui.usageRefreshedAt=null;ui.usageProject='all';ui.usageExpanded=[];ui.usageHealth='normal';ui.dashboardGroup=undefined;ui.dashboardUser='all';ui.quotaGroup=null;ui.managedGroup=null;ui.teamTab='members';return render();}
-    if(el.id==='personal-work-module'){ui.workModule=el.value;ui.workRole=null;return render();}
+    if(el.id==='actor-select'){ui.actor=el.value;ui.personalPanel='work';ui.workModule='email';ui.workRole=null;ui.memberStatus='all';ui.project=null;ui.probe=null;ui.usageView=null;ui.usagePanel='business';ui.usageDomain='email';ui.usageRank='sent';ui.resourcePeriod='current';ui.resourceBreakdown='groups';ui.resourceQuery='';ui.resourceCategory='all';ui.resourceFocus='all';ui.usageRefreshedAt=null;ui.usageProject='all';ui.usageExpanded=[];ui.usageHealth='normal';ui.dashboardGroup=undefined;ui.dashboardUser='all';ui.quotaGroup=null;ui.managedGroup=null;ui.teamTab='members';return render();}
     if(el.id==='group-select'){ui.workRole=null;ui.group=el.value;ui.project=null;ui.probe=null;ui.quotaGroup=null;ui.teamTab='members';return render();}
     if(el.id==='usage-group'){ui.dashboardGroup=el.value;ui.dashboardUser='all';ui.usageProject='all';ui.usageExpanded=[];return render();}
     if(el.id==='usage-date-start'||el.id==='usage-date-end'){ui[el.id==='usage-date-start'?'startDate':'endDate']=el.value;ui.usageExpanded=[];return render();}

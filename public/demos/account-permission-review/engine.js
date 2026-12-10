@@ -19,6 +19,17 @@
     ];
     const s = {
       recipients,
+      logistics: [
+        {id:'ship-transit',groupId:'g-growth',creatorId:'u-member',name:'Mia · 新品样品',created:'2026-09-24',status:'inTransit',events:[]},
+        {id:'ship-delivered',groupId:'g-growth',creatorId:'u-member',name:'Alex · 合作样品',created:'2026-10-02',status:'delivered',events:[{id:'arrival-1',type:'delivered',date:'2026-10-08'}]},
+        {id:'ship-exception',groupId:'g-growth',creatorId:'u-member',name:'Mia · 补寄样品',created:'2026-09-27',status:'exception',events:[{id:'exception-1',type:'exception',date:'2026-10-11'}]},
+        {id:'ship-brand',groupId:'g-brand',creatorId:'u-brand',name:'Mia · 品牌联名样品',created:'2026-10-05',status:'delivered',events:[{id:'arrival-2',type:'delivered',date:'2026-10-17'}]},
+        {id:'ship-editor',groupId:'g-growth',creatorId:'u-editor',name:'Alex · 试用样品',created:'2026-10-13',status:'inTransit',events:[]}
+      ],
+      dismissedLogisticsNotices: [],
+      curationSamples: [
+        {id:'curation-autumn',uid:'u-member',groupId:'g-growth',name:'秋季新品 · 北美生活方式达人精选',status:'COMPLETED',handled:false,selectedCount:12}
+      ],
       creatorProfiles: [
         {id:'mia',name:'Mia Chen',platform:'YouTube',channelId:'youtube-mia'},
         {id:'alex',name:'Alex Rivers',platform:'TikTok',channelId:'tiktok-alex'},
@@ -54,11 +65,11 @@
         { id: 'crm2', module: 'crm', name: 'Alex · 新增合作线索', creatorProfileId:'alex', cooperationStatus:'待跟进', note:'待安排对接', groupId: 'g-growth', ownerId: null, creatorId: 'u-member', assigneeId: null, status: 'ACTIVE', collaborators: [] },
         { id: 'crm-brand1', module: 'crm', name: 'Mia · 品牌联名合作', creatorProfileId:'mia', cooperationStatus:'合作中', note:'品牌团队单独维护，不随增长团队修改', groupId: 'g-brand', ownerId: null, creatorId: 'u-brand', assigneeId:'u-brand', status:'ACTIVE', collaborators:[] },
         { id: 'pay1', module: 'payment', name: 'Mia · 首批合作款', groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'DRAFT', paymentAmount: 800, recipientId: 'mia', recipientSnapshot:clone(recipients[0]), collaborators: [{ uid: 'u-editor', disabled: false, canManage: false, canExecute: false }] },
-        { id: 'pay2', module: 'payment', name: 'Alex · 十月合作尾款', groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'FORMAL', paymentAmount: 1200, recipientId: 'alex', recipientSnapshot:clone(recipients[2]), fundingUid: 'u-member', fundingGroupId: 'g-growth', fundingCycle: 1, fundingMemberIndex: 0, fundingCommitted: true, submitterId: 'u-member', collaborators: [] },
+        { id: 'pay2', module: 'payment', name: 'Alex · 十月合作尾款', groupId: 'g-growth', ownerId: 'u-member', creatorId: 'u-member', assigneeId: null, status: 'FORMAL', demoAwaitingManualRelease: true, paymentAmount: 1200, recipientId: 'alex', recipientSnapshot:clone(recipients[2]), fundingUid: 'u-member', fundingGroupId: 'g-growth', fundingCycle: 1, fundingMemberIndex: 0, fundingCommitted: true, submitterId: 'u-member', collaborators: [] },
         { id: 'brand-email', module: 'email', name: '品牌联名邀请', groupId: 'g-brand', ownerId: 'u-brand', creatorId: 'u-brand', assigneeId: null, status: 'ACTIVE', collaborators: [] }
       ],
       conversations: [
-        {id:'conv-growth-mia',projectId:'email1',channelId:'youtube-mia',creatorName:'Mia Chen',hasReply:true,preview:'已收到样品，期待下一步合作。',assignedUids:[],unreadBy:{}},
+        {id:'conv-growth-mia',projectId:'email1',channelId:'youtube-mia',creatorName:'Mia Chen',hasReply:true,preview:'已收到样品，期待下一步合作。',assignedUids:[],unreadBy:{'u-member':2}},
         {id:'conv-growth-alex',projectId:'email1',channelId:'tiktok-alex',creatorName:'Alex Rivers',hasReply:false,preview:'已发送邀约，尚无达人回复。',assignedUids:[],unreadBy:{}},
         {id:'conv-brand-mia',projectId:'brand-email',channelId:'youtube-mia',creatorName:'Mia Chen',hasReply:true,preview:'品牌联名方案已收到。',assignedUids:[],unreadBy:{}}
       ],
@@ -399,6 +410,7 @@
       else if(p.status==='WAITING_REVIEW')p.status=p.scheduled?'SCHEDULED':'FORMAL';
     });
   }
+  const canReviewPayment = (s,actorId,p) => p?.module==='payment'&&p.status==='WAITING_REVIEW'&&p.fundingCommitted&&isLead(s,actorId,p.groupId)&&paymentReview(s,p).required;
   function settlePayment(s, actorId, p, paid, sourceEventId) {
     const g = group(s, p.fundingGroupId), amount = p.paymentAmount;
     // A removed or subsequently re-added member must settle against the original relationship.
@@ -1138,5 +1150,5 @@
     if(!g||(uid&&!m))return null;
     return {organization:scopeId==='email'?s.organization:s.organization.quotas[scopeId],group:scopeId==='email'?g:g.quotas[scopeId],member:m?(scopeId==='email'?m:m.quotas[scopeId]):null};
   }
-return { createState, user, group, project, recipient, membership, active, canManageOrganization, canEditGroupIdentity, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, archivePaymentBlockers, access, leaderCollaboration, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
+return { createState, user, group, project, recipient, membership, active, canManageOrganization, canEditGroupIdentity, isLead, canRemoveMember, canCancelOrganizationExit, organizationExitCancelReason, reservedExitSeats, canArchiveGroup, canHandleRemoval, canReadRemovalNotification, removalQueue, removalObjects, canReviewPayment, archivePaymentBlockers, access, leaderCollaboration, conversationAccess, conversationsForGroup, conversationRecipients, conversationSender, labelsForGroup, canManageLabels, initializeLegacyLabels, usesSharedFunds, balances, canReadFundLedger, fundLedger, act, clone, quotaScopes, quota };
 });
