@@ -93,3 +93,6 @@ td .actions,td .chip-list{flex-wrap:nowrap}.review-strip>.inline{flex-shrink:0}.
 @media(max-width:768px){.personal-work-modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .logistics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.logistics-metrics>div{border:1px solid var(--border-default);background:var(--bg-surface);border-radius:8px;padding:12px;min-width:0}.logistics-metrics dt,.logistics-metrics small{color:var(--text-secondary);font-size:12px}.logistics-metrics dd{font-size:22px;font-weight:650;line-height:1.4;margin:4px 0;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.logistics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip-list{display:flex;gap:4px;flex-wrap:wrap}
+[data-handoff-record][hidden]{display:none}
+[data-handoff-record] td small{display:block;margin-top:3px}

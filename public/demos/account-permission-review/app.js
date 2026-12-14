@@ -10,7 +10,7 @@
   const statusNames = {ACTIVE:'正常',PENDING:'待接受',EXPIRED:'已过期',FAILED:'邀请失败',ACCEPTED:'已接受',CANCELLED:'已取消',REMOVING:'移除处理中',REMOVED:'已移除',COMPLETED:'已完成',WAITING_FOR_PLAN:'待安排交接',PENDING_ASSIGNMENT:'待指定接收人',WAITING_FOR_TARGET:'等待接收人接受',READY:'接收人已就绪',PARTIAL:'部分组待处理',ARCHIVED:'已归档',DRAFT:'草稿',FORMAL:'正式单',SCHEDULED:'预约中',WAITING_REVIEW:'待组长审核',SCHEDULE_EXPIRED:'预约已逾期',PAID:'已支付',DELETED:'已删除'};
   const nav = [
     {label:'总览',items:[['dashboard','LayoutDashboard','使用情况']]},
-    {label:'组织管理',adminOnly:true,items:[['members','Users','组织成员'],['groups','Layers','业务组'],['policies','Settings2','全局策略'],['funds','Wallet','组织资金']]},
+    {label:'团队管理',adminOnly:true,items:[['members','Users','组织成员'],['handoffs','ArrowRightLeft','业务交接'],['groups','Layers','业务组'],['policies','Settings2','全局策略'],['funds','Wallet','组织资金']]},
     {label:'当前业务组',items:[['team','Users','本组管理']]},
     {label:'业务模块',items:[['email','Mail','邮件项目'],['resource','Folder','收藏夹'],['monitor','Video','内容监控'],['crm','Contact','CRM'],['payment','CreditCard','跨境支付'],['message','MessagesSquare','消息中心'],['search','Search','创作者搜索'],['logistics','ArrowRightLeft','物流追踪']]},
     {label:'记录与审阅',items:[['history','History','通知与记录'],['stories','ClipboardCheck','业务故事'],['review','ClipboardCheck','覆盖与待确认']]}
@@ -85,11 +85,11 @@
     a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
   }
   function title() { return nav.flatMap(n=>n.items).find(x=>x[0]===ui.page)?.[2] || '功能审阅'; }
-  function navigate(page) { if(page==='tasks'){page=admin()?'members':canSeeDashboard()?'dashboard':'history';if(page==='members')ui.memberStatus='progress';}if(page==='quota'){page='team';ui.teamTab='members';}ui.page=page;ui.project=null;ui.tab='objects';render();window.scrollTo(0,0); }
+  function navigate(page) { if(page==='tasks')page=admin()?'handoffs':canSeeDashboard()?'dashboard':'history';if(page==='quota'){page='team';ui.teamTab='members';}ui.page=page;ui.project=null;ui.tab='objects';render();window.scrollTo(0,0); }
   function render() {
     if(!group(ui.group) || group(ui.group).status!=='ACTIVE' || !active(ui.actor,ui.group)) ui.group=actor().memberships.find(m=>m.status==='ACTIVE' && group(m.groupId)?.status==='ACTIVE')?.groupId || '';
     if(ui.page==='dashboard')syncUsageContext();
-    const scope=D.pages[ui.page]?.scope||'业务模块';
+    const scope=ui.page==='handoffs'?'团队管理':D.pages[ui.page]?.scope||'业务模块';
     const a=actor(),m=member(ui.actor);
     $('#app').innerHTML=
       '<div class="review-strip"><div class="left">'+icon('ClipboardCheck')+'<strong>功能审阅 Demo</strong><span>独立模拟 · 所有数值为示例 · 修改仅在本次页面内生效</span></div><div class="inline">'+button('审阅清单','review',null,'')+button(icon('RotateCcw')+' 重置','reset',null,'')+'</div></div>'+
@@ -100,6 +100,7 @@
     window.ReviewApp={getState:()=>s,getUI:()=>ui,navigate,render,act:(type,payload)=>perform(type,payload)};
   }
   function pageSubtitle() {
+    if(ui.page==='handoffs')return '统一跟踪移出组织和移出业务组的交接进度。';
     const texts={dashboard:'按管理范围查看业务结果，按核算口径查看资源使用。',members:'维护组织成员与组织身份；移出组织影响该成员的所有组。',groups:'同页管理各组的成员身份和组配额，只读查看组策略；目标组不改变顶部业务组。',team:'当前业务组：'+gname(ui.group)+' · 成员与配额、业务交接及本组策略。',policies:'组织级策略统一生效；单个项目的协作在业务模块中设置。',funds:'组织钱包与部门资金分配；个人支付上限在本组管理的成员与配额中设置。',history:'模拟操作记录与完成通知，贯穿设置、协作和移交。',review:'逐项覆盖原 Input、补充遗留与本版待确认决策。',message:'当前组邮件会话、转交跟进与发送身份；标签来源筛选单独保留。',search:'联系与合作范围的增量筛选。'};
     if(ui.page==='dashboard'&&ui.usageView==='personal')return '当前业务组内，我正在负责、协作或跟进的工作。';
     return ui.page==='stories'?'八段业务历程：从加入团队到协作、人员变化与组织生命周期。':texts[ui.page] || '当前业务组：'+gname(ui.group)+' · 对象归组稳定，组织管理身份不默认授予业务权限。';
@@ -107,6 +108,7 @@
   function pageActions() {
     if(nav.find(sec=>sec.adminOnly&&sec.items.some(x=>x[0]===ui.page))&&!admin())return '';
     if(ui.page==='members')return button(icon('Plus')+' 邀请成员','invite',null,'primary',!admin(),'仅组织 Owner/Admin 可以邀请新成员');
+    if(ui.page==='handoffs')return goto('history','操作记录');
     if(ui.page==='dashboard'&&ui.usageView==='personal')return '';
     if(ui.page==='dashboard')return button(icon('RefreshCw')+(ui.usageHealth==='error'?' 重试':' 刷新'),'refreshUsage',null,'',!usageCanRefresh(),'仅更新示意读取时间，来源数据截至时间独立保留；不发送邮件或运行后台任务')+button(icon('Download')+(ui.usagePanel==='resources'?' 导出当前视图':' 导出当前模块'),'exportUsage',null,'',!usageCanExport(),'按当前筛选导出所选模块，不另建跨模块总览导出，不导出任务明细');
     if(ui.page==='review')return button(icon('Download')+' 导出审阅意见','exportReview',null,'primary');
@@ -122,7 +124,7 @@
       const archived=actor().memberships.some(m=>m.status==='ACTIVE'&&group(m.groupId)?.status==='ARCHIVED');
       return archived?notice('没有可开展业务的组','组逻辑删除后，有原对象权限的成员仍可查看历史，不可继续普通业务。本 Demo 未提供历史对象查看入口。','warning'):notice('没有有效业务组身份','删除组或退组后不能继续该组业务，请由组织管理者查看相关任务。','warning');
     }
-    const pages={dashboard:dashboard,members:membersPage,groups:groupsPage,team:teamPage,policies:policiesPage,quota:quotaPage,funds:fundsPage,history:historyPage,review:reviewPage,message:messagePage,search:searchPage,logistics:logisticsPage};
+    const pages={dashboard:dashboard,members:membersPage,handoffs:organizationHandoffsPage,groups:groupsPage,team:teamPage,policies:policiesPage,quota:quotaPage,funds:fundsPage,history:historyPage,review:reviewPage,message:messagePage,search:searchPage,logistics:logisticsPage};
     return pages[ui.page]?pages[ui.page]():modulePage();
   }
   function rulePanel(m) {
@@ -216,7 +218,7 @@
         const needsLead=h.mode==='later'&&groups.some(t=>t.status==='REMOVING'&&!t.archiveExempt&&t.objectCount>0&&!s.users.some(u=>E.isLead(s,u.id,t.groupId)));
         (arrange||needsLead?pending:progress).push(dashboardNoticeRow('data-dashboard-exit-plan',h.id,name(h.uid)+' '+tag('组织清退','orange'),
           esc(exitStatus(h))+(groups.length?' · '+done+' / '+groups.length+' 组已处理':'')+(needsLead?' · 待任命组长':''),
-          button(arrange?'安排交接':'查看进度','exitDrawer',h.id,'text')));
+          button(arrange?'安排交接':'查看进度','openOrganizationHandoff',h.id,'text')));
       });
       tasks.filter(t=>t.canTrack&&!t.organizationExit).forEach(t=>{
         const source=s.tasks.find(x=>x.id===t.taskId),hasLead=s.users.some(u=>E.isLead(s,u.id,t.groupId));
@@ -519,38 +521,90 @@
     const csv=[headings,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
     download('资源使用-'+usageViews[c.view]+'-'+(current?'当期':range?'期间':'累计')+'-模拟数据.csv','\ufeff'+csv,'text/csv;charset=utf-8');
   }
-  const memberLists=[['all','成员'],['pending','待交接'],['progress','交接中'],['done','已交接']];
-  const exitMemberList = h => !h||h.status==='CANCELLED'?'all':h.status==='COMPLETED'?'done':h.status==='WAITING_FOR_PLAN'?'pending':'progress';
+  const handoffLists=[['pending','待交接'],['progress','交接中'],['done','已交接']];
+  const exitMemberList = h => !h||h.status==='CANCELLED'?null:h.status==='COMPLETED'?'done':h.status==='WAITING_FOR_PLAN'?'pending':'progress';
+  const groupHandoffList = t => !t||t.organizationExit||t.supersededBy?null:t.status==='COMPLETED'?'done':t.status==='REMOVING'?'progress':null;
   function followMemberExit(type,payload,result){
-    if(ui.page!=='members')return;
     const hid=type==='startOrganizationExit'?result.handoffId:type==='cancelOrganizationExit'?payload.handoffId:
       ['acceptInvite','cancelInvite','simulateInviteOutcome'].includes(type)?s.invites.find(i=>i.id===payload.inviteId)?.handoffId:null;
-    if(hid)ui.memberStatus=exitMemberList(s.handoffs.find(h=>h.id===hid));
+    if(hid)ui.handoffList=exitMemberList(s.handoffs.find(h=>h.id===hid))||'pending';
+    if(type==='startOrganizationExit'&&hid&&ui.page==='members')clearHandoffFilters();
+    if(type==='removeMembership'&&!payload.organizationExit)ui.handoffList=groupHandoffList(s.tasks.find(t=>t.id===result.taskId))||'progress';
+    if(type==='completeRemoval'&&ui.page==='handoffs'){
+      const t=s.tasks.find(t=>t.id===payload.taskId);
+      const list=t?.handoffId?exitMemberList(s.handoffs.find(h=>h.id===t.handoffId)):groupHandoffList(t);
+      if(list)ui.handoffList=list;
+    }
+  }
+  function clearHandoffFilters(){
+    Object.assign(ui,{handoffScope:'all',handoffGroup:'all',handoffQuery:''});
+  }
+  function openHandoffRecord(scope,id){
+    if(!admin())return toast('需要组织管理权限',false);
+    const org=scope==='organization',record=(org?s.handoffs:s.tasks).find(r=>r.id===id);
+    const list=org?exitMemberList(record):groupHandoffList(record);
+    if(!list)return toast('记录已结束或不再单独办理',false);
+    if($('#dialog').open)$('#dialog').close();
+    clearHandoffFilters();
+    ui.handoffList=list;
+    navigate('handoffs');
+    $('[data-handoff-record="'+CSS.escape(id)+'"]')?.scrollIntoView({block:'nearest'});
+    return org?exitDrawer(id):groupRemovalProgress(id);
+  }
+  function filterHandoffRows() {
+    const query=(ui.handoffQuery||'').trim().toLowerCase();
+    let matched=false;
+    document.querySelectorAll('[data-handoff-record]').forEach(row=>{
+      row.hidden=!row.dataset.handoffSearch.includes(query);
+      if(!row.hidden)matched=true;
+    });
+    $('#handoff-empty').hidden=matched;
+  }
+  function organizationHandoffsPage(){
+    const list=ui.handoffList||'pending',scope=ui.handoffScope||'all',gid=ui.handoffGroup||'all';
+    const entries=[...s.handoffs.filter(h=>exitMemberList(h)===list).map(h=>({record:h,scope:'organization',groups:h.groupIds})),
+      ...s.tasks.filter(t=>groupHandoffList(t)===list).map(t=>({record:t,scope:'group',groups:[t.groupId]}))]
+      .filter(e=>(scope==='all'||e.scope===scope)&&(gid==='all'||e.groups.includes(gid)))
+      .sort((a,b)=>(b.record.initiatedAt||'').localeCompare(a.record.initiatedAt||''));
+    const query=ui.handoffQuery||'',normalized=query.trim().toLowerCase();
+    let matched=false;
+    const rows=entries.map(e=>{
+      const h=e.record,u=user(h.uid),org=e.scope==='organization';
+      const text=org?list==='done'?exitStatus(h):memberExitStatus(h):groupRemovalStatus(h);
+      const label=list==='done'?'查看结果':org&&list==='pending'&&canArrangeExit(h.uid)?h.lastInviteFailure?'重新安排交接':'安排交接':'查看进度';
+      const actions=(org&&list==='pending'&&E.canCancelOrganizationExit(s,ui.actor,h.id)?button('撤销移除','cancelOrganizationExit',h.id,'text'):'')+
+        button(label,org?'exitDrawer':'groupRemovalProgress',h.id,'text');
+      const search=(u.name+' '+u.email).toLowerCase();
+      const visible=search.includes(normalized);
+      matched||=visible;
+      return '<tr data-handoff-record="'+esc(h.id)+'" data-handoff-scope="'+e.scope+'" data-handoff-search="'+esc(search)+'"'+(org?' data-exit-plan="'+esc(h.id)+'"':'')+(visible?'':' hidden')+'><td>'+person(u)+'</td><td>'+name(h.initiatedBy)+'<small>'+usageTime(h.initiatedAt)+'</small></td><td>'+ (org?'移出组织':'移出业务组')+'</td><td><div class="chip-list">'+e.groups.map(gid=>tag(group(gid)?.name||'未知组','outline')).join('')+'</div></td><td>'+tag(text,list==='done'?'green':'outline')+(h.lastInviteFailure?'<small>上次'+esc(h.lastInviteFailure.reason)+'</small>':'')+'</td><td><div class="actions">'+actions+'</div></td></tr>';
+    });
+    return '<section class="section" data-organization-handoffs><div class="tabbar" role="group" aria-label="业务交接状态">'+handoffLists.map(([id,label])=>'<button type="button" data-member-list="'+id+'" aria-pressed="'+(id===list)+'" class="'+(id===list?'active':'')+'">'+label+'</button>').join('')+'</div>'+
+      '<div class="filterbar"><select id="handoff-scope" aria-label="移出范围">'+options([{id:'all',name:'全部移出范围'},{id:'organization',name:'移出组织'},{id:'group',name:'移出业务组'}],scope)+'</select>'+
+      '<select id="handoff-group" aria-label="涉及业务组">'+options([{id:'all',name:'全部业务组'},...s.groups],gid)+'</select>'+
+      '<input id="handoff-query" type="search" aria-label="搜索交接成员" placeholder="姓名或邮箱" value="'+esc(query)+'"></div>'+
+      (rows.length?table(['成员','发起人 / 时间','移出范围','涉及业务组','状态','操作'],rows):'')+
+      '<div id="handoff-empty"'+(matched?' hidden':'')+'>'+empty('暂无符合条件的交接记录。')+'</div></section>';
   }
   function membersPage() {
-    const list=admin()?ui.memberStatus||'all':'all';
-    const people=list==='all'?s.users.filter(u=>!['REMOVING','REMOVED'].includes(u.status)&&(admin()||u.id===ui.actor||u.memberships.some(m=>lead(m.groupId)))).map(u=>({u,h:null})):
-      s.handoffs.filter(h=>exitMemberList(h)===list).map(h=>({u:user(h.uid),h})).filter(({u})=>u);
+    const people=s.users.filter(u=>!['REMOVING','REMOVED'].includes(u.status)&&(admin()||u.id===ui.actor||u.memberships.some(m=>lead(m.groupId))));
     const activeCount=s.users.filter(u=>u.status==='ACTIVE').length;
     const pendingCount=s.invites.filter(i=>i.status==='PENDING').length;
     const reserved=E.reservedExitSeats(s),remaining=Math.max(0,s.organization.seatLimit-activeCount-pendingCount-reserved);
     return (!admin()?notice('当前为组内查看视角','组长不维护成员关系；配额是否可配置由组织委派策略决定。'):'')+
       '<div class="stats" id="member-seat-summary" aria-label="组织席位统计">'+stat('总席位上限',n(s.organization.seatLimit),'示例组织总名额')+stat('有效成员数',n(activeCount),'包含组织 Owner')+stat('待接受邀请数',n(pendingCount),'已占用席位')+stat('剩余可邀请名额',n(remaining),'已扣除有效成员、待接受邀请及清退任务保留的 '+n(reserved)+' 个席位')+'</div>'+
-      (admin()?'<div class="tabbar" role="group" aria-label="组织成员与清退列表">'+memberLists.map(([id,label])=>'<button type="button" data-member-list="'+id+'" aria-pressed="'+(id===list)+'" class="'+(id===list?'active':'')+'">'+label+'</button>').join('')+'</div>':'')+
       '<div class="filterbar"><input data-search="member-row" placeholder="搜索姓名或邮箱" aria-label="搜索成员"><select id="member-group" aria-label="成员组筛选"><option value="all">全部业务组</option>'+options(s.groups,'')+'</select></div>'+
-      (people.length?table(['账号','组织身份','业务组','当前状态','账号操作'],people.map(({u,h})=>{
-        const groups=h?.groupIds||u.memberships.filter(m=>m.status!=='REMOVED').map(m=>m.groupId);
-        const action=list==='done'?'查看结果':h?.status==='WAITING_FOR_PLAN'&&canArrangeExit(u.id)?h.lastInviteFailure?'重新安排交接':'安排交接':'查看进度';
-        const next=h?button(action,'exitDrawer',h.id,'text'):u.status==='ACTIVE'?button('组关系','membership',u.id,'text',!E.canEditGroupIdentity(s,ui.actor,u.id))+button('组织身份','orgRole',u.id,'text',actor().orgRole!=='owner'||u.orgRole==='owner')+button('移出组织','organizationExit',u.id,'text',!canArrangeExit(u.id),'Owner 可操作；Admin 需获权且不能移除 Owner 或其他 Admin'):'';
-        const state=list==='done'?exitStatus(h):h?memberExitStatus(h):statusNames[u.status];
-        return '<tr class="member-row" data-member-uid="'+esc(u.id)+'" data-member-status="'+esc(u.status)+'" '+(h?'data-exit-plan="'+esc(h.id)+'" ':'')+'data-query="'+esc(u.name+' '+u.email)+'" data-groups="'+esc(groups.join(','))+'"><td>'+person(u)+'</td><td>'+tag(orgNames[u.orgRole],u.orgRole==='owner'?'orange':u.orgRole==='admin'?'blue':'')+'</td><td><div class="chip-list">'+groups.map(gid=>{const m=member(u.id,gid);return tag(group(gid)?.name+(m&&list!=='done'?' / '+m.role+(!h&&m.status==='REMOVING'?' · 退组中':''):''));}).join('')+'</div></td><td>'+tag(state,list==='done'?'green':h?'orange':'outline')+(h?.lastInviteFailure?'<small>上次'+esc(h.lastInviteFailure.reason)+'</small>':'')+'</td><td><div class="actions">'+next+'</div></td></tr>';
-      })):empty('暂无'+memberLists.find(([id])=>id===list)[1]+'记录'))+
+      (people.length?table(['账号','组织身份','业务组','当前状态','账号操作'],people.map(u=>{
+        const groups=u.memberships.filter(m=>m.status!=='REMOVED');
+        const next=u.status==='ACTIVE'?button('组关系','membership',u.id,'text',!E.canEditGroupIdentity(s,ui.actor,u.id))+button('组织身份','orgRole',u.id,'text',actor().orgRole!=='owner'||u.orgRole==='owner')+button('移出组织','organizationExit',u.id,'text',!canArrangeExit(u.id),'Owner 可操作；Admin 需获权且不能移除 Owner 或其他 Admin'):'';
+        return '<tr class="member-row" data-member-uid="'+esc(u.id)+'" data-query="'+esc(u.name+' '+u.email)+'" data-groups="'+esc(groups.map(m=>m.groupId).join(','))+'"><td>'+person(u)+'</td><td>'+tag(orgNames[u.orgRole],u.orgRole==='owner'?'orange':u.orgRole==='admin'?'blue':'')+'</td><td><div class="chip-list">'+groups.map(m=>tag(group(m.groupId)?.name+' / '+m.role+(m.status==='REMOVING'?' · 退组中':''))).join('')+'</div></td><td>'+tag(statusNames[u.status],'outline')+'</td><td><div class="actions">'+next+'</div></td></tr>';
+      })):empty('暂无成员。'))+
       (actor().orgRole==='owner'?'<div class="bulk-actions">'+button('转让组织所有权','transferOrgOwner',null,'')+'<span class="form-hint">不会转交项目 Owner 或改变组身份</span></div>':'')+
       '<div class="table-footer"><span>组织身份不替代组内身份；移出组织后立即失去全部业务权限</span><span>'+people.length+' 人</span></div>'+
       notice('到期冻结与激活 · 仅规则示意','到期后非组织 Owner 冻结，仍可登录、切组并按原权限查看历史，不能参与业务。Owner 按当前子账号名额选择激活，续费不自动解冻。本 Demo 不改变成员状态。')+
 
       notice('加入组织须为无关联账号','不支持暂停组织或离职后自动恢复原企业。注销中间态不算已注销，Owner 不能加入他企；须先转让所有权并完成退出，或完成不可恢复注销。不同组织之间不转移业务数据。本 Demo 只说明资格，不模拟跨组织状态机。')+
-      section('邀请记录',notice('待接受邀请不支持编辑','如需修改目标组或身份，请撤销后重新邀请。待接受邀请仍占用席位。')+(s.invites.length?table(['邮箱','目标组','状态','操作'],s.invites.map(v=>'<tr data-invite-id="'+esc(v.id)+'"><td>'+esc(v.email)+(v.handoffId?'<small>离职接替邀请</small>':'')+'</td><td>'+(v.groupIds||[v.groupId]).map(gname).join('、')+'</td><td>'+tag(statusNames[v.status],v.status==='PENDING'?'orange':v.status==='ACCEPTED'?'green':'outline')+(v.reason?'<small>'+esc(v.reason)+'</small>':'')+'</td><td>'+button('模拟接受','acceptInvite',v.id,'text',v.status!=='PENDING'||!admin())+button('撤销','cancelInvite',v.id,'text',v.status!=='PENDING'||!admin())+(v.handoffId&&v.status==='PENDING'&&admin()?button('模拟失效','inviteOutcome',v.id,'text'):'')+'</td></tr>')):empty('暂无邀请；可以邀请一个虚构邮箱，体验接受和席位校验。')));
+      section('邀请记录',notice('待接受邀请不支持编辑','如需修改目标组或身份，请撤销后重新邀请。待接受邀请仍占用席位。')+(s.invites.length?table(['邮箱','目标组','状态','操作'],s.invites.map(v=>'<tr data-invite-id="'+esc(v.id)+'"><td>'+esc(v.email)+(v.handoffId?'<small>离职接替邀请</small>':'')+'</td><td>'+(v.groupIds||[v.groupId]).map(gname).join('、')+'</td><td>'+tag(statusNames[v.status],v.status==='PENDING'?'orange':v.status==='ACCEPTED'?'green':'outline')+(v.reason?'<small>'+esc(v.reason)+'</small>':'')+'</td><td>'+button('模拟接受','acceptInvite',v.id,'text',v.status!=='PENDING'||!admin())+button('撤销','cancelInvite',v.id,'text',v.status!=='PENDING'||!admin())+(v.handoffId&&v.status==='PENDING'&&admin()?button('模拟失效','inviteOutcome',v.id,'text'):'')+(v.handoffId&&exitMemberList(s.handoffs.find(h=>h.id===v.handoffId))?button('查看交接','openOrganizationHandoff',v.handoffId,'text'):'')+'</td></tr>')):empty('暂无邀请；可以邀请一个虚构邮箱，体验接受和席位校验。')));
   }
   function groupsPage() {
     const visible=s.groups.filter(g=> (admin() || active(ui.actor,g.id)) && (ui.showArchived || g.status==='ACTIVE'));
@@ -567,7 +621,7 @@
     const rows=ms.map(({u,m})=>{
       const task=m.status==='REMOVING'&&removals.find(t=>t.uid===u.id&&t.status==='REMOVING');
       const exit=!task&&m.status==='REMOVING'&&openExit(u.id);
-      const controls=task?button('查看退组进度','groupRemovalProgress',task.id,'text'):exit?button('查看组织清退进度','exitDrawer',exit.id,'text'):button(m.role==='T2'?'设为组员':'设为组长','setRole',u.id+'|'+g.id+'|'+(m.role==='T2'?'T3':'T2'),'text',!E.canEditGroupIdentity(s,ui.actor,u.id)||m.status!=='ACTIVE'||g.status!=='ACTIVE')+(g.isDefault?tag('全员固定','outline'):button('移出本组','removeMembership',u.id+'|'+g.id,'text',m.status!=='ACTIVE'||g.status!=='ACTIVE'||!E.canRemoveMember(s,ui.actor,u.id,g.id),'Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'));
+      const controls=task?button('查看退组进度','openGroupHandoff',task.id,'text'):exit?button('查看组织清退进度','openOrganizationHandoff',exit.id,'text'):button(m.role==='T2'?'设为组员':'设为组长','setRole',u.id+'|'+g.id+'|'+(m.role==='T2'?'T3':'T2'),'text',!E.canEditGroupIdentity(s,ui.actor,u.id)||m.status!=='ACTIVE'||g.status!=='ACTIVE')+(g.isDefault?tag('全员固定','outline'):button('移出本组','removeMembership',u.id+'|'+g.id,'text',m.status!=='ACTIVE'||g.status!=='ACTIVE'||!E.canRemoveMember(s,ui.actor,u.id,g.id),'Owner 可操作；Admin 需由 Owner 开启“Admin 可移除成员”'));
       return '<tr data-group-member-uid="'+esc(u.id)+'"'+(task?' data-removal-task="'+esc(task.id)+'"':'')+'><td>'+person(u)+'</td><td>'+tag(m.role==='T2'?'组长':'组员')+'</td><td>'+tag(task?'移出处理中':exit?'组织清退中':statusNames[m.status],m.status==='REMOVING'?'orange':'')+'</td><td><div class="actions">'+controls+'</div></td></tr>';
     });
     const activeMembers=ms.filter(x=>active(x.u.id,g.id)),leaderCount=activeMembers.filter(x=>x.m.role==='T2').length;
@@ -578,7 +632,7 @@
   }
   function groupRemovalHistory(tasks) {
     const ended=tasks.filter(t=>['CANCELLED','COMPLETED'].includes(t.status)).reverse();
-    return ended.length?'<details class="group-help"><summary>本组移除历史 · '+ended.length+'</summary>'+table(['成员','结果','操作'],ended.map(t=>'<tr><td>'+name(t.uid)+'</td><td>'+tag(groupRemovalStatus(t))+'</td><td>'+button('查看记录','groupRemovalProgress',t.id,'text')+'</td></tr>'))+'</details>':'';
+    return ended.length?'<details class="group-help"><summary>本组移除历史 · '+ended.length+'</summary>'+table(['成员','结果','操作'],ended.map(t=>'<tr><td>'+name(t.uid)+'</td><td>'+tag(groupRemovalStatus(t))+'</td><td>'+button('查看记录',groupHandoffList(t)?'openGroupHandoff':'groupRemovalProgress',t.id,'text')+'</td></tr>'))+'</details>':'';
   }
   function groupRemovalStatus(t) {
     if(t.status==='CANCELLED')return '已撤销';
@@ -598,10 +652,9 @@
       if((t.archiveExempt||!objects.length)&&canRemoveMembers())actions+=button('确认结束关系','completeRemoval',id,'');
       else if(E.canHandleRemoval(s,ui.actor,t))actions+=button('以组长身份处理','handoffContext',id,'');
       else if(objects.length&&!t.archiveExempt&&!s.users.some(u=>E.isLead(s,u.id,t.groupId)))actions+=button('安排组长','manageGroup',t.groupId,'');
-      if(canRemoveMembers()&&group(t.groupId)?.status==='ACTIVE')actions+=button('撤销本组移除','cancelRemoval',id,'text');
     }
-    const summary=t.status==='CANCELLED'?'本次移除已撤销，未执行资产移交。':t.archiveExempt?'本组业务免交接，原责任和资金历史保留。':pending?'该成员已不能在目标组开展业务；其他组和组织席位不受影响。':'本次目标组关系已结束，不改变组织身份及其他组关系。';
-    dialog('退组进度 · '+name(t.uid),'<div class="scope-context"><strong>'+gname(t.groupId)+'</strong>'+tag(status,pending?'orange':'outline')+'</div><p>'+summary+'</p><p>发起时关联对象：'+n(t.objectCount)+' 个</p>'+detail+(actions?'<div class="actions">'+actions+'</div>':''));
+    const summary=t.status==='CANCELLED'?'本次移除已撤销，未执行资产移交。':t.archiveExempt?'本组业务免交接，原责任和资金历史保留。':pending?'该成员已不能在目标组开展业务；本次移出不可撤销，其他组和组织席位不受影响。':'本次目标组关系已结束，不改变组织身份及其他组关系。';
+    dialog('退组进度 · '+name(t.uid),'<div class="scope-context"><strong>'+gname(t.groupId)+'</strong>'+(pending?tag('交接中','orange'):'')+tag(status,pending?'orange':'outline')+'</div><p>'+summary+'</p><p>发起时关联对象：'+n(t.objectCount)+' 个</p>'+detail+(actions?'<div class="actions">'+actions+'</div>':''));
     $('#dialog').classList.add('exit-drawer');
   }
   function groupPolicies(g,readonly) {
@@ -629,7 +682,7 @@
     }));
   }
   function policiesPage() {
-    const specs=[['adminRemoveMembers','Admin 可移除成员','仅组织 Owner 可配置，默认关闭。开启后 Admin 可移出组织或单组，并在组织清退中指定一个接收人整体接替；提交或接受邀请后系统自动移交。可撤销未完成的单组移除、窗口期内的组织清退，或结束无业务项关系，不授予日常业务明细、逐项目改派或个人调额权。',true],['adminArchiveGroups','Admin 可删除组','仅组织 Owner 可配置，默认关闭。开启后 Admin 可二次确认逻辑删除非默认业务组；余额须人工清理至零，资金阻塞项须先处理；不提供物理销毁或自助恢复。',true],['t2Collaborator','组长协作：默认勾选','适用对象默认授予有效同组组长普通读写。名单维护人可按对象取消或恢复，不含额外能力；CRM 不适用。'],['t2CollaboratorLocked','组长协作：不可取消','仅在默认勾选开启时可用。开启后强制勾选；解除锁定后沿用该对象此前保存的选择。'],['t2Quota','允许组长管理本组成员配额','默认开启。有效组长可调整自己与其他本组成员的个人上限，但不能修改组上限。'],['paymentSensitive','正式支付单同组只读可查看敏感信息','仅在正式单的同组固定只读范围内生效；草稿不因此向全组公开。']];
+    const specs=[['adminRemoveMembers','Admin 可移除成员','仅组织 Owner 可配置，默认关闭。开启后 Admin 可移出组织或单组，并在组织清退中指定一个接收人整体接替；提交或接受邀请后系统自动移交。可撤销窗口期内的组织清退，或结束无业务项关系，不授予日常业务明细、逐项目改派或个人调额权。',true],['adminArchiveGroups','Admin 可删除组','仅组织 Owner 可配置，默认关闭。开启后 Admin 可二次确认逻辑删除非默认业务组；余额须人工清理至零，资金阻塞项须先处理；不提供物理销毁或自助恢复。',true],['t2Collaborator','组长协作：默认勾选','适用对象默认授予有效同组组长普通读写。名单维护人可按对象取消或恢复，不含额外能力；CRM 不适用。'],['t2CollaboratorLocked','组长协作：不可取消','仅在默认勾选开启时可用。开启后强制勾选；解除锁定后沿用该对象此前保存的选择。'],['t2Quota','允许组长管理本组成员配额','默认开启。有效组长可调整自己与其他本组成员的个人上限，但不能修改组上限。'],['paymentSensitive','正式支付单同组只读可查看敏感信息','仅在正式单的同组固定只读范围内生效；草稿不因此向全组公开。']];
     return notice('Admin 全组织管理，敏感动作单独授权','Admin 可邀请成员、创建和管理组，可调整本人的组关系与组内角色，其他 Admin 的组关系和角色仅 Owner 可调。移除成员与删除组分别受 Owner 专属开关限制；组织管理不自动获得业务权限。')+
       specs.map(x=>'<div class="setting-row"><div><h2>'+x[1]+'</h2><p>'+x[2]+'</p></div>'+toggle(x[0],s.policies[x[0]],!admin()||x[3]&&actor().orgRole!=='owner'||x[0]==='t2CollaboratorLocked'&&!s.policies.t2Collaborator,x[1])+'</div>').join('')+
       section('不可配置的硬边界','<div class="chip-list">'+['无跨组协作','组织管理不自动授予业务写入','附加能力按模块判断','已有资金责任快照不改写'].map(x=>tag(x,'outline')).join('')+'</div>')+
@@ -1145,9 +1198,9 @@
   function organizationExitForm(uid) {
     const u=user(uid);
     if(!u||!canArrangeExit(uid)||u.status!=='ACTIVE')return toast('仅组织 Owner 或获权 Admin 可清退此有效成员',false);
-    dialog('将 '+name(uid)+' 移出组织？',notice('确认后立即停用组织及各组业务权限','本步不选择移交路径或接收人。数据留在原组，不通知组长；随后可立即安排交接，也可稍后从组织成员列表继续。','warning')+notice('待安排期间可撤销','原席位保留，有权管理者可整单撤销。任何交接方式提交生效后不可撤销，包括各组长分办。'),()=>{
+    dialog('将 '+name(uid)+' 移出组织？',notice('确认后立即停用组织及各组业务权限','本步不选择移交路径或接收人。数据留在原组，不通知组长；随后可立即安排交接，也可稍后从「团队管理 → 业务交接」继续。','warning')+notice('待安排期间可撤销','原席位保留，有权管理者可整单撤销。任何交接方式提交生效后不可撤销，包括各组长分办。'),()=>{
       const result=perform('startOrganizationExit',{uid,mode:'unassigned'},true);
-      if(result.ok){const row=$('[data-member-uid="'+CSS.escape(uid)+'"]');row?.querySelector('[data-action="exitDrawer"]')?.focus();}
+      if(result.ok)$('[data-page="handoffs"]')?.focus();
     },'确认移出组织');
   }
   function arrangeExitForm(uid) {
@@ -1161,7 +1214,7 @@
   function removeMemberForm(uid,gid) {
     if(!canRemoveMembers())return toast('仅 Owner 或获 Owner 授权的 Admin 可发起本组移除',false);
     if(group(gid)?.isDefault)return toast('默认组面向全员，不能单独移出成员',false);
-    dialog('将 '+name(uid)+' 移出 '+gname(gid),notice('组织管理者移出单个组','仅影响 '+gname(gid)+' 的组关系，不是移出组织；组织成员身份和其他组关系不变。','warning')+'<dl class="definition"><dt>操作者身份</dt><dd>组织 Owner/Admin</dd><dt>目标成员</dt><dd>'+name(uid)+'</dd><dt>来源组</dt><dd>'+gname(gid)+'</dd><dt>后续处理</dt><dd>进入 REMOVING 立即失去本组业务资格；数据暂不移动。本组组长安排业务交接，系统随后结束关系。完成前仅组织管理者可撤销。</dd></dl>'+notice('默认组关系保留','即使这是最后一个非默认组，也不必安排新组。项目仍在原组，由原组办理交接。')+notice('这里不指定业务接收人','本组组长稍后处理业务；无组长且有业务交接项时等待任命业务负责人，无业务项时组织管理者可直接确认结束。'),()=>{const r=perform('removeMembership',{uid,groupId:gid},true);if(r.ok){ui.managedGroup=gid;ui.orgGroupTab='members';navigate('groups');}},'确认移出本组');
+    dialog('将 '+name(uid)+' 移出 '+gname(gid),notice('组织管理者移出单个组','仅影响 '+gname(gid)+' 的组关系，不是移出组织；组织成员身份和其他组关系不变。','warning')+'<dl class="definition"><dt>操作者身份</dt><dd>组织 Owner/Admin</dd><dt>目标成员</dt><dd>'+name(uid)+'</dd><dt>来源组</dt><dd>'+gname(gid)+'</dd><dt>后续处理</dt><dd>进入 REMOVING 立即失去本组业务资格；数据暂不移动。本组组长安排业务交接，系统随后结束关系。确认移出即进入交接中，不可撤销。</dd></dl>'+notice('默认组关系保留','即使这是最后一个非默认组，也不必安排新组。项目仍在原组，由原组办理交接。')+notice('这里不指定业务接收人','本组组长稍后处理业务；无组长且有业务交接项时等待任命业务负责人，无业务项时组织管理者可直接确认结束。'),()=>{const r=perform('removeMembership',{uid,groupId:gid},true);if(r.ok){clearHandoffFilters();navigate('handoffs');}},'确认移出本组');
   }
   function updateHandoffPreview() {
     const box=$('#handoff-memberships'),form=$('#dialog-form');if(!box||!form)return;
@@ -1332,7 +1385,7 @@
     if(action==='teamPolicies'){if(!lead())return toast('仅本组有效组长可进入本组策略',false);ui.teamTab='policies';return navigate('team');}
     if(action==='review')return navigate('review');
     if(action==='objects'){ui.tab='objects';return render();}
-    if(action==='reset')return dialog('重置全部模拟数据',notice('本次操作和审阅意见将清空','可先从功能审阅页导出意见；重置不会影响任何真实系统。','warning'),()=>{s=E.createState({pendingRemoval:true});Object.assign(ui,{actor:'u-owner',group:'g-growth',project:null,tab:'objects',conversationFilter:'chat',conversationId:null,reviews:{},notes:{},lastResult:null,probe:null,quotaGroup:null,personalPanel:'work',workModule:'email',workRole:null,dashboardUser:'all',dashboardGroup:'all',startDate:'2026-10-01',endDate:'2026-10-31',usageProject:'all',usageExpanded:[],usageRefreshedAt:null,usageReportMode:'summary',usageReportProject:null,usageTrendPoint:null,resourceQuery:'',resourceCategory:'all',resourceFocus:'all',metric:'sent',usageView:null,usagePanel:'business',usageDomain:'email',usageRank:'sent',resourcePeriod:'current',resourceBreakdown:'groups',usageHealth:'normal',reviewFilter:'all',showArchived:false,labelScopes:{},contactScope:'team',dismissedTopups:{},fundLedgerScope:'all'});$('#dialog').close();render();toast('模拟数据已重置');},'重置');
+    if(action==='reset')return dialog('重置全部模拟数据',notice('本次操作和审阅意见将清空','可先从功能审阅页导出意见；重置不会影响任何真实系统。','warning'),()=>{s=E.createState({pendingRemoval:true});Object.assign(ui,{actor:'u-owner',group:'g-growth',project:null,tab:'objects',conversationFilter:'chat',conversationId:null,reviews:{},notes:{},lastResult:null,probe:null,quotaGroup:null,personalPanel:'work',workModule:'email',workRole:null,dashboardUser:'all',dashboardGroup:'all',startDate:'2026-10-01',endDate:'2026-10-31',usageProject:'all',usageExpanded:[],usageRefreshedAt:null,usageReportMode:'summary',usageReportProject:null,usageTrendPoint:null,resourceQuery:'',resourceCategory:'all',resourceFocus:'all',metric:'sent',usageView:null,usagePanel:'business',usageDomain:'email',usageRank:'sent',resourcePeriod:'current',resourceBreakdown:'groups',usageHealth:'normal',reviewFilter:'all',showArchived:false,labelScopes:{},contactScope:'team',dismissedTopups:{},fundLedgerScope:'all',handoffList:'pending'});clearHandoffFilters();$('#dialog').close();render();toast('模拟数据已重置');},'重置');
     if(action==='selectConversation'){ui.conversationId=id;return render();}
     if(action==='conversationAssignments')return conversationAssignmentsDialog(id);
     if(action==='clearConversationAssignments')return confirmAction('移除全部转交跟进人',notice('恢复未来 Owner 提醒','不改变邮件项目 Owner 或协作名单，不回补历史未读；原转交人若无其他有效来源，将失去本会话访问。'),'setConversationAssignments',{conversationId:id,uids:[]},'确认移除全部');
@@ -1433,6 +1486,8 @@
     }
     if(action==='exitDrawer')return exitDrawer(id);
     if(action==='groupRemovalProgress')return groupRemovalProgress(id);
+    if(action==='openOrganizationHandoff')return openHandoffRecord('organization',id);
+    if(action==='openGroupHandoff')return openHandoffRecord('group',id);
     if(action==='arrangeExit')return arrangeExitForm(id);
     if(action==='cancelOrganizationExit'){
       const reason=E.organizationExitCancelReason(s,ui.actor,id);if(reason)return toast(reason,false);
@@ -1447,10 +1502,7 @@
       const task=E.removalQueue(s,ui.actor).find(t=>t.taskId===id&&t.canTrack);
       if(!task)return toast('待办已结束或当前无组织管理权限',false);
       const source=s.tasks.find(t=>t.id===id);
-      if(source?.handoffId)return exitDrawer(source.handoffId);
-      if(!source)return;
-      ui.managedGroup=source.groupId;ui.orgGroupTab='members';if(group(source.groupId)?.status==='ARCHIVED')ui.showArchived=true;navigate('groups');
-      $('[data-removal-task="'+CSS.escape(id)+'"] [data-action="groupRemovalProgress"]')?.focus();return groupRemovalProgress(id);
+      if(source)return source.handoffId?openHandoffRecord('organization',source.handoffId):openHandoffRecord('group',id);
     }
     if(action==='dashboardPaymentReview'){
       const open=()=>{
@@ -1481,7 +1533,6 @@
       if(ui.page==='crm'){ui.tab='settings';render();return $('#creator-labels')?.scrollIntoView({block:'start'});}
       return dialog('达人标签管理 · '+gname(ui.group),labelManager('creator'));
     }
-    if(action==='cancelRemoval')return confirmAction('撤销退组',notice('尚未发生资产移交','恢复原组身份，不执行逆向项目迁移。'),'cancelRemoval',{taskId:id},'确认撤销');
     if(['taskDetail','completeRemoval','completeGroupHandoff'].includes(action)){
       const t=s.tasks.find(x=>x.id===id);if(!t)return;
       const business=ui.page==='team'&&lead(t.groupId),objects=E.removalObjects(s,t),editing=action==='completeGroupHandoff',h=s.handoffs.find(h=>h.id===t.handoffId),whole=h&&h.mode!=='later';
@@ -1491,7 +1542,7 @@
       const candidates=editing?uoptions(t.groupId,'',t.uid):'';
       const projectReceiver=editing&&objects.some(p=>p.ownerId===t.uid)?field('项目接收人',select('targetId','<option value="">请选择同组接收人</option>'+candidates),true):'';
       const crmReceiver=editing&&objects.some(p=>p.module==='crm'&&p.assigneeId===t.uid)?field('CRM 对接人',select('crmTargetId','<option value="">置为未分配</option>'+candidates),true):'';
-      return dialog(editing?'本组业务交接':action==='completeRemoval'?'确认结束关系':'移交影响摘要',notice(name(t.uid)+' · '+gname(t.groupId),(t.organizationExit?(editing?'提交本组交接后，整次组织清退将不可撤销。':'组子任务不能单独撤销。整次清退能否撤销，以组织侧接手安排为准。'):t.archiveExempt?'删除组不可自行恢复，不能恢复为有效组关系。':'单组移除完成前，仅 Owner/Admin 可撤销。')+' 本组组长只安排业务，系统按原决定结束成员关系。')+detail+notice('保留历史责任','业务组、原创建者、用量与既有资金承担快照不改写。真实任务快照、分页及异步重试不在本地模拟执行。')+projectReceiver+crmReceiver,editing?v=>perform('completeGroupHandoff',{taskId:id,targetId:v.targetId||null,crmTargetId:v.crmTargetId||null},true):action==='completeRemoval'?()=>perform('completeRemoval',{taskId:id},true):null,editing?'确认本组交接':'确认结束关系');
+      return dialog(editing?'本组业务交接':action==='completeRemoval'?'确认结束关系':'移交影响摘要',notice(name(t.uid)+' · '+gname(t.groupId),(t.organizationExit?'组织清退分办生效时已不可撤销，组子任务也不能单独撤销。':t.archiveExempt?'删除组不可自行恢复，不能恢复为有效组关系。':'单组移出已进入交接中，不可撤销。')+' 本组组长只安排业务，系统按原决定结束成员关系。')+detail+notice('保留历史责任','业务组、原创建者、用量与既有资金承担快照不改写。真实任务快照、分页及异步重试不在本地模拟执行。')+projectReceiver+crmReceiver,editing?v=>perform('completeGroupHandoff',{taskId:id,targetId:v.targetId||null,crmTargetId:v.crmTargetId||null},true):action==='completeRemoval'?()=>perform('completeRemoval',{taskId:id},true):null,editing?'确认本组交接':'确认结束关系');
     }
     if(action==='asOwner'){ui.actor=id==='resource'?'u-editor':'u-member';ui.group='g-growth';ui.project=null;return render();}
     if(action==='createProject'&&id==='crm'){
@@ -1559,7 +1610,7 @@
     if(el.dataset.storyTarget){const [storyId,page]=el.dataset.storyTarget.split('|');ui.storyId=storyId;return navigate(page);}
     if(el.dataset.storyPage)return navigate(el.dataset.storyPage);
     if(el.dataset.page){if($('#dialog').open)$('#dialog').close();return navigate(el.dataset.page);}
-    if(el.dataset.memberList){ui.memberStatus=el.dataset.memberList;render();$('[data-member-list][aria-pressed="true"]')?.focus();return;}
+    if(el.dataset.memberList){ui.handoffList=el.dataset.memberList;render();$('[data-member-list][aria-pressed="true"]')?.focus();return;}
     if(el.dataset.teamTab){ui.teamTab=el.dataset.teamTab;return render();}
     if(el.dataset.orgGroupTab){ui.orgGroupTab=el.dataset.orgGroupTab;return render();}
     if(el.dataset.workModule&&Object.hasOwn(workModules,el.dataset.workModule)){ui.workModule=el.dataset.workModule;ui.workRole=null;return render();}
@@ -1578,7 +1629,7 @@
     if(el.dataset.usagePickProject)return setUsageProject(el.dataset.usagePickProject);
     if(el.dataset.usageDomain){ui.usageReportMode='summary';ui.usageReportProject=null;ui.usageDomain=el.dataset.usageDomain;return render();}
     if(el.dataset.overviewDomain){ui.usageReportMode='summary';ui.usageReportProject=null;ui.usageDomain=el.dataset.overviewDomain;render();$(el.dataset.overviewFocus==='communication'?'#usage-conversations':'.usage-domains')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
-    if(el.dataset.scenario){const key=el.dataset.scenario;ui.actor=key==='invite'||key==='removal'?'u-owner':'u-member';ui.group='g-growth';if(key==='removal')ui.memberStatus='progress';return navigate(key==='invite'?'members':key==='removal'?'members':key==='payment'?'payment':'email');}
+    if(el.dataset.scenario){const key=el.dataset.scenario;ui.actor=key==='invite'||key==='removal'?'u-owner':'u-member';ui.group='g-growth';if(key==='removal'){clearHandoffFilters();ui.handoffList='progress';}return navigate(key==='invite'?'members':key==='removal'?'handoffs':key==='payment'?'payment':'email');}
     if(el.dataset.metric){ui.metric=el.dataset.metric;return render();}
     if(el.dataset.tab){ui.tab=el.dataset.tab;return render();}
     if(el.dataset.project){ui.project=el.dataset.project;return render();}
@@ -1599,7 +1650,11 @@
     if((el.name==='handoffMode'||el.name==='targetId')&&$('#handoff-memberships'))return updateHandoffPreview();
     if(el.hasAttribute('data-quota-field'))return updateGroupQuotaPreview();
     if(el.id==='story-chapter'){ui.storyChapter=el.value;return render();}
-    if(el.id==='actor-select'){ui.actor=el.value;ui.personalPanel='work';ui.workModule='email';ui.workRole=null;ui.memberStatus='all';ui.project=null;ui.probe=null;ui.usageView=null;ui.usagePanel='business';ui.usageDomain='email';ui.usageRank='sent';ui.resourcePeriod='current';ui.resourceBreakdown='groups';ui.resourceQuery='';ui.resourceCategory='all';ui.resourceFocus='all';ui.usageRefreshedAt=null;ui.usageProject='all';ui.usageExpanded=[];ui.usageHealth='normal';ui.dashboardGroup=undefined;ui.dashboardUser='all';ui.quotaGroup=null;ui.managedGroup=null;ui.teamTab='members';return render();}
+    if(el.id==='handoff-scope'||el.id==='handoff-group'){
+      ui[el.id==='handoff-scope'?'handoffScope':'handoffGroup']=el.value;
+      render();$('#'+el.id)?.focus();return;
+    }
+    if(el.id==='actor-select'){ui.actor=el.value;ui.personalPanel='work';ui.workModule='email';ui.workRole=null;ui.handoffList='pending';clearHandoffFilters();ui.project=null;ui.probe=null;ui.usageView=null;ui.usagePanel='business';ui.usageDomain='email';ui.usageRank='sent';ui.resourcePeriod='current';ui.resourceBreakdown='groups';ui.resourceQuery='';ui.resourceCategory='all';ui.resourceFocus='all';ui.usageRefreshedAt=null;ui.usageProject='all';ui.usageExpanded=[];ui.usageHealth='normal';ui.dashboardGroup=undefined;ui.dashboardUser='all';ui.quotaGroup=null;ui.managedGroup=null;ui.teamTab='members';return render();}
     if(el.id==='group-select'){ui.workRole=null;ui.group=el.value;ui.project=null;ui.probe=null;ui.quotaGroup=null;ui.teamTab='members';return render();}
     if(el.id==='usage-group'){ui.dashboardGroup=el.value;ui.dashboardUser='all';ui.usageProject='all';ui.usageExpanded=[];return render();}
     if(el.id==='usage-date-start'||el.id==='usage-date-end'){ui[el.id==='usage-date-start'?'startDate':'endDate']=el.value;ui.usageExpanded=[];return render();}
@@ -1658,6 +1713,7 @@
   window.addEventListener('resize',()=>{clearTimeout(chartResizeTimer);chartResizeTimer=setTimeout(()=>{const target=$('.usage-chart');if(ui.page==='dashboard'&&ui.usagePanel==='business'&&target){const data=U.query(s,ui.actor,usageOptions());if(data.ok)target.innerHTML=drawUsageChart(data.trendSeries||[]);}},80);});
   document.addEventListener('input',e=>{
     const el=e.target;
+    if(el.id==='handoff-query'){ui.handoffQuery=el.value;return filterHandoffRows();}
     if(el.id==='resource-query'){const pos=el.selectionStart;ui.resourceQuery=el.value;ui.resourceFocus='all';render();$('#resource-query').focus();$('#resource-query').setSelectionRange(pos,pos);return;}
     if(el.hasAttribute('data-quota-field'))return updateGroupQuotaPreview();
     if(el.id==='story-query'){const pos=el.selectionStart;ui.storyQuery=el.value;render();$('#story-query').focus();$('#story-query').setSelectionRange(pos,pos);return;}

@@ -179,7 +179,7 @@
       mm.status='REMOVING';
       const old=s.tasks.find(t=>t.uid===u.id&&t.groupId===mm.groupId&&t.status==='REMOVING');
       if(old){if(organizationExit)Object.assign(old,{organizationExit:true,initiatorScope:'organization'});return old.id;}
-      const task={id:id('task'),type:'REMOVAL',uid:u.id,groupId:mm.groupId,status:'REMOVING',organizationExit,initiatorScope:'organization',initiatedBy:actorId,targetRole:mm.role,targetId:null,objectCount:removalObjects(s,{groupId:mm.groupId,uid:u.id}).length};
+      const task={id:id('task'),type:'REMOVAL',uid:u.id,groupId:mm.groupId,status:'REMOVING',organizationExit,initiatorScope:'organization',initiatedBy:actorId,initiatedAt:new Date().toISOString(),targetRole:mm.role,targetId:null,objectCount:removalObjects(s,{groupId:mm.groupId,uid:u.id}).length};
       s.tasks.push(task);return task.id;
     });
   }
@@ -657,7 +657,7 @@
           missing=liveGroupIds;
         }
         // Validate the complete receiver selection before revoking the departing identity.
-        const h=old||{id:id('handoff'),uid:u.id,initiatedBy:actorId};
+        const h=old||{id:id('handoff'),uid:u.id,initiatedBy:actorId,initiatedAt:new Date().toISOString()};
         if(!old&&(mode==='later'||mode==='unassigned')){
           h.undoBaseline={status:u.status,groups:memberships.map(mm=>{
             const previous=s.tasks.find(t=>t.uid===u.id&&t.groupId===mm.groupId&&t.status==='REMOVING'&&!t.organizationExit);
@@ -726,12 +726,7 @@
         message='组织清退已撤销，关联组交接待办已结束；没有逆向资产移交';break;
       }
       case 'cancelRemoval': {
-        const task = s.tasks.find(t => t.id === payload.taskId);
-        if (!task || task.status !== 'REMOVING') return fail('任务已结束');
-        if(!canRemoveMember(s,actorId,task.uid))return fail('仅组织 Owner 或获开启成员移除策略的 Admin 可撤销单组移除；组长不能撤销人员关系变更');
-        if (task.organizationExit) return fail('组织清退不可逐组撤销；须由组织侧核验整单撤销窗口');
-        if (group(s, task.groupId)?.status !== 'ACTIVE') return fail('组已删除，不能撤销为有效业务身份');
-        membership(s, task.uid, task.groupId).status = 'ACTIVE'; task.status = 'CANCELLED'; message = '退组已撤销；尚无资产移交，无需逆向恢复'; break;
+        return fail('单组移出确认后即进入交接中，不允许撤销；组织清退不可逐组撤销');
       }
       case 'completeGroupHandoff':
       case 'completeRemoval': {
