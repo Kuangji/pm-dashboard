@@ -135,8 +135,7 @@
   const canManageExitTarget = (s,actorId,uid) => canRemoveMember(s,actorId,uid) && user(s,uid) && user(s,uid).orgRole!=='owner' && (user(s,uid).orgRole!=='admin'||user(s,actorId).orgRole==='owner');
   function windowClosed(s,h) {
     if(!h||user(s,h.uid)?.status!=='REMOVING'||!['WAITING_FOR_PLAN','PENDING_ASSIGNMENT','PARTIAL','WAITING_FOR_TARGET','READY'].includes(h.status))return '组织清退已结束或不存在';
-    if(!['unassigned','later'].includes(h.mode)||!h.undoBaseline||h.choseUnified)return '统一接替路径不提供撤销';
-    if(h.taskIds.some(tid=>s.tasks.some(t=>t.id===tid&&t.completionReason==='TRANSFERRED')))return '已有组长完成交接，不能撤销组织清退';
+    if(h.status!=='WAITING_FOR_PLAN'||h.mode!=='unassigned'||!h.undoBaseline||h.lastInviteFailure)return '已提交交接安排，不能撤销组织清退';
     return '';
   }
   function organizationExitCancelReason(s,actorId,handoffId){
@@ -145,7 +144,11 @@
     return windowClosed(s,h);
   }
   const canCancelOrganizationExit=(s,actorId,handoffId)=>!organizationExitCancelReason(s,actorId,handoffId);
-  const reservedExitSeats=(s,excludeUid)=>s.handoffs.filter(h=>h.uid!==excludeUid&&(!windowClosed(s,h)||h.status==='WAITING_FOR_PLAN'&&!!h.lastInviteFailure)).length;
+  // 分办过程的席位保留独立于整单能否撤销。
+  const reservedExitSeats=(s,excludeUid)=>s.handoffs.filter(h=>h.uid!==excludeUid&&user(s,h.uid)?.status==='REMOVING'&&(
+    h.status==='WAITING_FOR_PLAN'||h.mode==='later'&&!h.choseUnified&&['PENDING_ASSIGNMENT','PARTIAL'].includes(h.status)&&
+      !h.taskIds.some(tid=>s.tasks.some(t=>t.id===tid&&t.completionReason==='TRANSFERRED'))
+  )).length;
   function finishInvitation(s,inv,status,reason) {
     Object.assign(inv,{status,reason});
     const h=s.handoffs.find(x=>x.id===inv.handoffId&&x.inviteId===inv.id&&x.status==='WAITING_FOR_TARGET');
@@ -489,7 +492,7 @@
         const email = String(payload.email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('请输入有效邮箱');
         if (s.users.some(x => x.email.toLowerCase() === email && x.status !== 'REMOVED') || s.invites.some(x => x.email === email && x.status === 'PENDING')) return fail('该邮箱已经在组织或待接受邀请中');
-        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) + s.invites.filter(x => x.status === 'PENDING').length >= s.organization.seatLimit) return fail('组织席位已满；有效成员、可撤清退的原席位与待接受邀请共同占用席位');
+        if (s.users.filter(x => x.status === 'ACTIVE').length + reservedExitSeats(s) + s.invites.filter(x => x.status === 'PENDING').length >= s.organization.seatLimit) return fail('组织席位已满；有效成员、清退保留席位与待接受邀请共同占用席位');
         if ((payload.quotaMode !== undefined && payload.quotaMode !== 'inherit') || ['quotaLimit', 'paymentLimit'].some(key => Object.prototype.hasOwnProperty.call(payload, key))) return fail('邀请不配置个人额度；默认不追加限制，入组后由获委派的本组组长配置');
         const inv = { id: id('invite'), name: String(payload.name || email.split('@')[0]), email, groupId: targetGroup.id, groupIds:[...new Set([targetGroup.id,defaultGroup.id])], role: 'T3', quotaMode: 'inherit', status: 'PENDING' };
         s.invites.push(inv); extra.inviteId = inv.id; message = '邀请已发送（模拟）；接受前不创建有效组身份'; break;
