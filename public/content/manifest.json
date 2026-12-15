@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-15T03:06:05.421Z",
+  "updatedAt": "2026-12-15T06:05:24.674Z",
   "navigation": {
     "docs": [
       {
@@ -33187,6 +33187,748 @@
                     "path": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
                     "slug": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
                     "title": "聚星内部选型线索与反证 | insight_cards.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "directory",
+            "name": "2026-12-15-creator-tools-independent-review",
+            "path": "03-research/2026-12-15-creator-tools-independent-review",
+            "children": [
+              {
+                "type": "file",
+                "name": "00_brief.md",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/00_brief.md",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/00_brief.md",
+                "title": "四款达人营销工具的独立功能调研 | 00_brief.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "01_hypotheses.md",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/01_hypotheses.md",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/01_hypotheses.md",
+                "title": "待证假设 | 01_hypotheses.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "02_source_plan.md",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/02_source_plan.md",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/02_source_plan.md",
+                "title": "取证顺序与固定验收题 | 02_source_plan.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "README.md",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/README.md",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/README.md",
+                "title": "四款达人营销工具独立调研 | README.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "evidence.jsonl",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/evidence.jsonl",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence.jsonl",
+                "fileType": "binary",
+                "isText": false,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "index.html",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/index.html",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/index.html",
+                "fileType": "code",
+                "language": "html",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "report.md",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/report.md",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/report.md",
+                "title": "四款达人营销工具，分别能把工作做到哪一步 | report.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "run.json",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/run.json",
+                "slug": "03-research/2026-12-15-creator-tools-independent-review/run.json",
+                "fileType": "json",
+                "language": "json",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "directory",
+                "name": "assets",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/assets",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "ally-analysis.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-analysis.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-analysis.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-approve.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-approve.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-approve.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-class-filter.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-class-filter.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-class-filter.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-class-send.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-class-send.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-class-send.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-creator.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-creator.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-creator.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-offer.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-offer.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-offer.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-outreach-guide.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-outreach-guide.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-outreach-guide.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-pricing-cn.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-pricing-cn.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-pricing-cn.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-rules.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-rules.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-rules.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "ally-us-year.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-us-year.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/ally-us-year.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-faq.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-faq.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-faq.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-mail-mia.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-mail-mia.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-mail-mia.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-mail.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-mail.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-mail.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-precheck.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-precheck.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-precheck.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-price.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-price.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-price.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-search.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-search.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-search.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-team.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-team.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-team.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "easy-tracking.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-tracking.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/easy-tracking.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-28.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-28.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-28.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-cn-team.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-cn-team.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-cn-team.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-criteria.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-criteria.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-criteria.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-instagram.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-instagram.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-instagram.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-quote.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-quote.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-quote.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-script.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-script.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-script.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "hi-terms.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-terms.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/hi-terms.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-7signals.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-7signals.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-7signals.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-connected.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-connected.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-connected.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-creators.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-creators.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-creators.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-dashboard.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-dashboard.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-dashboard.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-filter.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-filter.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-filter.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-gonim.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-gonim.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-gonim.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-price.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-price.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-price.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-products.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-products.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-products.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-serum-new.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum-new.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum-new.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-serum-video.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum-video.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum-video.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-serum.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-serum.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-shops.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-shops.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-shops.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-store.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-store.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-store.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-video-list.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-video-list.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-video-list.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-video.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-video.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-video.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-views.png",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-views.png",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/assets/moss-views.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "competitors",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/competitors",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "allynext.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/competitors/allynext.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/competitors/allynext.md",
+                    "title": "AllyNext 能把一批带货达人跟进到哪一步 | allynext.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "easykol.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/competitors/easykol.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/competitors/easykol.md",
+                    "title": "EasyKOL 如何把一条创作者线索变成可跟进的合作 | easykol.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "hicreator.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/competitors/hicreator.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/competitors/hicreator.md",
+                    "title": "hiCreator 的选人、邀约和合作管理 | hicreator.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "matrix.csv",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/competitors/matrix.csv",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/competitors/matrix.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "mossreels.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/competitors/mossreels.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/competitors/mossreels.md",
+                    "title": "MossReels 如何从商品追到一条真实作品 | mossreels.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "decision",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/decision",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "decision_memo.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/decision/decision_memo.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/decision/decision_memo.md",
+                    "title": "两分钟读懂四类工作 | decision_memo.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "red_team.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/decision/red_team.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/decision/red_team.md",
+                    "title": "哪些结果会改变这份判断 | red_team.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "evidence",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/evidence",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "evidence_cards.jsonl",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/evidence_cards.jsonl",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/evidence_cards.jsonl",
+                    "fileType": "binary",
+                    "isText": false,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "moss-observations.json",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/moss-observations.json",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/moss-observations.json",
+                    "fileType": "json",
+                    "language": "json",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "walkthroughs.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/walkthroughs.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/walkthroughs.md",
+                    "title": "公开实测与 41 张界面 | walkthroughs.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "raw_notes",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "ally.jsonl",
+                        "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/ally.jsonl",
+                        "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/ally.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "easy.jsonl",
+                        "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/easy.jsonl",
+                        "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/easy.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "field.jsonl",
+                        "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/field.jsonl",
+                        "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/field.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "hi.jsonl",
+                        "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/hi.jsonl",
+                        "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/hi.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "moss.jsonl",
+                        "path": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/moss.jsonl",
+                        "slug": "03-research/2026-12-15-creator-tools-independent-review/evidence/raw_notes/moss.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "logs",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/logs",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "trace.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/logs/trace.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/logs/trace.md",
+                    "title": "研究记录与数据字典 | trace.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "reference",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/reference",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "claims.csv",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/reference/claims.csv",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/reference/claims.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "prior-review.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/reference/prior-review.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/reference/prior-review.md",
+                    "title": "旧结论复核记录 | prior-review.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "synthesis",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/synthesis",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "contradictions.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/synthesis/contradictions.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/synthesis/contradictions.md",
+                    "title": "口径冲突和容易误判的数字 | contradictions.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "opportunity_tree.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/synthesis/opportunity_tree.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/synthesis/opportunity_tree.md",
+                    "title": "从工作目标选择验证路径 | opportunity_tree.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "research_gaps.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/synthesis/research_gaps.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/synthesis/research_gaps.md",
+                    "title": "下一轮要拿到什么才会改判 | research_gaps.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "trial-sheet.csv",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/synthesis/trial-sheet.csv",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/synthesis/trial-sheet.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "users",
+                "path": "03-research/2026-12-15-creator-tools-independent-review/users",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "insight_cards.md",
+                    "path": "03-research/2026-12-15-creator-tools-independent-review/users/insight_cards.md",
+                    "slug": "03-research/2026-12-15-creator-tools-independent-review/users/insight_cards.md",
+                    "title": "哪些地方能看出使用者为什么会用 | insight_cards.md",
                     "fileType": "markdown",
                     "isText": true,
                     "isImage": false

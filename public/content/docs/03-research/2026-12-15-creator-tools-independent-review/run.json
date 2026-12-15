@@ -1,0 +1,2117 @@
+{
+  "as_of": "2026-12-15",
+  "report": "report.md",
+  "decision_question": "四款产品在各自原生场景中能做到哪一步，哪些优势有实际观察，哪些需要授权复测？",
+  "questions": [
+    {
+      "id": "Q1",
+      "lane": "market",
+      "prompt": "四款产品分别服务什么任务，入口、区域和商业条件怎样影响能用到的步骤？"
+    },
+    {
+      "id": "Q2",
+      "lane": "feature",
+      "prompt": "hiCreator 能把筛人、协商和多项交付串到哪一步？"
+    },
+    {
+      "id": "Q3",
+      "lane": "feature",
+      "prompt": "MossReels 如何从商品与关键词追到原片，数据窗口有哪些边界？"
+    },
+    {
+      "id": "Q4",
+      "lane": "feature",
+      "prompt": "AllyNext 如何把团队标准交给助理反复执行，哪些操作仍需要授权？"
+    },
+    {
+      "id": "Q5",
+      "lane": "feature",
+      "prompt": "EasyKOL 的发现、排重、复核和外联如何衔接？"
+    },
+    {
+      "id": "Q6",
+      "lane": "user",
+      "prompt": "公开使用材料能证明哪些真实行为，距离独立业务收益还缺什么？"
+    },
+    {
+      "id": "Q7",
+      "lane": "synthesis",
+      "prompt": "同一护肤招募题的交付物如何比较，哪些判断最容易出错？"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "question_id": "Q1",
+      "claim": "四家分别把项目记录、商品内容关系、可复用电商任务和可续查的候选作为主要工作对象。",
+      "scope": "四家当前公开产品和工作流",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E18",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "question_id": "Q2",
+      "claim": "样例可标为不符合，邮件可回看，同一活动可以切换到视频时间点和脚本段落。",
+      "scope": "hiCreator 唇釉预置演示",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H01",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "question_id": "Q2",
+      "claim": "标记负例和改检索要求分开。需说明原因或改达人类型，重新检索及复核。",
+      "scope": "hiCreator Auto",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V05",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "question_id": "Q2",
+      "claim": "排除、定向、在途停止和议价拒绝是分开的动作，拒绝有可能给对方发出感谢信。",
+      "scope": "hiCreator Auto 与 hiLab",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "question_id": "Q2",
+      "claim": "待办按项目回原始合作。每次报价需人工确认，每条视频能分别处理交付，签完和打款有独立状态。",
+      "scope": "hiCreator Auto",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V31",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H19",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V06",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "question_id": "Q2",
+      "claim": "合作自带 30 天追踪，独立链接监控另计频率，评论意向不能替代交易。",
+      "scope": "hiCreator 投后",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H22",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "question_id": "Q2",
+      "claim": "API 与 Skill 可交接搜索和部分邮件任务，邮件工具与平台邮箱、草稿版本及任务状态有关。",
+      "scope": "hiCreator API、MCP",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H24",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V15",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "question_id": "Q1",
+      "claim": "人民币企业页有额外旗舰卡，单工具另可出现 2 分查询提示。",
+      "scope": "hiCreator 未登录中文站",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V09",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H27",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "H23",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "question_id": "Q1",
+      "claim": "海外月费从 Light $19 起，自动化列 Max。历史 $59 起快照不宜作当前最低档。",
+      "scope": "hiCreator 美元口径",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H27",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H23",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H29",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "question_id": "Q3",
+      "claim": "平台覆盖美国市场公开 Reels，多类商业线索可计入，不提供真实订单与 GMV。",
+      "scope": "MossReels 方法页",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M04",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M17",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "question_id": "Q3",
+      "claim": "首页和方法页对 128M 是否全部为商品原生标记的说明不一致。",
+      "scope": "MossReels 规模宣传与方法",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M01",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "question_id": "Q3",
+      "claim": "同一 GONIM 商品编号能追到同一创作者和视频，并在公开原片核对到佩戴与按贴动作。",
+      "scope": "一条眼贴作品，人工核验",
+      "status": "observed",
+      "corroborated": true,
+      "links": [
+        {
+          "evidence_id": "M13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M12",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "question_id": "Q3",
+      "claim": "商品显示很高的热推评分和历史量，但两个趋势窗口的新增均为 0。样例不满足精华和近期要求。",
+      "scope": "GONIM B0F4KL36PX",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M02",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "question_id": "Q3",
+      "claim": "由带货人数切到累计播放，两页 20 件商品无交集，逐商品带货达人数中位数 20.5 和 4。",
+      "scope": "MossReels 12 月 14 日 18:20 页面更新窗口",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M10",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "question_id": "Q3",
+      "claim": "serum 首屏 20 条视频指向 15 个账号。最新按钮选中仍显示相关度，首屏视频顺序未改变。",
+      "scope": "MossReels 中文站未登录，单关键词",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M19",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M22",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "question_id": "Q3",
+      "claim": "连续查三个完整详情后，商家页出现额度提示，不能拿预览零值代表真实汇总。",
+      "scope": "medicube US Store，访客",
+      "status": "restricted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M24",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M05",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "question_id": "Q1",
+      "claim": "MossReels 月付与年付折月不同。套餐按历史、详情和导出等设置限制。",
+      "scope": "人民币站公开价目",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M06",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "question_id": "Q1",
+      "claim": "Pro 卡片与套餐矩阵对自定义日期给出相反口径。",
+      "scope": "MossReels 中文定价页",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M08",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "question_id": "Q1",
+      "claim": "定价页和帮助中心给出的 Basic、Pro 联系方式额度无法对齐。",
+      "scope": "MossReels 联系方式额度",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M05",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "question_id": "Q4",
+      "claim": "可见独立桌面安装包，两种电商场景的公开展示可切换。",
+      "scope": "AllyNext 中文官网",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A10",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F21",
+      "question_id": "Q4",
+      "claim": "邮件专家可按市场与近 28 天带货等条件筛选、创建任务和处理来信。",
+      "scope": "AllyNext TikTok 邮件工作流",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V28",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V04",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "question_id": "Q4",
+      "claim": "教学图对公开邮箱、带昵称的联络对象和任务人数给出 61、63、60，无法衔接为同一可投递名单。",
+      "scope": "AllyNext 相邻教学图，不明是否同批",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V26",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V27",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "question_id": "Q4",
+      "claim": "TikTok 私信、定邀能否在所示店铺直接执行，现有公开教材不足以确认。",
+      "scope": "AllyNext 公开课与操作示例",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V28",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A13",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "question_id": "Q4",
+      "claim": "组织可分席位、审批技能与助理，知识库和日志另有权限。复用任务不能证明会话继承。",
+      "scope": "AllyNext 企业版",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A19",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A04",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "question_id": "Q4",
+      "claim": "三条报价摘要遗漏了其他档。另计使用权时，按三条各一个月试算可能从 $425 升至 $1,325。",
+      "scope": "AllyNext Gibby 预置样例，取决于具体授权",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A23",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A24",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "question_id": "Q4",
+      "claim": "一般性 Reels 数据宣传尚不足以确认按作品检索 Instagram、逐人查上脸动作、旧库排除和跨店超限停发。",
+      "scope": "AllyNext 统一题",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A20",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V03",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "question_id": "Q1",
+      "claim": "AllyNext 中英文站的货币、月度积分及年付档位不同，团队最低购两席。",
+      "scope": "中文站和国际站目录",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A25",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "question_id": "Q5",
+      "claim": "标题与封面找相似是两条检索线索。新页面另述多种子网页入口，旧帮助着重扩展。",
+      "scope": "EasyKOL 网页与插件",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V18",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "question_id": "Q5",
+      "claim": "同轮排除覆盖没翻到的已完成结果，改条件和续页不同。项目、上传名单与同轮去重也有不同范围。",
+      "scope": "EasyKOL 帮助与 Skill v0.6.1",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F30",
+      "question_id": "Q5",
+      "claim": "可分开处理初筛和作品反查，IG、TikTok 视频可按提问检查，缺证不直接算不合格。",
+      "scope": "EasyKOL Skill 及网页说明",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V13",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F31",
+      "question_id": "Q5",
+      "claim": "单封可按草稿发送且须授权，批量队列在发送时读模板。导入已联系不等于送达。",
+      "scope": "EasyKOL 邮件、名单",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E22",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V10",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F32",
+      "question_id": "Q5",
+      "claim": "只读分享快照、标签归属与飞书回填分别有权限和时效。",
+      "scope": "EasyKOL 同事交接",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E23",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E24",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V11",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F33",
+      "question_id": "Q1",
+      "claim": "EasyKOL 付费普通人工解锁写正常频率不限，工作台批量按去重链接每五条 0.1 分，会员动作为前提。",
+      "scope": "EasyKOL 中文价目和核价入口",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "E25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "E26",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "E27",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F34",
+      "question_id": "Q5",
+      "claim": "浏览普通插件资料卡是否扣分，插件 FAQ 与定价矩阵仍有口径差。",
+      "scope": "EasyKOL Chrome 扩展",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E27",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V12",
+          "stance": "contradicts"
+        },
+        {
+          "evidence_id": "E26",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "F35",
+      "question_id": "Q5",
+      "claim": "公开样例可以切平台和收件人，实际网页检索、Agent 与邮箱核价仍需登录。",
+      "scope": "EasyKOL 本次未登录会话",
+      "status": "restricted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V19",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F36",
+      "question_id": "Q6",
+      "claim": "EasyKOL 有人自述将插件与表格配合，也有 Instagram 召回与额外点击方面的反例。",
+      "scope": "非随机、无采购验证的用户材料",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E28",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E09",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F37",
+      "question_id": "Q6",
+      "claim": "hiCreator 的公开投放漏斗来自团队自测，两条好评作者和产品或关联团队有关。",
+      "scope": "Product Hunt 等公开材料",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V30",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H30",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H31",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H32",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H33",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H34",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "H26",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F38",
+      "question_id": "Q6",
+      "claim": "四家均未建立同一任务的独立客户对照、真实账单、复购、节省工时与最终成交证据。",
+      "scope": "本次取样范围",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H30",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "H34",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "E28",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M17",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F39",
+      "question_id": "Q7",
+      "claim": "四家的公开优势分别出现在合作决策、商品回源、团队任务和候选复核，不能据此推导同题全程胜率。",
+      "scope": "统一护肤题，不作盲测排名",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V27",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V07",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F40",
+      "question_id": "Q7",
+      "claim": "尚未证明任何一家对这份固定输入实际交付 10 位合格人选、3 份锁定草稿和跨席位安全接手。",
+      "scope": "统一护肤题",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "E21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "H12",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F41",
+      "question_id": "Q1",
+      "claim": "服务条款、备案、应用商店或发布方可解释品牌关联，不能据此推定账号互认和共用数据。",
+      "scope": "公开主体口径",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V22",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V23",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V24",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H33",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A06",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F42",
+      "question_id": "Q1",
+      "claim": "未登录点商品类目遇到付费提示，帮助另称 Free 有分类能力。访客和注册账户未做等价测试。",
+      "scope": "MossReels 访客",
+      "status": "restricted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M05",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F43",
+      "question_id": "Q3",
+      "claim": "类目综合榜、达人评分和商品热推评分是否共用同一公式未证。",
+      "scope": "MossReels 多个榜单与页面",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "M03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M04",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M23",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F44",
+      "question_id": "Q4",
+      "claim": "共享技能和组织日志是否允许另一席接管既有对话、邮件与店铺操作，未获账号证据。",
+      "scope": "AllyNext 组织账户",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "A04",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F45",
+      "question_id": "Q4",
+      "claim": "选品、视频、广告三类案例可把增长问题具体化到输出和异常类型，周报为合成示例。",
+      "scope": "AllyNext 非达人任务",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "A21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A22",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A23",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A24",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V21",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F46",
+      "question_id": "Q2",
+      "claim": "继续协商在本轮公开演示中不可点击，静态页面中的还价内容不构成操作成功。",
+      "scope": "hiCreator 预置演示",
+      "status": "restricted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "V05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "H13",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F47",
+      "question_id": "Q2",
+      "claim": "创作者端的代理和品牌侧付款管理有不同职责，不能把二者当同一权限。",
+      "scope": "hiCreator 两侧产品",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H28",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H18",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H29",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F48",
+      "question_id": "Q2",
+      "claim": "hiLab 搜索、主页、受众及疑似假粉按不同单位收取积分。单独的手动邀约要先接入邮箱。",
+      "scope": "工具版，不推到 Auto",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H09",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H27",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "F49",
+      "question_id": "Q7",
+      "claim": "hiCreator 竞品说明与 EasyKOL 案例都区分已披露合作、合作迹象和仅提及。",
+      "scope": "仅对文档及报告样图",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "H10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "M14",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "F50",
+      "question_id": "Q7",
+      "claim": "预览、执行和回执是不同证据层级。公开草稿数、导入状态和任务量不宜当实际外联成功。",
+      "scope": "四家产品中的执行边界",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "E02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "E22",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "A14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V26",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "V27",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "H25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "M25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "V19",
+          "stance": "context"
+        }
+      ]
+    }
+  ],
+  "decisions": [],
+  "followups": [
+    {
+      "id": "T01",
+      "topic": "收录范围与榜单",
+      "method": "取同一时间窗内只有品牌提及、只有购物链接、有原生商品标签三类各 10 条。分别核榜单、详情和原生披露，另核榜单字段释义。",
+      "decision_condition": "若非挂标内容也进入同一集合，明确使用广义电商口径。只有对象、输入与规则均同才合并评分。",
+      "finding_ids": [
+        "F11",
+        "F43"
+      ]
+    },
+    {
+      "id": "T02",
+      "topic": "MossReels 身份与额度",
+      "method": "由已授权 Free、Basic、Pro 分别检查同一商品的类目筛选、历史、任意日期和额度页。只用既有解锁记录比较单位和重置日。",
+      "decision_condition": "仅当套餐、地区和账号实得权限一致才列为保证权益。未证足额前不计算最多可用邮箱。",
+      "finding_ids": [
+        "F16",
+        "F18",
+        "F19",
+        "F42"
+      ]
+    },
+    {
+      "id": "T03",
+      "topic": "AllyNext 任务与授权",
+      "method": "用获准的空白工作区和测试店铺，记录客户端版本、地区与角色。用同批匿名行核公开邮箱、昵称、剔除原因、任务人数和私信、定邀及样品入口。第二席复核上下文，不发送。",
+      "decision_condition": "能凭同批标识逐人对账才可构造漏斗。能在具体店铺进入确认页才记录相应权限。另用 IG 题检查回源，未返回则保持待证。",
+      "finding_ids": [
+        "F22",
+        "F23",
+        "F26",
+        "F44"
+      ]
+    },
+    {
+      "id": "T04",
+      "topic": "EasyKOL 查询与交接",
+      "method": "在已授权的测试账号按浏览、手动查看、自动查询和批量分别核现有账单。用合成名单对比同轮与新轮，分别检视分享、企业与个人的可见范围。",
+      "decision_condition": "同版本、同套餐可复现余额变化才写成实扣。无法核到拒联来源或草稿版本时不接受全自动交接。",
+      "finding_ids": [
+        "F34",
+        "F35"
+      ]
+    },
+    {
+      "id": "T05",
+      "topic": "hiCreator 协商路径",
+      "method": "用既有测试项目打开第二轮样例，检查原信、还价前的交付条件、改价与审批历史，停在待确认。",
+      "decision_condition": "能核实同一报价的范围、草稿版本和人工批准条件才升级为真实项目走通。",
+      "finding_ids": [
+        "F46"
+      ]
+    },
+    {
+      "id": "T06",
+      "topic": "统一题与买家效果",
+      "method": "四款各按相同任务验收，保留中止步骤。用实际付费团队已有脱敏项目核原片、合格候选、重工、审核、工时和账单，按既有工具分层。",
+      "decision_condition": "只有可比输入、独立复核、完整账单和同阶段结果同时存在，才比较单位合格人选成本与绝对工时。仍需独立续用记录判断续费。",
+      "finding_ids": [
+        "F38",
+        "F40"
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "id": "R01",
+      "product": "hiCreator",
+      "previous_locator": "甲 H1",
+      "verdict": "保留",
+      "before": "构建方为新加坡 Superlinear，服务品牌和代理",
+      "after": "英文产品概览仍这样写。公司介绍、G2 卖方和订单主体分开记录。",
+      "evidence_ids": [
+        "H29",
+        "H33",
+        "V22"
+      ],
+      "finding_ids": [
+        "F41"
+      ]
+    },
+    {
+      "id": "R02",
+      "product": "hiCreator",
+      "previous_locator": "甲 F2、H2/H3/H12，补 §1",
+      "verdict": "收窄",
+      "before": "可用样例反馈校准筛选标准",
+      "after": "本轮点不符合只改变演示状态。指南要求选原因或改类型，再复核新一批。自动学习及提升幅度未测。",
+      "evidence_ids": [
+        "V05",
+        "H04"
+      ],
+      "finding_ids": [
+        "F02",
+        "F03"
+      ]
+    },
+    {
+      "id": "R03",
+      "product": "hiCreator",
+      "previous_locator": "甲 H4/H13，补 §3",
+      "verdict": "保留",
+      "before": "自动化任务按项目集中，能追到合作与签署",
+      "after": "按跨项目或单项目回到来信、合同和签字。签发合同不自动代表双方已签。",
+      "evidence_ids": [
+        "V31",
+        "H15",
+        "H16"
+      ],
+      "finding_ids": [
+        "F05"
+      ]
+    },
+    {
+      "id": "R04",
+      "product": "hiCreator",
+      "previous_locator": "甲 H6/H8",
+      "verdict": "收窄",
+      "before": "查竞品、名单分享与邮件工具可用",
+      "after": "hiLab、扩展、Auto、API 和 MCP 权限有别。合作类型和原帖可查，平台邮箱条件影响工具数量。",
+      "evidence_ids": [
+        "H10",
+        "H23",
+        "H25",
+        "H26"
+      ],
+      "finding_ids": [
+        "F07",
+        "F48",
+        "F49"
+      ]
+    },
+    {
+      "id": "R05",
+      "product": "hiCreator",
+      "previous_locator": "甲 H5，丙 F01–03",
+      "verdict": "改写",
+      "before": "12 月 9 日列出的最低月费为 $59，14 日境内表列至 ¥4,999",
+      "after": "12 月 14 日已发现 $19 Light。现查仍列 $19，进阶以上又见 ¥24,999 联系销售的旗舰。另有单工具充值。",
+      "evidence_ids": [
+        "H27",
+        "H29",
+        "V09",
+        "V16",
+        "V25"
+      ],
+      "finding_ids": [
+        "F08",
+        "F09"
+      ]
+    },
+    {
+      "id": "R06",
+      "product": "hiCreator",
+      "previous_locator": "甲 H7，丙 §2",
+      "verdict": "收窄",
+      "before": "120 人起步，4 人同意并开始制作",
+      "after": "厂商自己的英语 AI 工具营销项目。32 人入选、24 联系、9 回复、4 同意，未给最终发布。关联评价不作独立客户验证。",
+      "evidence_ids": [
+        "V30",
+        "H30",
+        "H31",
+        "H32",
+        "H33"
+      ],
+      "finding_ids": [
+        "F37"
+      ]
+    },
+    {
+      "id": "R07",
+      "product": "hiCreator",
+      "previous_locator": "甲 H4，丙 §2",
+      "verdict": "收窄",
+      "before": "AI 可推进到报价、合同、寄样和审核",
+      "after": "每次发价需要人确认。实点能切换 00:28 批注和脚本，继续协商按钮本轮不可用。文档与演示分别记。",
+      "evidence_ids": [
+        "V05",
+        "V06",
+        "H13",
+        "H16"
+      ],
+      "finding_ids": [
+        "F02",
+        "F05",
+        "F46"
+      ]
+    },
+    {
+      "id": "R08",
+      "product": "MossReels",
+      "previous_locator": "甲 F5，乙 F01、F08、F11，丙 F07",
+      "verdict": "保留",
+      "before": "公开商品和内容关系有数据基础，不能拿到真实销量",
+      "after": "方法页仍排除销量和 GMV，实测眼贴案例可核购物链接、品牌提及和话题。",
+      "evidence_ids": [
+        "M01",
+        "M14",
+        "M17"
+      ],
+      "finding_ids": [
+        "F10",
+        "F12"
+      ]
+    },
+    {
+      "id": "R09",
+      "product": "MossReels",
+      "previous_locator": "甲 F6，乙 F04、F13、F24，丙 §4",
+      "verdict": "改写",
+      "before": "同一商品从作者到原片未走通",
+      "after": "改为先查商品、视频、达人。B0F4KL36PX 已回到 Instagram 原片，能核按贴动作。只证一条，旧 DJI 样本、原生标签比例及名单净增仍未证。",
+      "evidence_ids": [
+        "M13",
+        "M14",
+        "M15",
+        "M16"
+      ],
+      "finding_ids": [
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "R10",
+      "product": "MossReels",
+      "previous_locator": "乙 F03、F14、F25",
+      "verdict": "保留",
+      "before": "商品榜改排序会改变头部商品",
+      "after": "两个 20 商品首页交集 0，人数中位数 20.5 与 4。关键词视频的最新排序未出现同样变化，不能类推。",
+      "evidence_ids": [
+        "M10",
+        "M20",
+        "M21",
+        "M22"
+      ],
+      "finding_ids": [
+        "F14",
+        "F15"
+      ]
+    },
+    {
+      "id": "R11",
+      "product": "MossReels",
+      "previous_locator": "乙 F17、F18、F27，补 §4",
+      "verdict": "收窄",
+      "before": "达人播放有中位数定义，视频热度可查，类目综合排序仍有疑点",
+      "after": "视频公式与达人口径可查。30 天字段与 90 天定义需区分，热推评分和类目复合排名不套同一公式。",
+      "evidence_ids": [
+        "M02",
+        "M03",
+        "M04",
+        "M18",
+        "M23"
+      ],
+      "finding_ids": [
+        "F10",
+        "F43"
+      ]
+    },
+    {
+      "id": "R12",
+      "product": "MossReels",
+      "previous_locator": "乙 F22、F23",
+      "verdict": "收窄",
+      "before": "medicube 快照可用于观察合作达人数的变化",
+      "after": "本次商家榜写 7,726。受限详情页首为零、分页仍有 7,726，与旧的约 7,600 相减不能得出新增人数。",
+      "evidence_ids": [
+        "M02",
+        "M09",
+        "M24"
+      ],
+      "finding_ids": [
+        "F16"
+      ]
+    },
+    {
+      "id": "R13",
+      "product": "MossReels",
+      "previous_locator": "甲 F7，乙 F09、F12，丙 F06/F19",
+      "verdict": "待证",
+      "before": "Pro 能否选自定义日期存在官网冲突",
+      "after": "本轮同页卡片写包含、矩阵仅定制支持。未用 Pro 账号验证任意起止日期。",
+      "evidence_ids": [
+        "M07",
+        "M08"
+      ],
+      "finding_ids": [
+        "F18"
+      ]
+    },
+    {
+      "id": "R14",
+      "product": "MossReels",
+      "previous_locator": "乙 F10、F15、F16，丙 F06/F13/F14",
+      "verdict": "改写",
+      "before": "此前按价格页记录月费、年费、导出与联络额度",
+      "after": "月付 ¥199 与 ¥1,199 复现。联系方式帮助写每月 50/300，价目写每日 100/不限。自助核算仅保留已明确的周期与导出次数。",
+      "evidence_ids": [
+        "M05",
+        "M06",
+        "M07",
+        "M25"
+      ],
+      "finding_ids": [
+        "F17",
+        "F19"
+      ]
+    },
+    {
+      "id": "R15",
+      "product": "MossReels",
+      "previous_locator": "乙 F01、F11、F27",
+      "verdict": "保留",
+      "before": "厂商披露 1.28 亿商业视频，计数仍需核对",
+      "after": "首页和方法对集合的描述不同，广义电商线索含主页链接和文案。规模只作厂商自述，原生标签覆盖量未知。",
+      "evidence_ids": [
+        "M01",
+        "M04",
+        "M14",
+        "M17"
+      ],
+      "finding_ids": [
+        "F10",
+        "F11"
+      ]
+    },
+    {
+      "id": "R16",
+      "product": "AllyNext",
+      "previous_locator": "甲 F4、A1/A4–6，丙 F10/F15/F16",
+      "verdict": "保留",
+      "before": "有桌面端，和 FastMoss 存在团队及品牌关联",
+      "after": "本次见 Mac 两种架构、Windows x64 的 1.1.30 文件名，备案与采访能说明关联，不能推出数据、席位互通。",
+      "evidence_ids": [
+        "V20",
+        "V24",
+        "M25",
+        "A01",
+        "A06"
+      ],
+      "finding_ids": [
+        "F20",
+        "F41"
+      ]
+    },
+    {
+      "id": "R17",
+      "product": "AllyNext",
+      "previous_locator": "甲 A2，丙 F08/F09",
+      "verdict": "保留",
+      "before": "两站都有个人、团队价目，团队至少两席",
+      "after": "复现中英文两席总价。补齐个人和团队年付，并分开积分周期，不能把不同产量估值相加。",
+      "evidence_ids": [
+        "V01",
+        "V02",
+        "A25"
+      ],
+      "finding_ids": [
+        "F27"
+      ]
+    },
+    {
+      "id": "R18",
+      "product": "AllyNext",
+      "previous_locator": "甲 A3，补 §3，丙 §5",
+      "verdict": "收窄",
+      "before": "美妆样例 100 匹配、61 有邮箱、61 草稿",
+      "after": "限英文首页演示。黑五课另有 61、63、60 的差异。中文收件箱另列发送和送达，不能拼接。",
+      "evidence_ids": [
+        "A09",
+        "V26",
+        "V27",
+        "A15"
+      ],
+      "finding_ids": [
+        "F21",
+        "F22",
+        "F50"
+      ]
+    },
+    {
+      "id": "R19",
+      "product": "AllyNext",
+      "previous_locator": "甲 F4，补 §3",
+      "verdict": "收窄",
+      "before": "保存 SOP、定时运行与审批可协作",
+      "after": "指南证实模板、组织权限和技能依赖，示例显示筛人及飞书审批。尚未核任务失败恢复和接手历史邮件的权限。",
+      "evidence_ids": [
+        "A10",
+        "A17",
+        "A18",
+        "A19",
+        "V03"
+      ],
+      "finding_ids": [
+        "F24",
+        "F44"
+      ]
+    },
+    {
+      "id": "R20",
+      "product": "AllyNext",
+      "previous_locator": "甲 F4，丙 §5",
+      "verdict": "待证",
+      "before": "已见建联与跟进展示，实际开放程度未实测",
+      "after": "邮件有操作指引。私信和定邀有工作台演示，课程仍用未来表述，需分地区、店铺和版本核实。",
+      "evidence_ids": [
+        "A11",
+        "A13",
+        "A16",
+        "V28"
+      ],
+      "finding_ids": [
+        "F23"
+      ]
+    },
+    {
+      "id": "R21",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K1，丙 F04",
+      "verdict": "保留",
+      "before": "个人按月，企业按年且子账号不限",
+      "after": "本轮中文表仍为 ¥300/月和 ¥2,200、¥22,000/年。共享余额与成员权限需单独配置。",
+      "evidence_ids": [
+        "V12",
+        "E26",
+        "E27"
+      ],
+      "finding_ids": [
+        "F33"
+      ]
+    },
+    {
+      "id": "R22",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K2，补 §2，丙 F05",
+      "verdict": "保留",
+      "before": "可先报价、再查结果和续跑",
+      "after": "当前 Skill 区分翻页、重搜与续查。同一轮会排除已完成任务可见但未翻到的账号。",
+      "evidence_ids": [
+        "E10",
+        "E11",
+        "E12",
+        "E25"
+      ],
+      "finding_ids": [
+        "F29"
+      ]
+    },
+    {
+      "id": "R23",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K3/K13，补 §2",
+      "verdict": "保留",
+      "before": "项目拒绝、团队排重和名单导入不同",
+      "after": "导入可触发已联系标签。名单、草稿、计划、提交、实际送达各用各的记录。",
+      "evidence_ids": [
+        "E05",
+        "E18",
+        "E20",
+        "E22"
+      ],
+      "finding_ids": [
+        "F29",
+        "F31",
+        "F50"
+      ]
+    },
+    {
+      "id": "R24",
+      "product": "EasyKOL",
+      "previous_locator": "甲 F8/K6，丙 F17/F18",
+      "verdict": "不再沿用",
+      "before": "12 月 9 日曾出现企业成员按月换取邮箱相关权益的说明",
+      "after": "当前定价和展开 FAQ 区分正常人工频率与批量查，未复现旧路径的逐人月兑承诺。插件浏览卡计费另有疑点。",
+      "evidence_ids": [
+        "V12",
+        "V17",
+        "E01",
+        "E19",
+        "E26"
+      ],
+      "finding_ids": [
+        "F33",
+        "F34"
+      ]
+    },
+    {
+      "id": "R25",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K7/K12，补 §2",
+      "verdict": "保留",
+      "before": "可按品牌或型号验证作品，缺证需保留",
+      "after": "官方样图区分三种关系，Skill 可查 IG 和 TikTok 视频。是否上脸仍需定位到原片或视听任务。",
+      "evidence_ids": [
+        "E08",
+        "E15",
+        "E29"
+      ],
+      "finding_ids": [
+        "F30",
+        "F49"
+      ]
+    },
+    {
+      "id": "R26",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K4/K5，丙 §3",
+      "verdict": "收窄",
+      "before": "插件用户约两万，找相似反馈分化",
+      "after": "商店显示 20K 用户，不能当成付费团队。镜像评论可见正反例，类似抱怨合并，不用来估比例。",
+      "evidence_ids": [
+        "E09",
+        "E28",
+        "V14"
+      ],
+      "finding_ids": [
+        "F36"
+      ]
+    },
+    {
+      "id": "R27",
+      "product": "EasyKOL",
+      "previous_locator": "甲 K2，丙 §3",
+      "verdict": "改写",
+      "before": "曾以主页插件举例说明找相似入口",
+      "after": "新版也写网页可输入多个种子。登录前未复验网页任务，不能把旧帮助扩展路径说成唯一入口。",
+      "evidence_ids": [
+        "E06",
+        "E07",
+        "V08"
+      ],
+      "finding_ids": [
+        "F28",
+        "F35"
+      ]
+    },
+    {
+      "id": "R28",
+      "product": "跨产品",
+      "previous_locator": "甲 F9，乙 F07/F13，丙 §2–5",
+      "verdict": "保留",
+      "before": "公开资料不能回答实际买家效果和长期使用",
+      "after": "复验发现团队自测、插件用户、演示、媒体与署名使用记录。仍未取得同题独立对照或可核账单。",
+      "evidence_ids": [
+        "V30",
+        "V14",
+        "E28",
+        "A06",
+        "M17"
+      ],
+      "finding_ids": [
+        "F36",
+        "F37",
+        "F38"
+      ]
+    }
+  ]
+}

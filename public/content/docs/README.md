@@ -16,6 +16,7 @@
 - [v7.5.4 主子品牌视图化查询](./02-project-documents/brand_monitor_portfolio/README.md) · [范围基线 Input v2](./02-project-documents/brand_monitor_portfolio/input_v2.md) · [非正式评审稿](./02-project-documents/brand_monitor_portfolio/README.md#非正式评审稿与-demo) · [独立 Demo](../demos/brand-monitor-portfolio-754/index.html#report) · [品牌监控竞研](./03-research/2026-11-13-brand-monitor-hierarchy/README.md)
 - [v7.6.4 内容监控标签分组与管理](./02-project-documents/monitor_764/README.md) · [正式 PRD](./02-project-documents/monitor_764/prd_v1.md) · [独立 Demo](../demos/monitor-764/index.html)
 
+- [四款达人营销工具独立调研](./03-research/2026-12-15-creator-tools-independent-review/README.md) · [完整报告](./03-research/2026-12-15-creator-tools-independent-review/report.md) · [交互对照](./03-research/2026-12-15-creator-tools-independent-review/index.html) · [旧结论复核](./03-research/2026-12-15-creator-tools-independent-review/reference/prior-review.md)
 - [聚星的销售压力与客户采购决策](./03-research/2026-12-14-nox-buying-decisions/README.md) · [完整报告](./03-research/2026-12-14-nox-buying-decisions/report.md) · [竞品交互对照](./03-research/2026-12-14-nox-buying-decisions/comparison.html) · [投入回报测算](./03-research/2026-12-14-nox-buying-decisions/decision/calculator.html)（内部评审）
 
 ## 文档结构
@@ -53,7 +54,8 @@
     ├── 2026-06-30-influencer-marketing-ai-agent-opportunities-2026/  # 网红营销AI机遇研究
     ├── 2026-07-07-q3-video-risk-roi-opportunity-deep-dive/  # Q3视频风险与ROI深挖
     ├── 2026-11-13-brand-monitor-hierarchy/  # 品牌监控层级调研
-    └── 2026-12-14-nox-buying-decisions/  # Nox 购买决策
+    ├── 2026-12-14-nox-buying-decisions/  # Nox 购买决策
+    └── 2026-12-15-creator-tools-independent-review/  # 创作者工具评测
 ```
 <!-- CONTENT-TREE-END -->
 
