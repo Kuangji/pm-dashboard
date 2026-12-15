@@ -1,0 +1,84 @@
+{
+  "id": "internal-coffee-review-01",
+  "mode": "internal_review_only",
+  "status": "blocked_missing_rights_and_footage",
+  "market_assumption": "US",
+  "item": "CozyFlow Home • Flower • size pending confirmation",
+  "reference_url": "https://www.tiktok.com/@phoebelishous/video/7554381392835038477",
+  "item_url": "https://cn.noxinfluencer.com/tiktok/product/1731591542204044225",
+  "originals": {
+    "mode": "local_programmed_animation",
+    "evidence": "comparison.json",
+    "changed_range_s": [
+      5.2,
+      7.2
+    ],
+    "end_exclusive": true,
+    "advertising_test": false
+  },
+  "rights": {
+    "use_of_reference_media": false,
+    "verified_sku": false,
+    "original_footage": false,
+    "creator_consent": false,
+    "paid_use": false,
+    "editing": false,
+    "voice_replica": false,
+    "model_upload": false,
+    "training": false,
+    "accounts": [],
+    "countries": [],
+    "expiry": null
+  },
+  "requirement": {
+    "type": "pickup_if_remainder_is_cleared",
+    "preferred_clip_seconds": [
+      12,
+      20
+    ],
+    "shot": "continuous fit and release",
+    "check": [
+      "confirmed SKU and cup",
+      "print",
+      "hands contact cup",
+      "item actually fits"
+    ],
+    "exclude": [
+      "dry hands",
+      "no napkin needed",
+      "insulation duration",
+      "discount or stock promises"
+    ]
+  },
+  "proposed_variants": [
+    {
+      "id": "pilot-A",
+      "open": "insert cup close-up"
+    },
+    {
+      "id": "pilot-B",
+      "open": "flat sleeve beside cup"
+    }
+  ],
+  "test": {
+    "status": "not_started",
+    "variable": "opening_picture_only",
+    "change_s": [
+      0,
+      2.8
+    ],
+    "same": [
+      "subtitles",
+      "audio",
+      "rest_of_picture",
+      "delivery_settings",
+      "landing_page"
+    ],
+    "primary_if_supported": "product_detail_visits / impressions",
+    "launch_confirmed": false,
+    "result": null,
+    "spend": null,
+    "paid_order": null
+  },
+  "can_publish": false
+}

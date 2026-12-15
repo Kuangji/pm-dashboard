@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-15T06:05:24.674Z",
+  "updatedAt": "2026-12-15T10:37:53.459Z",
   "navigation": {
     "docs": [
       {
@@ -33187,6 +33187,523 @@
                     "path": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
                     "slug": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
                     "title": "聚星内部选型线索与反证 | insight_cards.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "directory",
+            "name": "2026-12-15-ai-content-opportunities",
+            "path": "03-research/2026-12-15-ai-content-opportunities",
+            "children": [
+              {
+                "type": "file",
+                "name": "00_brief.md",
+                "path": "03-research/2026-12-15-ai-content-opportunities/00_brief.md",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/00_brief.md",
+                "title": "聚星下一笔新业务要验证什么 | 00_brief.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "01_hypotheses.md",
+                "path": "03-research/2026-12-15-ai-content-opportunities/01_hypotheses.md",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/01_hypotheses.md",
+                "title": "可被推翻的判断 | 01_hypotheses.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "02_source_plan.md",
+                "path": "03-research/2026-12-15-ai-content-opportunities/02_source_plan.md",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/02_source_plan.md",
+                "title": "取证安排 | 02_source_plan.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "README.md",
+                "path": "03-research/2026-12-15-ai-content-opportunities/README.md",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/README.md",
+                "title": "聚星新业务研究 · 创作者能提供的三种价值 | README.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "index.html",
+                "path": "03-research/2026-12-15-ai-content-opportunities/index.html",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/index.html",
+                "fileType": "code",
+                "language": "html",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "report.md",
+                "path": "03-research/2026-12-15-ai-content-opportunities/report.md",
+                "slug": "03-research/2026-12-15-ai-content-opportunities/report.md",
+                "title": "如果达人不发帖，聚星还能卖什么 | report.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "directory",
+                "name": "assets",
+                "path": "03-research/2026-12-15-ai-content-opportunities/assets",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "contact.png",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/assets/contact.png",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/assets/contact.png",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  },
+                  {
+                    "type": "file",
+                    "name": "shots.jpg",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/assets/shots.jpg",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/assets/shots.jpg",
+                    "fileType": "image",
+                    "isText": false,
+                    "isImage": true
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "case",
+                "path": "03-research/2026-12-15-ai-content-opportunities/case",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "brief.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/brief.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/brief.md",
+                    "title": "一条冰杯套视频，哪里值得再花一次钱 | brief.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "channel.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/channel.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/channel.md",
+                    "title": "如果由聚星自己运营，第一批拍什么 | channel.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "compare_versions.py",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/compare_versions.py",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/compare_versions.py",
+                    "fileType": "code",
+                    "language": "python",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "comparison.json",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/comparison.json",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/comparison.json",
+                    "fileType": "json",
+                    "language": "json",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "handoff.json",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/handoff.json",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/handoff.json",
+                    "fileType": "json",
+                    "language": "json",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "panel.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/panel.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/panel.md",
+                    "title": "新品试用招募单　让五位创作者实际操作一次 | panel.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "production-log.csv",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/production-log.csv",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/production-log.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "renewal.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/renewal.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/renewal.md",
+                    "title": "续约前，独立复核十笔达人合作 | renewal.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "test-production.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/case/test-production.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/case/test-production.md",
+                    "title": "同款视频实验怎样把 AI 的收益单独量出来 | test-production.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "competitors",
+                "path": "03-research/2026-12-15-ai-content-opportunities/competitors",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "matrix.csv",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/competitors/matrix.csv",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/competitors/matrix.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "decision",
+                "path": "03-research/2026-12-15-ai-content-opportunities/decision",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "decision_memo.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/decision/decision_memo.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/decision/decision_memo.md",
+                    "title": "只选一件事，先卖哪一单 | decision_memo.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "experiment_plan.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/decision/experiment_plan.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/decision/experiment_plan.md",
+                    "title": "90 天怎样拿到第一笔可信的信号 | experiment_plan.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "options.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/decision/options.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/decision/options.md",
+                    "title": "先算一单，再看十倍业务量 | options.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "pilot-log.csv",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/decision/pilot-log.csv",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/decision/pilot-log.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "red_team.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/decision/red_team.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/decision/red_team.md",
+                    "title": "如果这笔新业务不成立，最可能因为什么 | red_team.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "evidence",
+                "path": "03-research/2026-12-15-ai-content-opportunities/evidence",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "check.py",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/evidence/check.py",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/check.py",
+                    "fileType": "code",
+                    "language": "python",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "data-boundary.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/evidence/data-boundary.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/data-boundary.md",
+                    "title": "重复合作的潜在客群　核验记录 | data-boundary.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "evidence_cards.jsonl",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/evidence/evidence_cards.jsonl",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/evidence_cards.jsonl",
+                    "fileType": "binary",
+                    "isText": false,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "sources.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/evidence/sources.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/sources.md",
+                    "title": "证据索引 | sources.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "raw_notes",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "adjacent.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/adjacent.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/adjacent.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "buyer.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/buyer.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/buyer.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "crosscheck.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/crosscheck.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/crosscheck.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "internal.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/internal.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/internal.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "media.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/media.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/media.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "supply.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/supply.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/supply.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "upstream.jsonl",
+                        "path": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/upstream.jsonl",
+                        "slug": "03-research/2026-12-15-ai-content-opportunities/evidence/raw_notes/upstream.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "logs",
+                "path": "03-research/2026-12-15-ai-content-opportunities/logs",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "agent_tasks.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/logs/agent_tasks.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/logs/agent_tasks.md",
+                    "title": "研究分工与复核 | agent_tasks.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "trace.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/logs/trace.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/logs/trace.md",
+                    "title": "核对顺序与可复查范围 | trace.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "synthesis",
+                "path": "03-research/2026-12-15-ai-content-opportunities/synthesis",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "contradictions.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/synthesis/contradictions.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/synthesis/contradictions.md",
+                    "title": "哪些事实会把选择推向相反方向 | contradictions.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "opportunity_tree.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/synthesis/opportunity_tree.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/synthesis/opportunity_tree.md",
+                    "title": "机会从哪里来，能留下什么 | opportunity_tree.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "research_gaps.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/synthesis/research_gaps.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/synthesis/research_gaps.md",
+                    "title": "还差哪份证据 | research_gaps.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "tracks",
+                "path": "03-research/2026-12-15-ai-content-opportunities/tracks",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "adjacent.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/tracks/adjacent.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/tracks/adjacent.md",
+                    "title": "不做视频，也能卖给谁 | adjacent.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "baseline.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/tracks/baseline.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/tracks/baseline.md",
+                    "title": "聚星能先借到什么 | baseline.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "evaluation.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/tracks/evaluation.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/tracks/evaluation.md",
+                    "title": "给 LibTV 这类公司卖什么 | evaluation.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "media.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/tracks/media.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/tracks/media.md",
+                    "title": "聚星自营 AI 视频，先做一个值得回访的栏目 | media.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "supply.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/tracks/supply.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/tracks/supply.md",
+                    "title": "从 LibTV 到同款视频，聚星该掌握哪几步 | supply.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "users",
+                "path": "03-research/2026-12-15-ai-content-opportunities/users",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "insight_cards.md",
+                    "path": "03-research/2026-12-15-ai-content-opportunities/users/insight_cards.md",
+                    "slug": "03-research/2026-12-15-ai-content-opportunities/users/insight_cards.md",
+                    "title": "先找哪位买家，问哪件已发生的事 | insight_cards.md",
                     "fileType": "markdown",
                     "isText": true,
                     "isImage": false

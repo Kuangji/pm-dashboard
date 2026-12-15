@@ -1,0 +1,82 @@
+{
+  "inputs": [
+    {
+      "file": "CozyFlow-Astra-15s.mp4",
+      "sha256": "2316ffc444179d3894c337882e50d8e701fa2390390825cafd2b90b4eb46903e",
+      "duration": 15,
+      "fps": 30,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "CozyFlow-Astra-NoNapkin-15s.mp4",
+      "sha256": "6983820a23b6731b435837e10e25d259591f573faada4e3e405f20bc3c49c1bc",
+      "duration": 15,
+      "fps": 30,
+      "size": [
+        1080,
+        1920
+      ]
+    }
+  ],
+  "picture_md5": "decoded frames, zero based",
+  "shots": [
+    {
+      "shot": 1,
+      "start_s": 0.0,
+      "until_s": 2.8,
+      "all_frames": 84,
+      "changed_frames": 0
+    },
+    {
+      "shot": 2,
+      "start_s": 2.8,
+      "until_s": 5.2,
+      "all_frames": 72,
+      "changed_frames": 0
+    },
+    {
+      "shot": 3,
+      "start_s": 5.2,
+      "until_s": 7.2,
+      "all_frames": 60,
+      "changed_frames": 60
+    },
+    {
+      "shot": 4,
+      "start_s": 7.2,
+      "until_s": 10.8,
+      "all_frames": 108,
+      "changed_frames": 0
+    },
+    {
+      "shot": 5,
+      "start_s": 10.8,
+      "until_s": 12.8,
+      "all_frames": 60,
+      "changed_frames": 0
+    },
+    {
+      "shot": 6,
+      "start_s": 12.8,
+      "until_s": 15.0,
+      "all_frames": 66,
+      "changed_frames": 0
+    }
+  ],
+  "same_picture_frames": 390,
+  "different_picture_frames": 60,
+  "changed_subtitle_cues": [
+    3
+  ],
+  "only_expected_range_changed": true,
+  "not_compared": [
+    "audio equivalence",
+    "truth",
+    "ad suitability",
+    "permissions",
+    "cost"
+  ]
+}
