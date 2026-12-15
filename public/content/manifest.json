@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-14T10:50:46.740Z",
+  "updatedAt": "2026-12-15T03:06:05.421Z",
   "navigation": {
     "docs": [
       {
@@ -32612,6 +32612,581 @@
                     "path": "03-research/2026-11-13-brand-monitor-hierarchy/synthesis/research_gaps.md",
                     "slug": "03-research/2026-11-13-brand-monitor-hierarchy/synthesis/research_gaps.md",
                     "title": "未解决问题与追加取证 | research_gaps.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "directory",
+            "name": "2026-12-14-nox-buying-decisions",
+            "path": "03-research/2026-12-14-nox-buying-decisions",
+            "children": [
+              {
+                "type": "file",
+                "name": "00_brief.md",
+                "path": "03-research/2026-12-14-nox-buying-decisions/00_brief.md",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/00_brief.md",
+                "title": "聚星的采购竞争与应对 | 00_brief.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "01_hypotheses.md",
+                "path": "03-research/2026-12-14-nox-buying-decisions/01_hypotheses.md",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/01_hypotheses.md",
+                "title": "哪些判断会改变资源投入 | 01_hypotheses.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "02_source_plan.md",
+                "path": "03-research/2026-12-14-nox-buying-decisions/02_source_plan.md",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/02_source_plan.md",
+                "title": "证据计划与范围 | 02_source_plan.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "README.md",
+                "path": "03-research/2026-12-14-nox-buying-decisions/README.md",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/README.md",
+                "title": "聚星的销售压力与客户采购决策 | README.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "comparison.html",
+                "path": "03-research/2026-12-14-nox-buying-decisions/comparison.html",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/comparison.html",
+                "fileType": "code",
+                "language": "html",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "evidence.jsonl",
+                "path": "03-research/2026-12-14-nox-buying-decisions/evidence.jsonl",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/evidence.jsonl",
+                "fileType": "binary",
+                "isText": false,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "report.md",
+                "path": "03-research/2026-12-14-nox-buying-decisions/report.md",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/report.md",
+                "title": "聚星的销售压力从哪里来，未来两个季度怎样应对 | report.md",
+                "fileType": "markdown",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "file",
+                "name": "run.json",
+                "path": "03-research/2026-12-14-nox-buying-decisions/run.json",
+                "slug": "03-research/2026-12-14-nox-buying-decisions/run.json",
+                "fileType": "json",
+                "language": "json",
+                "isText": true,
+                "isImage": false
+              },
+              {
+                "type": "directory",
+                "name": "competitors",
+                "path": "03-research/2026-12-14-nox-buying-decisions/competitors",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "matrix.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/competitors/matrix.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/competitors/matrix.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "profiles",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "china.md",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/china.md",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/china.md",
+                        "title": "中国出海团队怎样买达人营销服务 | china.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "global.md",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/global.md",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/global.md",
+                        "title": "国际达人营销 SaaS 的采购与交付 | global.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "nox-and-challengers.md",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/nox-and-challengers.md",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/competitors/profiles/nox-and-challengers.md",
+                        "title": "聚星和五种新入口，客户第一笔钱买到什么 | nox-and-challengers.md",
+                        "fileType": "markdown",
+                        "isText": true,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "decision",
+                "path": "03-research/2026-12-14-nox-buying-decisions/decision",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "calculator.html",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/calculator.html",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/calculator.html",
+                    "fileType": "code",
+                    "language": "html",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "decision_memo.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/decision_memo.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/decision_memo.md",
+                    "title": "聚星未来 90 天的三项决定 | decision_memo.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "experiment_plan.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/experiment_plan.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/experiment_plan.md",
+                    "title": "用一笔商机验证谁赢、为什么赢、值不值得追回 | experiment_plan.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "options.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/options.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/options.md",
+                    "title": "两本账，客户该买谁，聚星值得投多少 | options.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "red_team.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/red_team.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/red_team.md",
+                    "title": "什么情况下这份建议会误导聚星 | red_team.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "sales_playbook.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/sales_playbook.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/sales_playbook.md",
+                    "title": "销售同题演示手册 | sales_playbook.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "同题测试模板.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/同题测试模板.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/同题测试模板.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "商机复盘模板.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/商机复盘模板.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/商机复盘模板.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "商机快填.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/decision/商机快填.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/decision/商机快填.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "evidence",
+                "path": "03-research/2026-12-14-nox-buying-decisions/evidence",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "build_index.py",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/build_index.py",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/build_index.py",
+                    "fileType": "code",
+                    "language": "python",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "channel-sdr.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/channel-sdr.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/channel-sdr.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "check.py",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/check.py",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/check.py",
+                    "fileType": "code",
+                    "language": "python",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "evidence_cards.jsonl",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/evidence_cards.jsonl",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/evidence_cards.jsonl",
+                    "fileType": "binary",
+                    "isText": false,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "ga-first-source.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-first-source.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-first-source.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "ga-host.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-host.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-host.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "ga-registration.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-registration.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-registration.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "ga-saas.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-saas.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/ga-saas.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "historical.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/historical.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/historical.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "lead-earlier.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/lead-earlier.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/lead-earlier.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "method.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/method.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/method.md",
+                    "title": "聚星经营数据的复算方法 | method.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "paired-outcomes.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/paired-outcomes.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/paired-outcomes.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "quarters.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/quarters.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/quarters.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "renewals.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/renewals.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/renewals.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "weekly-operations.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/weekly-operations.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/weekly-operations.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "weekly-pairs.csv",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/weekly-pairs.csv",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/weekly-pairs.csv",
+                    "fileType": "table",
+                    "language": "csv",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "directory",
+                    "name": "raw_notes",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes",
+                    "children": [
+                      {
+                        "type": "file",
+                        "name": "china.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/china.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/china.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "choices.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/choices.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/choices.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "field.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/field.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/field.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "global.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/global.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/global.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "internal.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/internal.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/internal.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      },
+                      {
+                        "type": "file",
+                        "name": "prior.jsonl",
+                        "path": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/prior.jsonl",
+                        "slug": "03-research/2026-12-14-nox-buying-decisions/evidence/raw_notes/prior.jsonl",
+                        "fileType": "binary",
+                        "isText": false,
+                        "isImage": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "logs",
+                "path": "03-research/2026-12-14-nox-buying-decisions/logs",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "agent_tasks.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/logs/agent_tasks.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/logs/agent_tasks.md",
+                    "title": "本轮分工 | agent_tasks.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "trace.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/logs/trace.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/logs/trace.md",
+                    "title": "两轮研究如何衔接 | trace.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "synthesis",
+                "path": "03-research/2026-12-14-nox-buying-decisions/synthesis",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "contradictions.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/synthesis/contradictions.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/synthesis/contradictions.md",
+                    "title": "哪些证据让判断发生变化 | contradictions.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "funnel.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/synthesis/funnel.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/synthesis/funnel.md",
+                    "title": "聚星官网从注册到后续点击，哪里变弱了 | funnel.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "impact_bridge.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/synthesis/impact_bridge.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/synthesis/impact_bridge.md",
+                    "title": "136.68 万元开单差额，要少多少商机才能解释 | impact_bridge.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "opportunity_tree.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/synthesis/opportunity_tree.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/synthesis/opportunity_tree.md",
+                    "title": "聚星应当保住哪一段客户价值 | opportunity_tree.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "research_gaps.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/synthesis/research_gaps.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/synthesis/research_gaps.md",
+                    "title": "尚未回答的决策问题 | research_gaps.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  }
+                ]
+              },
+              {
+                "type": "directory",
+                "name": "users",
+                "path": "03-research/2026-12-14-nox-buying-decisions/users",
+                "children": [
+                  {
+                    "type": "file",
+                    "name": "choice-events.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/users/choice-events.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/users/choice-events.md",
+                    "title": "达人营销工具的买家选择与迁移记录 | choice-events.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "insight_cards.md",
+                    "path": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
+                    "slug": "03-research/2026-12-14-nox-buying-decisions/users/insight_cards.md",
+                    "title": "聚星内部选型线索与反证 | insight_cards.md",
                     "fileType": "markdown",
                     "isText": true,
                     "isImage": false

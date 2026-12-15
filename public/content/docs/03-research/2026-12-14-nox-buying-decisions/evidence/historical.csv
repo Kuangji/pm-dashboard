@@ -1,0 +1,16 @@
+period,source,order_of_figures,invoice_wan,extra_ambiguous,book_wan,online_wan
+202410,2024Q4,total(invoice),206.54,0,,45.78
+202411,2024Q4,total(invoice),192.4,0,,37.5
+202412,2025Q1,total(invoice),334,0,,50.05
+202501,2025Q1,total(invoice),237.13,0,,28.04
+202502,2025Q1,total(invoice),269.54,0,,70.7
+202503,2025Q2,total(invoice),317.87,0,,42.83
+202504,2025Q2,total(invoice),409.06,0,,50.92
+202505,2025Q2,total(invoice),279.56,19.44,,36.13
+202506,2025Q3,invoice(book),327.69,0,287.72,35.8
+202601,2026Q1,invoice(book),320.8,0,304.95,24.05
+202602,2026Q1,invoice(book),148.66,0,167.02,11.24
+202603,2026Q2,invoice(book),362.78,0,398.33,19.18
+202604,2026Q2,invoice(book),390.44,0,338.97,8.81
+202605,2026Q2,invoice(book),330.63,0,345.93,30.74
+202606,2026Q3,invoice(book),233.98,0,273.31,13.32

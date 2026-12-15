@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>聚星采购竞争 · 决策测算</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#101c32;--text:#323b4b;--line:#e5e7eb;--bg:#f7f8fa;--brand:#fa6300;--hint:#fff3eb;--blue:#377dff;--soft:#f4f8ff}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 "Noto Sans SC","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,nav>div{max-width:1120px;margin:auto;padding:0 24px}
+header{background:var(--ink);color:white;padding:32px 0 28px}
+header p{margin:8px 0 0;max-width:840px;color:#e5e7eb}
+h1{font-size:30px;line-height:1.4;margin:8px 0}
+.small,small{font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eyebrow{font-size:13px;letter-spacing:.06em;font-weight:500}
+header .eyebrow{color:#fee8d9}
+nav{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav>div{display:flex;flex-wrap:wrap;gap:0 22px}
+a,button{color:var(--ink);font:inherit}
+nav a{text-decoration:none;padding:12px 0;border-bottom:3px solid transparent;font-size:14px}
+nav a:hover,nav a:focus-visible,nav a.active{border-color:var(--brand)}
+section{background:white;padding:26px 28px;border:1px solid var(--line);border-radius:16px;margin:22px 0;scroll-margin-top:76px}
+section h2{font-size:21px;margin:0;color:var(--ink);line-height:1.5}
+h2 span{display:inline-block;margin-right:12px;border-bottom:3px solid var(--brand);font-size:17px}
+p{margin:9px 0 16px}
+.description{font-size:14px;max-width:870px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-content:start}
+label{font-size:13px;font-weight:500;display:block}
+input{font:inherit;font-weight:500;font-size:16px;color:var(--ink);background:#f7f8fa;height:40px;border-radius:12px;border:1px solid var(--line);width:100%;padding:6px 12px;margin-top:4px}
+button{border:1px solid var(--line);padding:7px 14px;border-radius:12px;cursor:pointer;background:white;font-size:14px}
+button:hover{background:var(--hint)}
+input:focus{outline:3px solid #fee8d9;border-color:var(--brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:invalid{border:2px solid #ea0000}
+.answer{background:var(--soft);padding:18px 22px;border-radius:14px;min-width:0}
+.answer b{color:var(--ink);display:block;font-size:27px;overflow-wrap:anywhere;line-height:1.4;margin:3px 0 10px}
+.answer[data-kind=bad]{background:#fef2f2}
+.answer[data-kind=ok]{background:#f5fcf9}
+.answer p{font-size:14px;margin:7px 0}
+.line{display:flex;gap:14px;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+.line strong{color:var(--ink);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.mini{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 12px}
+.mini div{height:100%;background:#377dff}
+.mini .alt{background:var(--brand)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+details{border-top:1px solid var(--line);margin-top:18px;font-size:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:500;color:var(--ink)}
+footer{font-size:14px;padding:0 4px 32px}
+.note{background:#fff3eb;padding:12px 16px;border-radius:12px;font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main,header>div,nav>div{padding:0 14px}section{padding:18px 14px;margin:16px 0;scroll-margin-top:105px}nav>div{gap:0 16px}nav a{font-size:13px;padding:8px 0}h1{font-size:25px}h2 span{margin-right:7px}section h2{font-size:18px}.answer{padding:14px}.fields{gap:9px}.answer b{font-size:24px}.line{font-size:13px}label{font-size:13px}header{padding:20px 0}}
+@media(max-width:520px){nav>div{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav a{text-align:center}h1{font-size:22px}.presets button{padding:8px 4px;font-size:13px}}@media(max-width:360px){.fields{grid-template-columns:1fr}}
+@media print{header{color:var(--ink);background:white;padding:0}header p,header .eyebrow{color:var(--text)}nav,button,.presets{display:none}body{background:white}section{break-inside:avoid;page-break-inside:avoid;padding:12px;border:0;margin:12px 0}.grid{grid-template-columns:1fr 1fr}input{height:32px}.fields{gap:6px}.answer{border:1px solid var(--line)}main{padding:0}details{display:none}}
+</style>
+</head>
+<body>
+<header><div><div class="top"><span class="eyebrow">NOXINFLUENCER　/　采购竞争研究　·　2026.12.14</span>
+<div><button id="reset">恢复示例</button> <button id="print">打印 / 存为 PDF</button></div></div>
+<h1>开单少了，怎么追回才划算？</h1>
+<p>内部评审使用。第 01 组的初始开单额来自聚星经营表。其他值为公开展示价或可替换的假设。仅在本页计算，刷新即清空。</p>
+</div></header>
+<nav aria-label="测算主题"><div>
+<a href="#bridge">01　开单差额</a><a href="#discount">02　折扣</a><a href="#invest">03　轻包与研发</a><a href="#buyer">04　客户成本</a><a href="#service">05　代执行</a>
+</div></nav>
+<main>
+<noscript><p>须启用浏览器脚本才能测算。公式可查看同目录 options.md。</p></noscript>
+<section id="bridge">
+<h2><span>01</span>仅商机变少，能解释开单落差吗？</h2>
+<p class="description">对照两年 10–11 月。先选一类业务，如可被短任务替代的软件新签。前两个数是全部开单额，其余四项是假设。后三项按上年同期为 100 填写，少三成填 70。只比较成熟期相同的合格机会。</p>
+<div class="presets"><button data-preset="half">该业务占 50%</button><button data-preset="high">占 70%</button><button data-preset="minor">只占 15%</button><button data-preset="lowerPrice">客单又降 10%</button></div>
+<div class="grid"><div class="fields" id="fm"></div><div class="answer" id="om" role="status"></div></div>
+<details><summary>数据、假设与计算</summary><p>开单总额采用 2025、2026 年 Q4 经营表中 10–11 月括号内的开单。按去年该业务金额和商机数估算，先计算其他业务金额变化，再固定该业务每条合格商机产出，只变数量。剩余差额反推每条商机产出所需的同比变化。产出等于同批赢率乘成交客单价。赢率变化为相对幅度，不是百分点。未获知实际原赢率，若换算后超过 100%，场景不成立。这里不估算竞品抢单金额。</p></details>
+</section>
+<section id="discount">
+<h2><span>02</span>年单降价后，赢率要提高多少？</h2>
+<p class="description">比较同一批合格商机。假设所有成交均采用同一折扣，直接成本按单不变。前四个参数同时用于第 03 组。金额单位为人民币元。</p>
+<div class="grid"><div class="fields" id="fd"></div><div class="answer" id="od" role="status"></div></div>
+<details><summary>计算与限制</summary><p>基准贡献＝原赢单数 ×（原年单实收 − 每单直接成本）。保本单量＝基准贡献 ÷ 折后单笔贡献。期望赢率允许小数，实际单量向上取整。若仅少数客户获得折扣，应单独代入该分组。</p></details>
+</section>
+<section id="invest">
+<h2><span>03</span>做轻包或补功能，能否收回投入？</h2>
+<p class="description">同一批商机、观察 12 个月，只数相对原方案改变去向的人。轻包升级到年单只算一次。此处按原价年单计算，与第 02 组的降价方案分开。</p>
+<div class="presets"><button data-preset="base">示例轻包</button><button data-preset="risk">多一单降档</button><button data-preset="feature">只补功能 · 投入 10 万</button></div>
+<div class="grid"><div id="fi" class="fields"></div><div class="answer" id="oi" role="status"></div></div>
+<details><summary>贡献公式和试验口径</summary><p>完整年单贡献 A，轻包期内贡献 S。总变化＝新年单 × A ＋ 纯新轻包 × S − 降档 ×（A − S）− 完全流失 × A − 固定投入 − 每条新增支持成本 × 全部分配商机。轻包和年单均按这 12 个月实收扣掉退款、成本后的贡献计算。只补功能时把轻包及降档设为 0。不要把实际观察中的普通新客都记作增量，用对照组的平均贡献差验收。</p></details>
+</section>
+<section id="buyer">
+<h2><span>04</span>客户做多大一批，年包才可能更省？</h2>
+<p class="description">仅对比中国地区非 X 的独立选人任务。按 12 个月分摊，不走自动化。聚星用企业版标价和公开月额度。hiCreator 用 Growth 包每分成本估算连续消耗。两套数据的质量和覆盖由真实样例验收。</p>
+<div class="presets"><button data-preset="light">轻度核验</button><button data-preset="heavy">密集核验</button><button data-preset="paid">已有聚星年包</button></div>
+<div class="grid"><div class="fields" id="fb"></div><div class="answer" id="ob" role="status"></div></div>
+<details><summary>分摊、现金与质量边界</summary><p>按月分数＝0.5 × Flash 返回数 ＋ 0.5 × 有效查询链接数 ＋ 40 × 受众报告数。按 ¥4,999/65,000 分分摊。持有余额和整数包会改变实际现金。若最大一档可重复购买，按整包测算仅示例一种买法。人工包含检查、返工、迁移和维护。用各自合格人数分摊，人数为零不报告单价。交点只计算工具与人工总额相等时的报告量，没有假定质量相同。查链接不保证有邮箱。须确认实际检索与导出权限，输入的 Flash 数仅用来估计相同工作量。若需超过 600 次邮箱或 2,000 份受众/月、跨平台结果无法对应、使用整套自动化或多人需要更多席位，须重报。</p></details>
+</section>
+<section id="service">
+<h2><span>05</span>代执行的服务费能覆盖多少人时？</h2>
+<p class="description">按内部讨论情景，所有发布达人同价。实际需逐人计算再相加。金额为美元，预存额另列，不作收入。计入所有未发布达人花掉的人力。</p>
+<div class="presets"><button data-preset="nano">20 位 × $100</button><button data-preset="mid">10 位 × $500</button><button data-preset="large">5 位 × $1,000</button></div>
+<div class="grid"><div class="fields" id="fs"></div><div class="answer" id="os" role="status"></div></div>
+<details><summary>费用口径</summary><p>按每位达人的比例费与最低费取高值。净贡献＝已发布服务费 − 项目其他直接成本 − 总人时 × 每小时完全成本。品牌支出只含达人合作费与这项服务，未计样品、税、素材授权等差异。未计退单的部分需自行从实收调整。仅供内部评估，未验证实际签约与结算。</p></details>
+</section>
+<footer><p class="note">各方案独立比较，不能相加。模型不外发数据，也不保留历史。需要留档时可打印当前参数和测算结果。</p>
+<a href="../comparison.html">竞品对照</a>　<a href="../synthesis/impact_bridge.md">开单对账口径</a>　<a href="options.md">价格口径与公式</a>　<a href="../competitors/profiles/nox-and-challengers.md">权益说明与来源</a>　<a href="experiment_plan.md">销售实验与止损</a>　<a href="../report.md">研究报告</a></footer></main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const defines={
+ m:[['prior','去年全部开单（万元）',628.49,.01,1e8,.01],['now','今年全部开单（万元）',491.81,0,1e8,.01],['share','去年该业务占比（%）',50,.1,100,.1],['qScale','该业务商机量（%）',70,0,1000,.1],['gScale','其他业务开单额（%）',100,0,1000,.1],['priceMix','该业务成交客单价（%）',100,.1,1000,.1]],
+ d:[['leads','合格商机数',100,1],['wins','原价赢单数',20],['price','年单实收（元）',19899,0,1e8,.01],['cost','每单直接成本（元）',4000,0,1e8,.01],['off','统一降幅（%）',20,0,100,.1],['newWins','折后预计赢单数',26]],
+ i:[['adds','从不买到年单',2],['only','从不买到只买轻包',12],['down','从年单改买轻包',1],['lost','从年单改为不买',0],['sPrice','轻包期内实收（元）',999,0,1e8,.01],['sCost','轻包期内成本（元）',200,0,1e8,.01],['fixed','一次投入（元）',20000,0,1e9,.01],['each','每条新增支持（元）',50,0,1e7,.01]],
+ b:[['annual','聚星分摊年费（元）',19899,0,1e8,.01],['rate','人工（元/小时）',120,0,1e6,.01],['flash','Flash 返回人/月',1000],['look','有效链接查询/月',500],['aud','受众报告/月',600],['nHour','聚星人工时/月',10,0,1e5,.1],['hHour','hiCreator 人工时/月',10,0,1e5,.1],['nOk','聚星合格人/月',80],['hOk','hiCreator 合格人/月',80]],
+ s:[['live','发布达人（人）',10],['talent','每人达人费（美元）',500,0,1e7,.01],['fee','服务比例（%）',10,0,100,.1],['floor','每人最低服务费',50,0,1e7,.01],['hours','项目总人时',18,0,1e6,.1],['hourCost','每小时完全成本',25,0,1e6,.01],['other','项目其他直接成本',100,0,1e8,.01],['topup','已预存金额',5000,0,1e8,.01]]
+};
+const presets={
+ base:{adds:2,only:12,down:1,lost:0,sPrice:999,sCost:200,fixed:20000,each:50},
+ feature:{adds:7,only:0,down:0,lost:0,sPrice:0,sCost:0,fixed:100000,each:0},
+ heavy:{annual:19899,rate:120,flash:1000,look:500,aud:600,nHour:10,hHour:10,hOk:80,nOk:80},
+ mid:{live:10,talent:500},large:{live:5,talent:1000},nano:{live:20,talent:100}
+};
+presets.half={share:50,qScale:70,gScale:100,priceMix:100};
+presets.high={...presets.half,share:70};
+presets.minor={...presets.half,share:15};
+presets.lowerPrice={...presets.half,priceMix:90};
+presets.risk={...presets.base,down:2};
+presets.light={...presets.heavy,aud:100};
+presets.paid={...presets.heavy,annual:0,aud:100};
+const init={};
+for(const [group,rows] of Object.entries(defines)){
+ for(const [id,name,value,min=0,max=1e6,step=1] of rows){
+ const label=document.createElement('label');
+ label.htmlFor=id;label.textContent=name;
+ const el=document.createElement('input');
+ Object.assign(el,{type:'number',required:true,id,value,min,max,step,inputMode:step===1?'numeric':'decimal'});
+ label.append(el);by('f'+group).append(label);init[id]=value;
+ }
+}
+const fmt=(x,d=2)=>x.toLocaleString('zh-CN',{maximumFractionDigits:d});
+const cash=(x,unit='¥')=>(x<-.0000001?'−':'')+unit+fmt(Math.abs(x));
+const rate=x=>fmt(100*x)+'%';
+const row=(k,v)=>'<div class="line"><span>'+k+'</span><strong>'+v+'</strong></div>';
+const chart=(a,b,titleA,titleB,unit)=>[a,b].map((v,i)=>row(i?titleB:titleA,cash(v,unit))+'<div class="mini" aria-hidden="true"><div class="'+(i?'alt':'')+'" style="width:'+Math.max(0,v)*100/Math.max(1,a,b)+'%"></div></div>').join('');
+const show=(g,title,main,body,kind='')=>{let node=by('o'+g);node.dataset.kind=kind;node.innerHTML='<span class="small">'+title+'</span><b>'+main+'</b>'+body};
+const warn=(g,t)=>show(g,'本组暂停计算','请核对输入','<p>'+t+'</p>','bad');
+const ceil=x=>Math.ceil(x-1e-9);
+function draw(){
+ let v={};for(const id of Object.keys(init))v[id]=by(id).valueAsNumber;
+ const ok=ids=>ids.every(id=>by(id).checkValidity()&&Number.isFinite(v[id]));
+ const valid=g=>ok(defines[g].map(r=>r[0]));
+ const {leads,wins,price,cost,off,newWins,adds,only,down,lost,sPrice,sCost,fixed,each,annual,rate:hourly,flash,look,aud,nHour,hHour,nOk,hOk,live,talent,fee,floor,hours,hourCost,other,topup}=v;
+ const A=price-cost, S=sPrice-sCost, base=wins*A;
+ const {prior,now,share,qScale,gScale,priceMix}=v;
+ if(!valid('m'))warn('m','上年开单、原业务占比和客单价比例须大于 0。原业务占比不超过 100%。同比基数比例不超过 1,000%。');
+ else{
+ const amount=prior*share/100, rest=prior-amount, changedRest=rest*gScale/100;
+ const need=now-changedRest, byQty=amount*qScale/100, left=need-byQty;
+ const wan=x=>(Math.abs(x)<1e-7?'0':(x<0?'−':'+')+fmt(Math.abs(x)))+' 万元';
+ const relative=x=>Math.abs(x)<1e-8?'持平':(x>0?'+':'−')+rate(Math.abs(x));
+ const baseRows=row('两期全部开单差额',wan(now-prior))+row('其他业务变化',wan(changedRest-rest))+row('该业务只变数量的影响',wan(byQty-amount));
+ if(need<-.0000001)show('m','其他业务已超过今年全部开单','假设无法解释总额',baseRows+'<p>即使这类业务全部消失，仍差 '+fmt(-need)+' 万元。请核实业务占比、其他业务和合同归期。</p>','bad');
+ else if(!qScale)show('m','当期该业务没有合格商机','无法计算每条产出',baseRows+'<p>'+(need>1e-7?'仍需该业务开单 '+fmt(need)+' 万元，请核查结转和分组。':'该业务没有成交时总额可以对上。')+'</p>');
+ else{
+ const eachRatio=Math.max(0,need)/byQty, winRatio=eachRatio/(priceMix/100);
+ show('m','每条合格商机的开单额需同比变化',relative(eachRatio-1),baseRows+row('还需单条产出解释的差额',wan(left))+row('推算赢率相对变化',relative(winRatio-1))+'<p>'+(Math.abs(eachRatio-1)<.000001?'该业务只需数量变化即可对上。':eachRatio<1?'还要查成交价格、赢率或落单时间。':'此情景下，每条产出需要比去年更高。')+' 输入的比例尚待合同验证，差额不能直接归给竞品。</p>');
+ }
+ }
+ let common='';
+ if(!ok(['leads','wins','price','cost']))common='请完整填写前四项，商机数至少为 1。';
+ else if(wins>leads)common='原有赢单数不能超过合格商机数。';
+ else if(A<=0)common='原价年单贡献不为正。先核实实收与直接成本。';
+ if(common)warn('d',common);
+ else if(!valid('d')||newWins>leads)warn('d','折扣为 0 至 100%，订单为不超过商机数的整数。');
+ else{
+ const margin=price*(1-off/100)-cost, need=base/margin, delta=newWins*margin-base;
+ if(margin<=0)show('d','折后单笔贡献','无法靠放量回本',row('折后单笔',cash(margin))+'<p>单笔贡献不为正，不能依靠多卖补足。</p>','bad');
+ else show('d','保持原贡献所需赢率',rate(need/leads)+'　·　'+fmt(ceil(need))+' 单',row('原赢率',rate(wins/leads))+row('须提高',fmt(100*(need-wins)/leads)+' 个百分点')+row('折后单笔贡献',cash(margin))+chart(base,newWins*margin,'原总贡献','预计折后总贡献','¥')+row('贡献变化',cash(delta))+'<p>'+(need>leads+1e-8?'现有商机全赢也无法回本。':delta<-.000001?'还差 '+fmt(ceil(need)-newWins)+' 单才够。':'预计单量覆盖基准。')+'</p>',delta<-.000001?'bad':'ok');
+ }
+ if(common)warn('i',common);
+ else if(!valid('i'))warn('i','各项须为非负有效数，人数须为整数。');
+ else if(adds+only>leads-wins||down+lost>wins)warn('i','新增年单和纯新轻包不能超过原未赢数。降档与流失不能超过原赢单数。');
+ else{
+ const spend=fixed+each*leads, delta=adds*A+only*S-down*(A-S)-lost*A-spend;
+ const n=Math.max(0,ceil((spend+down*(A-S)+lost*A-only*S)/A));
+ const maxDowngrade=(A>S?Math.min(wins-lost,Math.floor((adds*A+only*S-spend-lost*A+1e-7)/(A-S))):null);
+ show('i','相对基准的期内贡献变化',cash(delta),row('年单 / 轻包贡献',cash(A)+' / '+cash(S))+row('固定与新增支持',cash(spend))+row('降档及完全流失损失',cash(down*(A-S)+lost*A))+row('每条分配商机增量',cash(delta/leads))+row('保本至少新增年单',fmt(n)+' 单')+row('当前收益能承受的降档',maxDowngrade===null?'降档无损失':maxDowngrade<0?'没有降档也未保本':fmt(maxDowngrade)+' 单')+'<p>'+(n>leads-wins-only?'即使剩余未赢者都转年单也不够。':delta<-.000001?'按当前假设尚未覆盖投入。':'按当前假设可覆盖投入。')+'</p>',delta<-.000001?'bad':'ok');
+ }
+ if(!valid('b'))warn('b','数量应为非负整数，工时精确至 0.1 小时。');
+ else if(look>600||aud>2000)warn('b','超出示例档覆盖边界。请拆批并核对实际配额和超额报价。');
+ else if(nOk>flash||hOk>flash)warn('b','此示例按同一批返回的人验收，合格数不能超过候选数。');
+ else{
+ const k=4999/65000, core=0.5*(flash+look), pts=core+40*aud;
+ const tool=12*pts*k, nox=annual+nHour*hourly*12, hi=tool+hHour*hourly*12;
+ const cross=((annual/12+hourly*(nHour-hHour))/k-core)/40;
+ const status=cross<0?'无正交点，现设定下聚星总额较低':cross>2000?'在月 2,000 份内无交点':fmt(cross,1)+' 份/月';
+ const per=(x,q)=>q?cash(x/(q*12)):'无合格结果';
+ show('b','同工作量下，总额相等时的月受众报告量',status,chart(nox,hi,'聚星年费分摊＋人工','hiCreator 线性分摊＋人工','¥')+row('每个合格人 · 聚星',per(nox,nOk))+row('每个合格人 · hiCreator',per(hi,hOk))+row('hiCreator 年用量',fmt(pts*12)+' 分')+row('只按 Growth 整包购买示例',cash(ceil(12*pts/65000)*4999))+'<p>只比本次分摊。'+(annual===0?'已付年费视为沉没成本，须确认剩余额度。':'续约前要核实活跃月数与其他权益。')+(nOk*hOk===0?' 至少一侧无合格结果，不能比较单价。':'')+'</p>');
+ }
+ if(!valid('s'))warn('s','发布人数须为非负整数，费率不超过 100%。');
+ else{
+ const gross=live*talent, service=live*Math.max(floor,talent*fee/100);
+ const delta=service-other-hours*hourCost;
+ show('s','服务贡献 · 美元',cash(delta,'$'),row('达人合作费',cash(gross,'$'))+row('服务费',cash(service,'$'))+row('相对达人合作费',gross?rate(service/gross):'无比例')+row('品牌支出合计',cash(gross+service,'$'))+row('尚需补足预存',cash(Math.max(0,gross+service-topup),'$'))+row('人工保本上限',service<other?'未抵其他成本':hourCost?fmt((service-other)/hourCost)+' 小时':'时薪为零，无法估算')+'<p>'+(fee?'最低收费和比例费交点为每位 '+cash(100*floor/fee,'$')+'。':'当前按每人最低费计。')+'预存余额不计收入。</p>',delta<0?'bad':'ok');
+ }
+}
+function apply(obj){for(const [k,v] of Object.entries(obj))by(k).value=v;draw()}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>apply(presets[b.dataset.preset])));
+by('reset').addEventListener('click',()=>apply(init));by('print').addEventListener('click',()=>window.print());
+document.addEventListener('input',draw);
+function nav(){let current='bridge';for(const s of document.querySelectorAll('section'))if(s.getBoundingClientRect().top<150)current=s.id;
+ document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+current);if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+window.addEventListener('scroll',nav,{passive:true});nav();draw();
+</script></body></html>

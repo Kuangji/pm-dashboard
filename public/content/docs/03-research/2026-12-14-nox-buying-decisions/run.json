@@ -1,0 +1,1784 @@
+{
+  "as_of": "2026-12-14",
+  "decision_question": "聚星怎样区分获客减少、采购条件、任务替代和存量变化，未来90天按什么顺序行动？",
+  "report": "report.md",
+  "memo": "decision/decision_memo.md",
+  "questions": [
+    {
+      "id": "Q1",
+      "lane": "market",
+      "prompt": "行业需求、采购预算和销售入口发生了哪些变化？"
+    },
+    {
+      "id": "Q2",
+      "lane": "synthesis",
+      "prompt": "聚星实际压力出现在收入、新增、续约还是获客？"
+    },
+    {
+      "id": "Q3",
+      "lane": "user",
+      "prompt": "有没有客户因价格、Agent 或试用结果换走聚星？"
+    },
+    {
+      "id": "Q4",
+      "lane": "feature",
+      "prompt": "聚星与小工具、成熟平台和原生工具在哪一步可互相替代？"
+    },
+    {
+      "id": "Q5",
+      "lane": "synthesis",
+      "prompt": "新增投入用什么边际回报和失败条件约束？"
+    },
+    {
+      "id": "Q6",
+      "lane": "market",
+      "prompt": "全站注册和后续行为的变化能否直接外推到中文销售？"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R01",
+      "question_id": "Q1",
+      "claim": "行业研究给出国内厂商相关收入增长预测，不能用来证明当期软件采购或聚星份额。",
+      "scope": "2025年估计与2026、2027年预测",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "C01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "B04",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "question_id": "Q1",
+      "claim": "多个工具并用很普遍，数据整合和组织协调也进入品牌决策。",
+      "scope": "已有创作者项目的海外品牌研究",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "B01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "B02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "B05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "B03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U18",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "question_id": "Q1",
+      "claim": "同一供应商可同时提供长期平台、按需执行和委托交付。",
+      "scope": "卧兔对外产品对照",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "C26",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C04",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C24",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G37",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F12",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "question_id": "Q2",
+      "claim": "1–11月开票接近去年，10–11月开单同比收缩，缺口集中在11月。",
+      "scope": "季度经营表，保留2025年5月差异",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I27",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I28",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I30",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I31",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "question_id": "Q2",
+      "claim": "在能够观察到的销售流程之前，进入渠道的人数、被分配的机会都在承压。",
+      "scope": "两年九周独立对照，来源间无法逐笔相连",
+      "status": "indirect",
+      "corroborated": true,
+      "links": [
+        {
+          "evidence_id": "I01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I31",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I35",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I44",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I32",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "D08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I36",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "question_id": "Q2",
+      "claim": "新增客户栏减少，但存量活动中的收藏及邀约次数增多，不能由此推导活跃付费组织增长。",
+      "scope": "经营与例会九行",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I09",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I24",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "question_id": "Q2",
+      "claim": "同截面按人数观察的10–11月续约比例没有同步走低，流失栏人数增加。",
+      "scope": "同月可跟进同期群，含滞后修订",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I30",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "question_id": "Q2",
+      "claim": "未取得订单与组织级去重结果，线上列是否迁到线下及各类业务贡献未知。",
+      "scope": "业务库只读尝试",
+      "status": "restricted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I02",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "question_id": "Q3",
+      "claim": "四家新工具直接替走聚星年约的比例、金额及主要原因仍待证明。",
+      "scope": "需同一决策下的验收、报价、实际支付、原预算",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "D07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "D06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LA5",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LA6",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK4",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "question_id": "Q3",
+      "claim": "找相似时聚星被认为落后 EasyKOL 的判断，在客户反馈与内部复查之间不一致。",
+      "scope": "不同种子、评价者和相似定义，无法排出总体优劣",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "D03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "D01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK2",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK3",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I47",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "question_id": "Q3",
+      "claim": "数据窗口、匹配和交接分别有可能让试用或采购中止。",
+      "scope": "内部问题记录与外部使用自述",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "D02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "D03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "D05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "D04",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I20",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U04",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U20",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G28",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "question_id": "Q3",
+      "claim": "有用户采用工具替手工，也有用户将聚星数据与通用 AI 并用。",
+      "scope": "有明确过程的个案，不能概括比例",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "U05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U21",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G35",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "question_id": "Q4",
+      "claim": "中国企业年约旁已有低金额的单次、月付和插件式购买入口。",
+      "scope": "仅按明示地区、周期和权益",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "N01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "N03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "N05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK6",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "question_id": "Q4",
+      "claim": "Agent 可接管部分动作，审批、合同、付款与异常往往仍需人工。",
+      "scope": "可核工作流和限制，非未经干预的交付率",
+      "status": "documented",
+      "corroborated": true,
+      "links": [
+        {
+          "evidence_id": "C10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G36",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G38",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F11",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F03",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH2",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH4",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH7",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LA3",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G31",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G32",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C30",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH8",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "question_id": "Q4",
+      "claim": "店铺原生工具压低基础执行的独立购买价值，第三方仍受平台限制。",
+      "scope": "TikTok Shop 美国站和 Shopify 对照",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "P01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "P02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "P03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "P04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "P05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C20",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C28",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "P06",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R16",
+      "question_id": "Q4",
+      "claim": "成熟厂商已有 AI 接入、交易归因和组织权限，采购需按具体套餐及工作量核对。",
+      "scope": "Modash、GRIN、CreatorIQ、Upfluence、HypeAuditor、Influencer Hero",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "G01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G09",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G20",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G22",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G25",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G29",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G33",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "G02",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G10",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G18",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G23",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G24",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G26",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G27",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G30",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G34",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U18",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R17",
+      "question_id": "Q4",
+      "claim": "聚星已有月付、试用和数据入口，但地区、产品、增购条件分立。",
+      "scope": "匿名中英文页面与本地实现",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "N01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N04",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "N06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I23",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I38",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I39",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I25",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LN5",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U05",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R18",
+      "question_id": "Q4",
+      "claim": "聚星已有若干选择和跟进能力，跨步骤复用需要按场景验收。",
+      "scope": "前期实勘、评审稿、讨论或发布记录分别认定",
+      "status": "documented",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "LN2",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LN4",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LN5",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LN12",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LN13",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LN14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I19",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I20",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U04",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R19",
+      "question_id": "Q4",
+      "claim": "MossReels Pro 包含自定义时间范围的介绍与同页对照表不一致。",
+      "scope": "同一价目页的介绍卡与权益表",
+      "status": "conflicted",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "F06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LM2",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F19",
+          "stance": "contradicts"
+        }
+      ]
+    },
+    {
+      "id": "R20",
+      "question_id": "Q5",
+      "claim": "同价年约与轻量起步可同时存在，单位结果成本随工作量和最低承诺而改变。",
+      "scope": "按量举例，不把等效性当事实",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "N01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C08",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F03",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F05",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C07",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G01",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G05",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G09",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G29",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C14",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C15",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C27",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R21",
+      "question_id": "Q5",
+      "claim": "按发布且有最低费的服务更值得先测试少量高客单项目。",
+      "scope": "聚星内议模型，需同时核达人成本和总工时",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I17",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "C26",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I26",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F11",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "F12",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G37",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C22",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C23",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R22",
+      "question_id": "Q5",
+      "claim": "统一降价、推出轻包或增加某个 Agent 能否提升聚星净贡献尚无对照结果。",
+      "scope": "按实收、直接成本和年约损失净算",
+      "status": "unverified",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "D06",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "D07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I16",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I17",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G07",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "G08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U09",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R23",
+      "question_id": "Q6",
+      "claim": "全站品牌注册减少，Google 注册后业务信息点击比例明显下降。",
+      "scope": "同一 GA4 报告九个周对与末14日",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I33",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I34",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I35",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I37",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I42",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I43",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I44",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R24",
+      "question_id": "Q6",
+      "claim": "5月一次注册收缩未伴随全站末步点击下降，英文主站与中文站方向相反。",
+      "scope": "5月15日与22日起的两个完整周",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I36",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I48",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I32",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "D08",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R25",
+      "question_id": "Q6",
+      "claim": "SaaS 介绍页访问及后续注册下降，页面还直接导向咨询和搜索。",
+      "scope": "单页口径、现页可见入口",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I40",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I41",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N09",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "N10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I35",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R26",
+      "question_id": "Q6",
+      "claim": "所选主机的注册后变化幅度不同，不能将全站直接套到中文站。",
+      "scope": "报告按主机名过滤，品牌注册闭合漏斗",
+      "status": "observed",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I45",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I46",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I35",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I42",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R27",
+      "question_id": "Q2",
+      "claim": "开单差额既可由可比商机量的下降解释相当部分，也可能需要明显的单条产出下降，取决于基期构成。",
+      "scope": "只用两月开单的反推场景。占比和合格商机数未知。",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "I01",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I02",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "I08",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I27",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "I31",
+          "stance": "context"
+        }
+      ]
+    },
+    {
+      "id": "R28",
+      "question_id": "Q1",
+      "claim": "新工具可借现有内容和工作入口触达客户，公开关系不足以推断共享客户或替单。",
+      "scope": "按产品与履约方分别核实",
+      "status": "indirect",
+      "corroborated": false,
+      "links": [
+        {
+          "evidence_id": "F10",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LA3",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F14",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F15",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "F16",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "U06",
+          "stance": "supports"
+        },
+        {
+          "evidence_id": "LA5",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LA6",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C29",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LK4",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "U21",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "C13",
+          "stance": "context"
+        },
+        {
+          "evidence_id": "LH6",
+          "stance": "context"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "A1",
+      "choice": "先对账和拆站点，核实销售之前、销售当中及延后成交的各自变化。",
+      "finding_ids": [
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27"
+      ]
+    },
+    {
+      "id": "A2",
+      "choice": "把同题找人、解释数据、二次纠偏和旧名单接手变成首轮试用验收。",
+      "finding_ids": [
+        "R02",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R18",
+        "R19",
+        "R20"
+      ]
+    },
+    {
+      "id": "A3",
+      "choice": "仅在低频未付费客群中隔离测试短约和付款周期，保护原年单。",
+      "finding_ids": [
+        "R03",
+        "R08",
+        "R09",
+        "R13",
+        "R17",
+        "R20",
+        "R22",
+        "R27"
+      ]
+    },
+    {
+      "id": "A4",
+      "choice": "先证明已有 Skills、API 或 Agent 可控承接任务，再按重复阻断补交接和审批。",
+      "finding_ids": [
+        "R02",
+        "R06",
+        "R12",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R28"
+      ]
+    },
+    {
+      "id": "A5",
+      "choice": "以续约金额护住团队协作，用少量高价值项目测试代执行。",
+      "finding_ids": [
+        "R03",
+        "R07",
+        "R11",
+        "R16",
+        "R21",
+        "R22"
+      ]
+    },
+    {
+      "id": "A6",
+      "choice": "把行业前景与成交证据分开，按未来两季实际替代范围调整投入。",
+      "finding_ids": [
+        "R01",
+        "R02",
+        "R09",
+        "R15",
+        "R16",
+        "R22",
+        "R28"
+      ]
+    }
+  ],
+  "followups": [
+    {
+      "id": "T1",
+      "finding_ids": [
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R27"
+      ],
+      "method": "按月回溯开单、实际回款、原到期金额、合同类型、大单、可比机会数和成熟窗口。",
+      "decision_condition": "同口径差额主要由组合、延签解释时转向回款和账户经营。若同批单均产出下降再查试用与价格。"
+    },
+    {
+      "id": "T2",
+      "finding_ids": [
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R05"
+      ],
+      "method": "拆注册资格、实际展示、点击、保存成功、合格商机及回款，分主机、相同意图和设备比较。",
+      "decision_condition": "合格商机稳定则放弃回补注册。曝光损失且有效机会同步掉才修路由。"
+    },
+    {
+      "id": "T3",
+      "finding_ids": [
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R18",
+        "R19",
+        "R20",
+        "R28"
+      ],
+      "method": "24个方向性复盘、12份买方盲测、6个工作流回放。要求书面范围、原样例、现场权益和替代去向。",
+      "decision_condition": "同项被至少3个独立组织列为硬阻断且修复后愿推进，再进入最小改动。MossReels以实际Pro时间选择及订单为准。"
+    },
+    {
+      "id": "T4",
+      "finding_ids": [
+        "R09",
+        "R13",
+        "R17",
+        "R20",
+        "R22"
+      ],
+      "method": "分组评估同年总价分期与单次任务包，分批单变量，追踪到期升级和降档。",
+      "decision_condition": "每条分配商机净贡献跨两批为正、保留额可接受再扩大。"
+    },
+    {
+      "id": "T5",
+      "finding_ids": [
+        "R03",
+        "R07",
+        "R11",
+        "R16",
+        "R21",
+        "R22"
+      ],
+      "method": "各选5个代执行及续约团队，记录工时、退费、交付与实际保留额。",
+      "decision_condition": "人工与失败费用吞掉服务贡献则停止扩单。硬性治理阻断明确且可挽回才加速。"
+    },
+    {
+      "id": "T6",
+      "finding_ids": [
+        "R01",
+        "R02",
+        "R12",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R28"
+      ],
+      "method": "跟踪复用、席位、API与站内归属，复核原生额度和关键授权。",
+      "decision_condition": "外部发起仍带来增量收入则增强数据与回写，发生无授权外部动作即停止自动步骤。"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "V1",
+      "before": "以独有功能为追赶清单。",
+      "after": "用买方同任务选择、被替代预算和回报门槛排序。",
+      "finding_ids": [
+        "R09",
+        "R10",
+        "R11",
+        "R22"
+      ],
+      "evidence_ids": [
+        "D07",
+        "I11",
+        "I47",
+        "D03",
+        "U10",
+        "U13"
+      ]
+    },
+    {
+      "id": "V2",
+      "before": "将 EasyKOL 历史每成员 50 点机制用于当前决策。",
+      "after": "12/14 正常人工按当前 FAQ，批量另算，旧值退出模型。",
+      "finding_ids": [
+        "R13",
+        "R20"
+      ],
+      "evidence_ids": [
+        "LK6",
+        "F17",
+        "F18",
+        "F05"
+      ]
+    },
+    {
+      "id": "V3",
+      "before": "以10–11月开单下滑推断年度全面走弱。",
+      "after": "补全年前11月、2024同期、Q3与11月集中度，区分线上列和总开票。",
+      "finding_ids": [
+        "R04",
+        "R27"
+      ],
+      "evidence_ids": [
+        "I27",
+        "I28",
+        "I29",
+        "I30",
+        "I31",
+        "I01",
+        "I02"
+      ]
+    },
+    {
+      "id": "V4",
+      "before": "按报表标题把填写业务信息视为资料保存。",
+      "after": "展开步骤并核验点击早于保存，补实际曝光、保存、有效商机。",
+      "finding_ids": [
+        "R23",
+        "R24",
+        "R25"
+      ],
+      "evidence_ids": [
+        "I33",
+        "I36",
+        "I37",
+        "I40",
+        "I42"
+      ]
+    },
+    {
+      "id": "V5",
+      "before": "以全站 Google 注册走势推断中文站损失。",
+      "after": "按来源和主机分别观察，限定到各条路径，禁止代表客群。",
+      "finding_ids": [
+        "R23",
+        "R26"
+      ],
+      "evidence_ids": [
+        "I35",
+        "I43",
+        "I44",
+        "I45",
+        "I46"
+      ]
+    },
+    {
+      "id": "V6",
+      "before": "静态 API 页面只能看见试用，不能核自助价。",
+      "after": "等待中英页面分别载入后，确认基础包价与定制边界。",
+      "finding_ids": [
+        "R17"
+      ],
+      "evidence_ids": [
+        "N06",
+        "N07",
+        "N08",
+        "I39"
+      ]
+    },
+    {
+      "id": "V7",
+      "before": "5 月全站末步持平，易误以为海外末步未受影响。",
+      "after": "按中文和英文主机分别重读。英文主站末步229→172，中文163→221。",
+      "finding_ids": [
+        "R24",
+        "R26"
+      ],
+      "evidence_ids": [
+        "I36",
+        "I45",
+        "I46",
+        "I48"
+      ]
+    }
+  ]
+}
