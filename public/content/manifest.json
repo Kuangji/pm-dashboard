@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-15T10:37:53.459Z",
+  "updatedAt": "2026-12-28T03:03:54.590Z",
   "navigation": {
     "docs": [
       {
@@ -2393,6 +2393,26 @@
                     "isImage": false
                   },
                   {
+                    "type": "file",
+                    "name": "review_2026-12-21.md",
+                    "path": "02-project-documents/monitor_764/archive/review_2026-12-21.md",
+                    "slug": "02-project-documents/monitor_764/archive/review_2026-12-21.md",
+                    "title": "v7.6.4 内容监控标签分组与管理｜正式版交互验收 | review_2026-12-21.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
+                    "type": "file",
+                    "name": "review_2026-12-28.md",
+                    "path": "02-project-documents/monitor_764/archive/review_2026-12-28.md",
+                    "slug": "02-project-documents/monitor_764/archive/review_2026-12-28.md",
+                    "title": "v7.6.4 内容监控标签分组与管理｜前端范围与拖动验收 | review_2026-12-28.md",
+                    "fileType": "markdown",
+                    "isText": true,
+                    "isImage": false
+                  },
+                  {
                     "type": "directory",
                     "name": "assets",
                     "path": "02-project-documents/monitor_764/archive/assets",
@@ -2459,6 +2479,290 @@
                         "fileType": "image",
                         "isText": false,
                         "isImage": true
+                      },
+                      {
+                        "type": "directory",
+                        "name": "2026-12-21",
+                        "path": "02-project-documents/monitor_764/archive/assets/2026-12-21",
+                        "children": [
+                          {
+                            "type": "file",
+                            "name": "edit.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/edit.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/edit.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "large.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/large.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/large.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "manage.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/manage.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/manage.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "mobile.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/mobile.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/mobile.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "move.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/move.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/move.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "picker.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/picker.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/picker.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "quick.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/quick.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/quick.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "results.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/results.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/results.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "rules.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/rules.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/rules.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "search.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/search.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/search.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "short.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/short.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/short.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "wide.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-21/wide.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-21/wide.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          }
+                        ]
+                      },
+                      {
+                        "type": "directory",
+                        "name": "2026-12-28",
+                        "path": "02-project-documents/monitor_764/archive/assets/2026-12-28",
+                        "children": [
+                          {
+                            "type": "file",
+                            "name": "drag-blocked.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/drag-blocked.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/drag-blocked.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "edit.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/edit.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/edit.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "frontend-mobile.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-mobile.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-mobile.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "frontend-picker.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-picker.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-picker.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "frontend-quick.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-quick.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-quick.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "frontend-return.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-return.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-return.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "frontend-wide.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-wide.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-wide.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "large.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/large.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/large.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "manage.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/manage.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/manage.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "mobile.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/mobile.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/mobile.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "move.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/move.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/move.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "picker.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/picker.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/picker.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "quick.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/quick.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/quick.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "results.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/results.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/results.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "rules.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/rules.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/rules.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "search.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/search.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/search.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "short.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/short.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/short.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          },
+                          {
+                            "type": "file",
+                            "name": "wide.png",
+                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/wide.png",
+                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/wide.png",
+                            "fileType": "image",
+                            "isText": false,
+                            "isImage": true
+                          }
+                        ]
                       }
                     ]
                   }
@@ -34568,7 +34872,7 @@
       {
         "id": "monitor-764",
         "title": "v7.6.4 内容监控标签分组与管理 · 评审 Demo",
-        "description": "体验分组搜索、个人标签置顶、分组快捷筛选、全局无标签和统一打标，以及标签分组的排序、移组与行内编辑。",
+        "description": "对照完整方案与纯前端版，体验搜索、个人置顶、跨入口筛选、单条和批量打标。管理页保留整组和组内排序，跨组拖动禁用，主动换组需确认影响条数。",
         "path": "demos/monitor-764/index.html",
         "thumbnail": "/demos/monitor-764/preview.png",
         "tags": [
