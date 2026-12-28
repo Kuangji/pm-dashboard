@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-28T03:03:54.590Z",
+  "updatedAt": "2026-12-28T03:32:58.702Z",
   "navigation": {
     "docs": [
       {
@@ -2407,7 +2407,7 @@
                     "name": "review_2026-12-28.md",
                     "path": "02-project-documents/monitor_764/archive/review_2026-12-28.md",
                     "slug": "02-project-documents/monitor_764/archive/review_2026-12-28.md",
-                    "title": "v7.6.4 内容监控标签分组与管理｜前端范围与拖动验收 | review_2026-12-28.md",
+                    "title": "v7.6.4 内容监控标签分组与管理｜统一选择器与拖动验收 | review_2026-12-28.md",
                     "fileType": "markdown",
                     "isText": true,
                     "isImage": false
@@ -2614,51 +2614,6 @@
                             "name": "edit.png",
                             "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/edit.png",
                             "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/edit.png",
-                            "fileType": "image",
-                            "isText": false,
-                            "isImage": true
-                          },
-                          {
-                            "type": "file",
-                            "name": "frontend-mobile.png",
-                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-mobile.png",
-                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-mobile.png",
-                            "fileType": "image",
-                            "isText": false,
-                            "isImage": true
-                          },
-                          {
-                            "type": "file",
-                            "name": "frontend-picker.png",
-                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-picker.png",
-                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-picker.png",
-                            "fileType": "image",
-                            "isText": false,
-                            "isImage": true
-                          },
-                          {
-                            "type": "file",
-                            "name": "frontend-quick.png",
-                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-quick.png",
-                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-quick.png",
-                            "fileType": "image",
-                            "isText": false,
-                            "isImage": true
-                          },
-                          {
-                            "type": "file",
-                            "name": "frontend-return.png",
-                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-return.png",
-                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-return.png",
-                            "fileType": "image",
-                            "isText": false,
-                            "isImage": true
-                          },
-                          {
-                            "type": "file",
-                            "name": "frontend-wide.png",
-                            "path": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-wide.png",
-                            "slug": "02-project-documents/monitor_764/archive/assets/2026-12-28/frontend-wide.png",
                             "fileType": "image",
                             "isText": false,
                             "isImage": true
@@ -34872,7 +34827,7 @@
       {
         "id": "monitor-764",
         "title": "v7.6.4 内容监控标签分组与管理 · 评审 Demo",
-        "description": "对照完整方案与纯前端版，体验搜索、个人置顶、跨入口筛选、单条和批量打标。管理页保留整组和组内排序，跨组拖动禁用，主动换组需确认影响条数。",
+        "description": "在统一选择器中搜索、置顶、跨入口筛选和打标。体验组内与组间匹配、全局无标签、组内拖动排序及手动换组确认。",
         "path": "demos/monitor-764/index.html",
         "thumbnail": "/demos/monitor-764/preview.png",
         "tags": [

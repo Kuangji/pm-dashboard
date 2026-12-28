@@ -85,14 +85,7 @@ function load() {
 const params = new URLSearchParams(location.search)
 const sampleScenes = ['large', 'cross', 'results', 'rules', 'search', 'edit', 'move']
 const scene = sampleScenes.includes(params.get('scene')) ? params.get('scene') : ''
-const frontend = !scene && params.get('mode') === 'frontend'
-const db = frontend ? existingLabels.sample(seed) : scene ? structuredClone(seed) : load()
-if (frontend) {
-  document.title += ' · 纯前端版'
-  document.body.classList.add('frontend')
-  db.prefs = Object.fromEntries(['admin','member'].map(actor => [actor, existingLabels.loadPrefs(actor, db.tags)]))
-}
-document.querySelector(`.demo-switch [data-mode="${frontend ? 'frontend' : 'full'}"]`).setAttribute('aria-current', 'page')
+const db = scene ? structuredClone(seed) : load()
 if (scene === 'large') {
   db.prefs.admin.pins = ['t9', 't1', 't3', 't4', 't11', 't10', 't5', 't6', 't7', 't8', 't12', 't2']
   for (let k = 22; k <= 1000; k++) db.tags.push(['extra' + k, 1, 'g' + (k % 4 + 1), '内容样本' + k, 'green'])
@@ -120,7 +113,6 @@ const tagUsage = new Map()
 function save() {
   // 指定场景用于重复演示，避免样例覆盖正常入口中保存的字典和个人设置。
   if (scene) return
-  if (frontend) return existingLabels.storePrefs(state.actor, prefs())
   try { localStorage.setItem(storageKey, JSON.stringify(db)) } catch {}
 }
 function announce(message, reflected = false) {
@@ -137,29 +129,14 @@ function normalize(value) {
   return value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()
 }
 function icon(name) { return `<i class="i i-${name}" aria-hidden="true"></i>` }
-function canReadGroup(id) { return !frontend || existingLabels.editable(state.actor, id) }
-function visibleTags() { return db.tags.filter(t => !t[5] && canReadGroup(t[2])) }
-function tagById(id) { return db.tags.find(t => t[0] === id && !t[5] && canReadGroup(t[2])) }
-function groupById(id) { return db.groups.find(g => g[0] === id && canReadGroup(id)) }
-function noTagGroup(id) { return frontend && existingLabels.emptyGroup(id) }
-function conditionGroup(id) { return noTagGroup(id) || tagById(id)?.[2] }
-function conditionName(id) {
-  const group = noTagGroup(id)
-  return group ? groupById(group)[2] + ' · 无标签' : '无标签'
-}
+function tagById(id) { return db.tags.find(t => t[0] === id && !t[5]) }
+function groupById(id) { return db.groups.find(g => g[0] === id) }
 function videoById(id) { return db.videos.find(v => v[0] === id) }
 function refreshTagUsage() {
   tagUsage.clear()
-  const tags = visibleTags()
-  const visibleTagIds = new Set(tags.map(tag => tag[0]))
-  const dimensions = frontend ? groupsFor().map(([id]) => ({
-    empty: existingLabels.emptyId(id), ids: new Set(tags.filter(t => t[2] === id).map(t => t[0]))
-  })) : []
+  const visibleTagIds = new Set(db.tags.filter(tag => !tag[5]).map(tag => tag[0]))
   for (const [contentId, , , , , tagIds] of db.videos) {
     const activeIds = tagIds.filter(id => visibleTagIds.has(id))
-    for (const {empty, ids} of dimensions) {
-      if (!activeIds.some(id => ids.has(id))) activeIds.push(empty)
-    }
     for (const tagId of activeIds.length ? activeIds : [untagged]) {
       if (!tagUsage.has(tagId)) tagUsage.set(tagId, new Set())
       tagUsage.get(tagId).add(contentId)
@@ -170,20 +147,18 @@ function countContentUsingTag(id) { return tagUsage.get(id)?.size ?? 0 }
 function tagUsageText(id) { return `${countContentUsingTag(id).toLocaleString('zh-CN')} 条` }
 function renderTagUsage(id) {
   const count = tagUsageText(id)
-  const explanation = noTagGroup(id) ? '在该组未打标' : id === untagged ? '尚未打视频标签' : '使用此标签'
+  const explanation = id === untagged ? '尚未打视频标签' : '使用此标签'
   return `<span class="tag-usage" title="有 ${count}监控内容${explanation}">${count}</span>`
 }
 function prefs() { return db.prefs[state.actor] }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }
-function canManage() { return !frontend && state.actor === 'admin' }
+function canManage() { return state.actor === 'admin' }
 function liveTags(ids) { return ids.filter(id => tagById(id)) }
 function sortGroups(groups) {
   return Array.from(groups).sort((a, b) =>
     (a[3] ?? Infinity) - (b[3] ?? Infinity) || nameOrder.compare(a[2], b[2]) || a[0].localeCompare(b[0]))
 }
-function groupsFor() {
-  return frontend ? db.groups.filter(g => canReadGroup(g[0])) : [...sortGroups(db.groups), ['', videoTagKind, '未分组']]
-}
+function groupsFor() { return [...sortGroups(db.groups), ['', videoTagKind, '未分组']] }
 function placeGroup(group, anchorId = '', after = false) {
   const groups = groupsFor().filter(item => item[0] && item !== group)
   const anchor = anchorId ? groups.findIndex(item => item[0] === anchorId) : groups.length
@@ -212,9 +187,7 @@ function placeTag(tag, groupId, anchorId = '', after = false) {
   saveTagOrder(tags)
   return true
 }
-function emptyFilter() {
-  return { ids: [], groups: [], relations: frontend ? existingLabels.initialRules() : defaultRelations }
-}
+function emptyFilter() { return { ids: [], groups: [], relations: defaultRelations } }
 function activeElementKey() {
   const el = document.activeElement
   return el?.dataset.k || (el?.id ? '#' + el.id : '')
@@ -230,7 +203,8 @@ function restoreFocus(root, key) {
 function refreshTagNameSuffixes() {
   tagNameSuffixes.clear()
   const names = new Map()
-  for (const tag of visibleTags()) {
+  for (const tag of db.tags) {
+    if (tag[5]) continue
     const name = normalize(tag[3])
     if (!names.has(name)) names.set(name, [])
     names.get(name).push(tag)
@@ -293,15 +267,12 @@ function visibleVideos() {
     if (query && !normalize(video.slice(1, 4).join(' ')).includes(query)) return false
     if (!ids.length) return true
     const tags = liveTags(video[5])
-    if (state.filter.request) return existingLabels.matches(state.filter.request, tags.map(tagById))
     if (ids.includes(untagged)) return !tags.length
     return matchRelation(relations.between, groups, group =>
       matchRelation(relations.within, group.ids, id => tags.includes(id)))
   })
 }
 function pickerShowsGroup(picker, groupId) {
-  if (!canReadGroup(groupId)) return false
-  if (frontend && picker.context === 'new') return groupId === 'd1'
   if (picker.context !== 'filter') return true
   if (picker.groupId) return picker.groupId === groupId
   return !prefs().shortcuts.includes(groupId)
@@ -309,18 +280,16 @@ function pickerShowsGroup(picker, groupId) {
 function visiblePickerIds(picker, ids) {
   return ids.filter(id => {
     if (id === untagged) return picker.context === 'filter' && !picker.groupId
-    const group = conditionGroup(id)
-    return group !== undefined && pickerShowsGroup(picker, group)
+    const tag = tagById(id)
+    return tag && pickerShowsGroup(picker, tag[2])
   })
 }
 function filterButton(group) {
   const groupId = group?.[0]
   const name = group ? escapeHtml(group[2]) : '视频标签'
   const { ids } = state.filter
-  const selected = visiblePickerIds({ context: 'filter', groupId }, ids)
-  const count = selected.length
-  const empty = ids.includes(untagged) ? untagged : count === 1 && noTagGroup(selected[0]) ? selected[0] : ''
-  const summary = empty ? `无标签 ${tagUsageText(empty)}` : count
+  const count = visiblePickerIds({ context: 'filter', groupId }, ids).length
+  const summary = ids.includes(untagged) ? `无标签 ${tagUsageText(untagged)}` : count
   const buttonKey = group ? `filter-group-${groupId}` : 'filter-1'
   return `<button type="button" class="btn filter-btn ${group ? 'group-filter' : 'main-tag-filter'} ${count ? 'has-value' : ''}" data-k="${buttonKey}" data-act="picker" data-context="filter" ${group ? `data-id="${groupId}"` : ''} aria-haspopup="dialog" aria-expanded="false">
     ${icon('tag')}<span class="filter-label" title="${name}">${name}</span>${summary ? `<span class="count">· ${summary}</span>` : ''}${icon('angle-down')}</button>`
@@ -340,11 +309,7 @@ function renderVideoRow(video) {
 function renderApplied() {
   const { ids, groups, relations } = state.filter
   const join = mode => `<span class="logic">${mode === 'any' ? '或' : '且'}</span>`
-  const expression = frontend ? groups.map(({id, ids: keys}) => {
-    const detail = noTagGroup(keys[0]) ? `无标签 ${tagUsageText(keys[0])}`
-      : keys.map(tagById).filter(Boolean).map(tag => labelTag(tag)).join(join(relations[id]))
-    return `<span class="applied-set"><span class="dimension-name">${escapeHtml(groupById(id)[2])}</span>${detail}</span>`
-  }).join(join('all')) : ids.includes(untagged)
+  const expression = ids.includes(untagged)
     ? `<span class="applied-set">无标签 ${tagUsageText(untagged)}</span>`
     : groups.map(({ ids: keys }) => `<span class="applied-set">${keys.map(tagById).filter(Boolean).map(tag => labelTag(tag)).join(join(relations.within))}</span>`).join(join(relations.between))
   return `<div class="filter-applied"><span class="filter-caption">已筛选 ${ids.length} 项</span>
@@ -355,10 +320,7 @@ function pendingChangeSummary(picker) {
   if (picker.context !== 'filter' || !prefs().shortcuts.length) return ''
   const changed = [...new Set([...state.filter.ids, ...picker.draft])].filter(id => id !== untagged &&
     state.filter.ids.includes(id) !== picker.draft.includes(id) && !visiblePickerIds(picker, [id]).length)
-  const rules = frontend ? picker.draft.some(id => {
-    const group = conditionGroup(id)
-    return !noTagGroup(id) && !pickerShowsGroup(picker, group) && picker.relations[group] !== state.filter.relations[group]
-  }) : picker.groupId && picker.draft.length && !picker.draft.includes(untagged) &&
+  const rules = picker.groupId && picker.draft.length && !picker.draft.includes(untagged) &&
     (state.filter.relations.between !== picker.relations.between || state.filter.relations.within !== picker.relations.within)
   if (!changed.length && !rules) return ''
   if (picker.draft.includes(untagged)) return '应用后将清除全部分组的已选标签'
@@ -381,7 +343,7 @@ function renderContent() {
   const allChecked = visible.length > 0 && visible.every(v => state.selectedRows.has(v[0]))
   const { ids } = state.filter
   const shortcuts = prefs().shortcuts.map(groupById).filter(Boolean)
-  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('monitor1')}</span><div><h1>北美新品上市监测</h1><p class="subtitle">监控项目 <span aria-hidden="true">·</span> <span class="status">监控中</span>${frontend ? '<span class="mode-note">现有接口 · 本地样例</span>' : ''}</p></div></div>
+  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('monitor1')}</span><div><h1>北美新品上市监测</h1><p class="subtitle">监控项目 <span aria-hidden="true">·</span> <span class="status">监控中</span></p></div></div>
     <div class="actions"><button type="button" class="btn" data-act="manage" data-k="page-manage">${icon('tag')} 标签管理</button><button type="button" class="btn primary" data-act="new" data-k="new-task"><span class="plus" aria-hidden="true">+</span> 新增监控</button></div>
   </header>
   <section class="card content-card" aria-label="监控内容">
@@ -471,12 +433,12 @@ function managementGroups() {
   return rendered ? markup : '<div class="empty"><b>没有匹配的标签</b>试试其他标签或分组名称。</div>'
 }
 function renderManage() {
-  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('tag')}</span><div><h1>标签管理</h1><p class="subtitle">${frontend ? '现有维度 · 只读目录' : '分组、标签和排序由有权限的成员共享'}</p></div></div>
+  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('tag')}</span><div><h1>标签管理</h1><p class="subtitle">分组、标签和排序由有权限的成员共享</p></div></div>
     <div class="actions">${state.suspendedPicker ? '<button type="button" class="btn" data-act="return-picker" data-k="return-picker">返回选择标签</button>' : ''}
     ${canManage() ? '<button type="button" class="btn primary" data-act="new-group" data-k="new-group"><span class="plus" aria-hidden="true">+</span> 新建分组</button>' : ''}</div>
   </header>
-  ${frontend || canManage() ? '' : '<p class="read-only">你可以查看和搜索共享标签。标签定义由有权限的成员维护。</p>'}
-  <section class="card manage-list"><div class="manage-top"><h2>视频标签 <span class="inline-count">${groupsFor().length} 组 · ${visibleTags().length} 个标签</span></h2>
+  ${canManage() ? '' : '<p class="read-only">你可以查看和搜索共享标签。标签定义由有权限的成员维护。</p>'}
+  <section class="card manage-list"><div class="manage-top"><h2>视频标签 <span class="inline-count">${groupsFor().length} 组 · ${db.tags.filter(t => !t[5]).length} 个标签</span></h2>
     ${!normalize(state.manageSearch) ? `<button type="button" class="link-btn manage-fold-all" data-k="manage-fold-all" data-act="manage-fold-all">${groupsFor().every(g => isCollapsed('manage', g)) ? '全部展开' : '全部收起'}</button>` : ''}
     ${searchBox('manage-search', 'manage-search', '搜索标签或分组', state.manageSearch)}</div>
     <div id="manage-groups">${managementGroups()}</div>
@@ -484,7 +446,7 @@ function renderManage() {
 }
 function renderNew() {
   const { title, tags } = state.taskDraft
-  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('monitor1')}</span><div><h1>新增监控</h1><p class="subtitle">手动添加已发布内容${frontend ? ' · 仅选择主维度标签' : ''}</p></div></div><button type="button" class="btn" data-act="content">返回项目内容</button></header>
+  return `<header class="page-head"><div class="page-title"><span class="project-mark">${icon('monitor1')}</span><div><h1>新增监控</h1><p class="subtitle">手动添加已发布内容</p></div></div><button type="button" class="btn" data-act="content">返回项目内容</button></header>
   <section class="card content-card"><div class="card-top"><h2>内容信息</h2></div><div class="new-edit">
     <label><span>内容标题</span><input id="task-title" class="edit-field" value="${escapeHtml(title)}" placeholder="输入演示内容标题"></label>
     <div class="actions"><button type="button" class="btn filter-btn" data-act="picker" data-context="new" data-k="new-picker" aria-haspopup="dialog" aria-expanded="false">${icon('tag')} 选择视频标签</button>
@@ -497,11 +459,6 @@ function render() {
   refreshTagUsage()
   const key = activeElementKey()
   const isManage = state.view === 'manage'
-  const other = document.querySelector('.demo-switch a:not([aria-current])')
-  const route = new URLSearchParams(frontend ? '' : 'mode=frontend')
-  if (isManage) route.set('view', 'manage')
-  else if (state.view === 'new') route.set('view', 'new')
-  other.href = './index.html' + (route.size ? '?' + route : '')
   document.querySelector('#breadcrumb').innerHTML = `<span>内容监控</span>${icon('angle-right')}<strong>${isManage ? '标签管理' : state.view === 'new' ? '新增监控' : '项目内容'}</strong>`
   for (const element of document.querySelectorAll('.sidebar .nav-item')) {
     const current = element.dataset.act === (isManage ? 'manage' : 'content')
@@ -529,9 +486,8 @@ function allPickerGroups() {
   const mainFilter = context === 'filter' && !groupId
   return groupsFor().filter(group => pickerShowsGroup(picker, group[0])).map(group => ({
     group,
-    emptyOption: frontend && context === 'filter' && (!search || normalize('本组无标签').includes(search)),
     rows: orderedGroupTags(group[0]).filter(tag => matchesTag(tag, search, groupId ? '' : group[2]))
-  })).filter(({ group, rows, emptyOption }) => emptyOption || rows.length || (mainFilter && group[0] && normalize(group[2]).includes(search)))
+  })).filter(({ group, rows }) => rows.length || (mainFilter && group[0] && normalize(group[2]).includes(search)))
 }
 function renderPinned() {
   const { draft } = state.picker
@@ -601,46 +557,6 @@ function renderUntaggedOption() {
     </label>
   </div>`
 }
-// 与正式分组共用候选、个人置顶、下拉位置和草稿。旧维度的关系与无标签独立。
-function dimensionRules(group) {
-  const [id, , name] = group
-  const { relations, draft } = state.picker
-  const disabled = draft.includes(existingLabels.emptyId(id))
-  return `<div class="dimension-match" role="radiogroup" aria-label="${name}匹配方式">
-    ${['all','any'].map(mode => `<label>
-      <input type="radio" name="match-${id}" data-relation="${id}" data-k="rel-${id}-${mode}" value="${mode}"
-        ${relations[id] === mode ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
-      <span>${mode === 'all' ? '且' : '或'}</span>
-    </label>`).join('')}
-  </div>`
-}
-function dimensionEmpty(group) {
-  const id = existingLabels.emptyId(group[0])
-  const selected = state.picker.draft.includes(id)
-  return `<div class="untagged-section dimension-empty"><label class="untagged-option">
-    <input type="checkbox" data-check="tag" data-id="${id}" data-k="pick-${id}" aria-label="${group[2]} · 无标签" ${selected ? 'checked' : ''}>
-    <span>${matchText('本组无标签',state.picker.query)}</span>${renderTagUsage(id)}
-    <span class="untagged-hint">${group[2]}未打标</span>
-  </label></div>`
-}
-function dimensionSection({group, rows, emptyOption}, pinnedScope, search, single) {
-  const id = group[0]
-  const expanded = Boolean(pinnedScope || search || !isCollapsed('picker', group))
-  const selected = rows.filter(t => state.picker.draft.includes(t[0])).length
-  const shortcut = id !== 'd1' ? shortcutButton(group, Boolean(pinnedScope)) : ''
-  const countId = 'picker-count-' + id
-  const heading = pinnedScope ? `<strong class="shortcut-scope-name">${group[2]}</strong>`
-    : groupToggle('picker', group, rows.length, expanded, Boolean(search), selected, countId)
-  return `<section class="pick-group dimension${expanded ? ' open' : ''}">
-    <div class="picker-group-head">${heading}${shortcut}${groupCount(rows.length, selected, countId)}
-      ${expanded ? dimensionRules(group) : ''}
-    </div>
-    <div id="picker-body-1-${id}" ${expanded ? '' : 'hidden'}>
-      ${expanded && emptyOption && !single ? dimensionEmpty(group) : ''}
-      ${expanded && rows.length ? `<div class="option-list">${rows.map(renderOption).join('')}</div>` : ''}
-    </div></section>`
-}
-
 function renderMatchRules() {
   const { draft, rulesOpen, relations } = state.picker
   const disabled = draft.includes(untagged)
@@ -683,10 +599,8 @@ function renderPicker() {
   const scroll = !lastScroll || lastScroll.hidden ? state.picker.savedScroll || 0 : lastScroll.scrollTop
   state.picker.savedScroll = scroll
   const isFilter = context === 'filter'
-  const byDimension = isFilter && frontend
-  const single = byDimension && (scope || groupsFor().filter(g => pickerShowsGroup(state.picker, g[0])).length === 1)
-  const showRules = isFilter && !scope && !frontend
-  const hasShortcuts = isFilter && !scope && prefs().shortcuts.length > 0
+  const showRules = isFilter && !scope
+  const hasShortcuts = showRules && prefs().shortcuts.length > 0
   const atShortcutLimit = showRules && prefs().shortcuts.length >= shortcutLimit
   const directoryTitle = hasShortcuts ? '其他标签' : '全部标签'
   const showFields = showRules && state.picker.rulesOpen && !draft.includes(untagged)
@@ -694,16 +608,16 @@ function renderPicker() {
   const isBatch = context.startsWith('batch-')
   const title = scope ? `筛选${scope[2]}` : contextTitle[context]
   const search = searchBox('picker-search', 'picker-search', scope ? '搜索组内标签' : '搜索标签或分组', query)
-  const manageButton = `<button type="button" class="link-btn picker-manage" data-act="picker-manage" data-k="picker-manage">${frontend ? '查看目录' : '管理标签'}</button>`
+  const manageButton = '<button type="button" class="link-btn picker-manage" data-act="picker-manage" data-k="picker-manage">管理标签</button>'
   const allExpanded = currentGroups.every(item => !isCollapsed('picker', item.group))
   const showUntagged = showRules && (!translatedQuery || normalize('无标签').includes(translatedQuery))
-  const matchCount = currentGroups.reduce((count, item) => count + item.rows.length + Number(item.emptyOption && Boolean(translatedQuery)), 0)
+  const matchCount = currentGroups.reduce((count, item) => count + item.rows.length, 0)
   const directorySummary = translatedQuery ? `搜索结果 · ${matchCount + Number(showUntagged)} 项`
     : scope ? `${matchCount} 个` : `${directoryTitle} · ${matchCount} 个`
   const selectedText = shownDraft.map(id => {
     const tag = tagById(id)
-    if (!tag && id !== untagged && !noTagGroup(id)) return ''
-    const name = tag ? escapeHtml(displayTagName(tag)) : conditionName(id)
+    if (!tag && id !== untagged) return ''
+    const name = tag ? escapeHtml(displayTagName(tag)) : '无标签'
     const usage = `${tagUsageText(id)}${tag ? '监控内容' : '未打标内容'}`
     return `<button type="button" class="chip selected-item t-${tag?.[4] || 'gray'}" data-act="toggle-tag" data-k="selected-${id}" data-id="${id}" aria-label="移除已选 ${name}" aria-description="${usage}" title="${name} · ${usage}"><span class="chip-text">${name}</span>${renderTagUsage(id)}${icon('close')}</button>`
   }).join('')
@@ -717,9 +631,9 @@ function renderPicker() {
   pickerElement.classList.toggle('editing-rules', Boolean(showFields))
   const pending = pendingChangeSummary(state.picker)
   const selectedInfo = pending ? `<span class="pending-filter-note">${pending}</span>` : ''
-  const foldAll = !scope && !translatedQuery && currentGroups.length && !single
+  const foldAll = !scope && !translatedQuery && currentGroups.length
     ? `<button type="button" class="btn subtle section-action" data-act="fold-all" data-k="fold-all" data-expanded="${allExpanded}">${allExpanded ? '全部收起' : '全部展开'}</button>` : ''
-  const canJoin = pinned && !scope && !atShortcutLimit && (!hasShortcuts || frontend)
+  const canJoin = pinned && foldAll && !atShortcutLimit
   const headerSummary = `<span class="section-title" role="status">${directorySummary}</span>`
   const nav = isFilter && prefs().shortcuts.length ? renderScopeNav(groupId) : ''
   pickerElement.innerHTML = `
@@ -734,15 +648,15 @@ function renderPicker() {
     <div class="picker-scroll" ${showFields ? 'hidden' : ''}>
       ${canJoin ? `<div class="pinned-line">${pinned}${foldAll}</div>` : pinned}
       <div class="picker-groups">
-        ${byDimension && !translatedQuery && (scope || canJoin || single) ? '' : !canJoin || scope || translatedQuery ? `<div class="section-line">
-          ${scope && (!byDimension || !currentGroups.length) ? `<span class="shortcut-scope-name" title="${escapeHtml(scope[2])}">${escapeHtml(scope[2])}</span>${shortcutButton(scope, true)}` : ''}
+        ${!canJoin || scope || translatedQuery ? `<div class="section-line">
+          ${scope ? `<span class="shortcut-scope-name" title="${escapeHtml(scope[2])}">${escapeHtml(scope[2])}</span>${shortcutButton(scope, true)}` : ''}
           ${headerSummary}
           ${translatedQuery && matchCount ? `<span class="search-keys">${matchCount === 1 && !showUntagged ? 'Enter 勾选' : '↑ ↓ 移动　Enter 勾选'}</span>` : ''}
           ${atShortcutLimit && !translatedQuery ? `<span class="shortcut-limit" title="可在独立下拉中先取消一组">快捷已满 · ${shortcutLimit}/${shortcutLimit}</span>` : ''}
           ${foldAll}
         </div>` : `<span class="sr-only">${directorySummary}</span>`}
-        <div class="${scope && !byDimension ? 'option-list' : 'accordion'}">
-        ${byDimension ? currentGroups.map(item => dimensionSection(item, scope, translatedQuery, single)).join('') : currentGroups.map(({ group, rows }) => {
+        <div class="${scope ? 'option-list' : 'accordion'}">
+        ${currentGroups.map(({ group, rows }) => {
           if (scope) return rows.map(renderOption).join('')
           const expanded = Boolean(translatedQuery || !isCollapsed('picker', group))
           const selected = rows.filter(tag => draft.includes(tag[0])).length
@@ -758,7 +672,6 @@ function renderPicker() {
       </div>
     </div>
     ${showRules ? ruleEditor(showFields) : ''}
-    ${single && currentGroups[0]?.emptyOption ? dimensionEmpty(currentGroups[0].group) : ''}
     ${showUntagged && !showFields ? renderUntaggedOption() : ''}
     <footer class="picker-footer">
       ${selectedSummary || selectedInfo ? `<div class="selection-line">
@@ -766,7 +679,7 @@ function renderPicker() {
         ${shownDraft.length ? `<button type="button" class="btn subtle clear-draft" data-act="clear-draft" data-k="clear-draft">${scope ? '清空本组' : hasShortcuts ? '清空此处' : '清空'}</button>` : ''}
       </div>` : ''}
       <div class="picker-bottom">
-        ${showRules ? renderMatchRules() : byDimension ? '<span class="fixed-match">组间固定为「且」</span>' : ''}
+        ${showRules ? renderMatchRules() : ''}
         <div class="picker-buttons">
           <button type="button" class="btn" data-act="picker-close" data-k="picker-cancel">取消</button>
           <button type="button" class="btn primary" title="⌘ / Ctrl + Enter" aria-keyshortcuts="Control+Enter Meta+Enter" data-act="apply-picker" data-k="picker-apply" ${isBatch && !draft.length ? 'disabled' : ''}>${isFilter ? '应用筛选' : context === 'detail' ? '保存标签' : context === 'new' ? '确定' : context === 'batch-add' ? '添加标签' : '移除标签'}</button>
@@ -787,7 +700,7 @@ function renderPicker() {
 // 以整行滚动，给吸顶组头留出位置。直接定位行内复选框会遮住向上选中的候选。
 function revealPickerControl(control) {
   if (!control.closest('.picker-scroll, .selected-strip, .rule-sheet')) return
-  const target = control.closest('.option, .dimension-empty') || control
+  const target = control.closest('.option') || control
   target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 function isScopeTarget(target) {
@@ -801,16 +714,13 @@ function renderScopeNav(groupId) {
 }
 function setBackground(open) {
   // 可切换的入口属于同一次筛选，其他页面区域关闭时才恢复交互。
-  const filtering = open && state.picker.context === 'filter'
-  const switchable = filtering && prefs().shortcuts.length > 0
-  workspace.inert = open && !filtering
-  pickerElement.setAttribute('aria-modal', String(!filtering))
+  const switchable = open && state.picker.context === 'filter' && prefs().shortcuts.length
+  workspace.inert = open && !switchable
+  pickerElement.setAttribute('aria-modal', String(!switchable))
   document.body.classList.toggle('can-switch', Boolean(switchable))
-  for (const child of workspace.querySelectorAll('.actor-select, #page > header, .content-card > :not(.filters), .filters > :not(.tag-filters)')) {
-    child.inert = filtering
+  for (const child of workspace.querySelectorAll('.topbar, #page > header, .content-card > :not(.filters), .filters > :not(.tag-filters)')) {
+    child.inert = Boolean(switchable)
   }
-  const filters = workspace.querySelector('.tag-filters')
-  if (filters) filters.inert = filtering && !switchable
 }
 function switchScope(id, locateGroup = '') {
   const picker = state.picker
@@ -887,7 +797,7 @@ function closePicker(restore = true) {
 function changeGroupShortcut(id, enable) {
   const picker = state.picker
   const group = id && groupById(id)
-  if (!group || picker?.context !== 'filter' || (frontend && id === 'd1')) return
+  if (!group || picker?.context !== 'filter') return
   const shortcuts = prefs().shortcuts.filter(groupById)
   if (enable) {
     if (picker.groupId || shortcuts.includes(id) || shortcuts.length >= shortcutLimit) return
@@ -907,15 +817,6 @@ function toggleDraft(id) {
   if (!picker) return
   if (picker.draft.includes(id)) {
     picker.draft = picker.draft.filter(item => item !== id)
-  } else if (frontend && picker.context === 'filter') {
-    const group = conditionGroup(id)
-    if (!group || !canReadGroup(group)) return
-    const others = picker.draft.filter(key => conditionGroup(key) !== group)
-    const keep = noTagGroup(id) ? others : picker.draft.filter(key => key !== existingLabels.emptyId(group))
-    const draft = [...keep, id]
-    if (draft.filter(key => conditionGroup(key) === group).length > 20) announce('每个分组最多选择 20 个标签')
-    else if (draft.filter(key => !noTagGroup(key)).length > 50) announce('视频标签筛选最多选 50 项')
-    else picker.draft = draft
   } else {
     const draft = id === untagged ? [id] : [...picker.draft.filter(value => value !== untagged), id]
     if (picker.context === 'filter' && draft.length > 50) {
@@ -957,19 +858,9 @@ function updateFilterGroups(previous, requested) {
 }
 function applyPicker() {
   const { context, draft, relations, groupId } = state.picker
-  const requested = draft.filter(id => id === untagged || noTagGroup(id) || tagById(id))
+  const requested = draft.filter(id => id === untagged || tagById(id))
   let feedback
-  if (frontend && context === 'filter') {
-    if (requested.length !== draft.length) return announce('标签已不可用，请重新选择')
-    let request
-    try { request = existingLabels.buildRequest(visibleTags(), requested, relations) }
-    catch (error) { announce(error.message); return }
-    const groups = groupsFor().map(([id]) => ({
-      id, ids: requested.filter(key => conditionGroup(key) === id)
-    })).filter(group => group.ids.length)
-    state.filter = { ids: requested, groups, relations: { ...relations }, request }
-    feedback = requested.length ? `已应用筛选，找到 ${visibleVideos().length} 条内容` : '已清除此标签筛选'
-  } else if (context === 'filter') {
+  if (context === 'filter') {
     const old = state.filter
     const sameSelection = sameIds(old.ids, requested)
     const sameRelations = old.relations.within === relations.within && old.relations.between === relations.between
@@ -1551,7 +1442,7 @@ function returnToPicker() {
   anchor.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   openPicker(anchor, prior.context, originalAnchor ? prior.groupId : '')
   Object.assign(state.picker, {
-    draft: prior.draft.filter(id => id === untagged || noTagGroup(id) || tagById(id)),
+    draft: prior.draft.filter(id => id === untagged || tagById(id)),
     query: originalAnchor ? prior.query : '',
     relations: prior.relations,
     allPins: prior.allPins,
@@ -1600,11 +1491,6 @@ function createTask() {
   announce('监控已创建')
 }
 function onClick(event) {
-  const modeChoice = event.target.closest('.demo-switch a')
-  if (modeChoice) {
-    if (modeChoice.hasAttribute('aria-current') || keepUnsavedTagEdit()) event.preventDefault()
-    return
-  }
   const summary = event.target.closest('.tag-menu summary')
   if (summary) {
     event.preventDefault()
@@ -1851,7 +1737,7 @@ document.addEventListener('pointerdown', event => {
     if (!menu.contains(event.target)) menu.open = false
   }
   startOrderDrag(event)
-  if (isScopeTarget(event.target) || event.target.closest('.demo-switch')) return
+  if (isScopeTarget(event.target)) return
   if (state.picker && !pickerElement.contains(event.target)) {
     event.preventDefault()
     closePicker()
@@ -1938,9 +1824,7 @@ document.addEventListener('keydown', event => {
         (el.type !== 'radio' || el.checked))
     const nav = document.body.classList.contains('can-switch') && !pickerElement.classList.contains('overlay')
       ? [...page.querySelectorAll('.tag-filters button')] : []
-    const switchMode = state.picker.context === 'filter' && !pickerElement.classList.contains('overlay')
-      ? [...document.querySelectorAll('.demo-switch a:not([aria-current])')] : []
-    const focusable = [...switchMode, ...nav, ...fields]
+    const focusable = [...nav, ...fields]
     const current = focusable.indexOf(document.activeElement)
     if (current !== -1) {
       event.preventDefault()

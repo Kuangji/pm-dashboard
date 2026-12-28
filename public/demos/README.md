@@ -2,8 +2,8 @@
 
 ## v7.6.4 内容监控标签分组与管理 · 评审 Demo
 
-- [视频标签筛选](./monitor-764/index.html) · [纯前端版](./monitor-764/index.html?mode=frontend) · [项目内容](./monitor-764/index.html?view=content) · [标签管理](./monitor-764/index.html?view=manage) · [跨入口筛选](./monitor-764/index.html?scene=cross) · [千标签](./monitor-764/index.html?scene=large) · [操作手册](./monitor-764/README.md) · [正式 PRD](../documents/02-project-documents/monitor_764/prd_v1.md)
-- 源码在 `06_Prototypes/monitor_764_demo/`。对照完整方案和现有接口下的纯前端版。支持跨入口筛选、个人置顶与内容打标。管理目录支持整组和组内排序，换组需手动指定并确认。待研发评审及排期。
+- [视频标签筛选](./monitor-764/index.html) · [项目内容](./monitor-764/index.html?view=content) · [标签管理](./monitor-764/index.html?view=manage) · [跨入口筛选](./monitor-764/index.html?scene=cross) · [千标签](./monitor-764/index.html?scene=large) · [操作手册](./monitor-764/README.md) · [正式 PRD](../documents/02-project-documents/monitor_764/prd_v1.md)
+- 源码在 `06_Prototypes/monitor_764_demo/`。支持跨入口筛选、个人置顶与内容打标。管理目录支持整组和组内排序，换组需手动指定并确认。待研发评审及排期。
 
 ## v7.5.4 主子品牌视图化查询评审 Demo
 

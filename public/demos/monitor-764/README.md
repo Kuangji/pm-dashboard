@@ -1,21 +1,14 @@
 # v7.6.4 内容监控标签分组与管理 · 独立 Demo
 
-[完整方案](index.html) · [纯前端版](index.html?mode=frontend) · [项目清单](../../documents/02-project-documents/monitor_764/README.md) · [正式 PRD](../../documents/02-project-documents/monitor_764/prd_v1.md) · [交互设计](../../documents/02-project-documents/monitor_764/design_v1.md) · [截图与实测](../../documents/02-project-documents/monitor_764/archive/review_2026-12-28.md)
+[交互 Demo](index.html) · [项目清单](../../documents/02-project-documents/monitor_764/README.md) · [正式 PRD](../../documents/02-project-documents/monitor_764/prd_v1.md) · [交互设计](../../documents/02-project-documents/monitor_764/design_v1.md) · [截图与实测](../../documents/02-project-documents/monitor_764/archive/review_2026-12-28.md)
 
-直接打开 `index.html` 即可运行。默认进入项目并打开「视频标签」。[项目内容](index.html?view=content)进入列表，[标签管理](index.html?view=manage)进入共享目录。完整方案的默认入口会在当前浏览器保存样例目录、关联、折叠状态、个人置顶与快捷组。需要稳定复现时，使用下方隔离样例。
+直接打开 `index.html` 即可运行。默认进入项目并打开「视频标签」。[项目内容](index.html?view=content)进入列表，[标签管理](index.html?view=manage)进入共享目录。默认入口会在当前浏览器保存样例目录、关联、折叠状态、个人置顶与快捷组。需要稳定复现时，使用下方隔离样例。
 
-## 纯前端版怎么试
+## 快速查找
 
-顶栏「完整方案／纯前端版」仅用于对照。两套样例独立。切换方案会重新载入页面，未应用的选择不会带到另一个方案。
+在[千标签样例](index.html?scene=large)中搜索「内容类型」，用 ↑ ↓ 在候选间移动。组头随滚动保留，焦点行完整可见。搜索「内容样本999」，按 Enter 勾选，Ctrl／⌘ + Enter 应用。搜索无结果时点「清空搜索，查看全部」，此前选择仍保留。
 
-1. 打开[原有维度筛选](index.html?mode=frontend)。管理员初始可见 64 个主标签、2 个个人置顶和两个额外维度。搜索「Vlog」，按 Enter 选中，清空搜索保留勾选。多项可用 ↑ ↓ 定位。Ctrl／⌘ + Enter 执行当前选择器的主操作。
-2. 选「视频标签」的「本组无标签」，切换到「额外标签 1」选择「北美组」，再点「应用筛选」。只命中「上山前我会检查的五件事」。按维度独立判空，每维初始为「且」，维度之间固定为「且」。每维最多选 20 个，共 50 个。
-3. 在额外下拉点组名旁的图钉，收回主入口，当前条件仍在。移回后组头和首个候选可直接看到。点「查看目录」可搜索和返回。切到项目成员时只有主维度。
-4. 从[项目内容](index.html?mode=frontend&view=content)直接编辑单条或勾选多行后批量添加、移除。[手动新增](index.html?mode=frontend&view=new)仅可选主维度。标签先暂存，外层创建完成后再显示在列表。
-
-仅模拟现有查询及写入交互，未连接真实接口。标签定义为[只读目录](index.html?mode=frontend&view=manage)。刷新重置示例内容和关联。个人置顶、快捷和折叠按身份与样例字典在当前浏览器分别保存，不改共享顺序。若曾收回额外维度，可在主下拉的组名旁重新固定。
-
-## 完整方案的跨入口筛选
+## 跨入口筛选
 
 1. 打开[跨入口样例](index.html?scene=cross)，已选「开箱测评」。点工具栏的「表现跟进」，勾选「重点跟进」。若触发按钮被遮挡，用面板内的「切换筛选入口」。
 2. 看底部「其他入口新增 1 项，将一并应用」。两个标签各有 2 条内容，列表仍是 8 条。直接点「应用筛选」，或回主入口再应用，都会得到[相同的 1 条结果](index.html?scene=results)。
@@ -23,7 +16,7 @@
 
 「应用筛选」固定显示操作名称。各标签、无标签的使用条数及换组影响数保留。整份草稿的[实时结果数预览](../../documents/02-project-documents/monitor_764/spec_v1.md#72-实时结果数预览)仅供评审。
 
-## 完整方案的独立场景
+## 独立场景
 
 以下 7 个场景使用隔离样例。刷新重置，改动不会写回默认入口。
 
@@ -37,7 +30,7 @@
 | [原行编辑](index.html?scene=edit) | 五种常用色，名称、颜色和取消／保存相邻。每个组头的「＋」创建标签并直接归入该组 |
 | [手动换组确认](index.html?scene=move) | 「重点跟进」从「表现跟进」到「合作阶段」。显示影响 2 条及共享范围。取消保留位置，确认后定位到目标组 |
 
-## 完整方案的其他路径
+## 其他路径
 
 - **个人设置**　组名旁带底座的图钉可把组移到筛选栏，最多 3 个。点独立下拉的实心图钉移回。标签行最右侧的图钉只控制「我的置顶」，每人最多 12 个。切换顶栏身份可比较个人偏好与共享目录。
 - **内容打标**　列表点「编辑标签」直接打开选择器。勾选多行后批量添加或移除标签。「新增监控」先选标签，再提交外层表单。三类操作均可使用完整授权目录。
@@ -54,11 +47,9 @@
 python3 -m http.server 8768 --bind 127.0.0.1 --directory publish
 ```
 
-访问 [本地 Demo](http://127.0.0.1:8768/demos/monitor-764/index.html)。复核脚本使用工作区已有的 Playwright 和本机 Chrome。省略 URL 时检查源文件，传入本地地址时检查指定副本。`--frontend` 单测纯前端版，截图由工作区源目录维护。
+访问 [本地 Demo](http://127.0.0.1:8768/demos/monitor-764/index.html)。复核脚本使用工作区已有的 Playwright 和本机 Chrome。省略 URL 时检查源文件，传入本地地址时检查指定副本。截图由工作区源目录维护。
 
 ```bash
 node 06_Prototypes/monitor_764_demo/qa.cjs
 node 06_Prototypes/monitor_764_demo/qa.cjs http://127.0.0.1:8768/demos/monitor-764/index.html
 ```
-
-如本地有相邻的 `kol-next` 仓库及 `23bcfd3ac1c4` 提交，可用 `node 06_Prototypes/monitor_764_demo/compare-existing.cjs` 离线对照 432 种筛选条件的标签字段。脚本只读本地代码，默认运行 Demo 和浏览器回归均无需该仓库。
