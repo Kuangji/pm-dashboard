@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-28T03:32:58.702Z",
+  "updatedAt": "2026-12-30T06:10:12.084Z",
   "navigation": {
     "docs": [
       {
@@ -34748,6 +34748,18 @@
           "业务分组",
           "协作",
           "Input审阅"
+        ]
+      },
+      {
+        "id": "ai-pm-lab",
+        "title": "上场 · AI 产品经理训练营",
+        "description": "用 7 或 14 天做一个创作者筛选 Agent。逐步检查工具调用、检索、评测与成本，动手改策略，带着失败案例练面试。进度保存在当前浏览器。",
+        "path": "demos/ai-pm-lab/index.html",
+        "thumbnail": "/demos/ai-pm-lab/preview.png",
+        "tags": [
+          "AI 产品经理",
+          "Agent",
+          "交互实训"
         ]
       },
       {
